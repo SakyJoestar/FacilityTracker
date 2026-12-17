@@ -101,6 +101,8 @@ class InstallationFormFragment : Fragment(R.layout.fragment_form_base) {
         )
 
         val container = binding.formFieldsContainer
+        // Bloque de arriba: muestra la instalación como se verá en la lista, mientras se llena
+        bindInstallationPreview(container)
 
         val etOrder = container.findViewById<TextInputEditText>(R.id.etOrder)
         val etSerie = container.findViewById<TextInputEditText>(R.id.etSerie)

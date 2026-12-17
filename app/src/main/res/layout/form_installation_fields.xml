@@ -1,4 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
+<!-- Formulario de instalación, estilo C: arriba la vista previa (cómo se verá en la lista)
+     y debajo los campos agrupados en tarjetas. Los ids son los mismos de antes: el código los busca. -->
 <androidx.core.widget.NestedScrollView xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:app="http://schemas.android.com/apk/res-auto"
     xmlns:tools="http://schemas.android.com/tools"
@@ -6,639 +8,649 @@
     android:layout_height="match_parent"
     android:fillViewport="true">
 
-    <androidx.constraintlayout.widget.ConstraintLayout
+    <LinearLayout
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:padding="16dp">
+        android:orientation="vertical">
 
-        <!-- Guías para 2 columnas -->
-        <androidx.constraintlayout.widget.Guideline
-            android:id="@+id/guidelineStart"
-            android:layout_width="wrap_content"
-            android:layout_height="wrap_content"
-            android:orientation="vertical"
-            app:layout_constraintGuide_percent="0.0" />
-
-        <androidx.constraintlayout.widget.Guideline
-            android:id="@+id/guidelineMid"
-            android:layout_width="wrap_content"
-            android:layout_height="wrap_content"
-            android:orientation="vertical"
-            app:layout_constraintGuide_percent="0.5" />
-
-        <androidx.constraintlayout.widget.Guideline
-            android:id="@+id/guidelineEnd"
-            android:layout_width="wrap_content"
-            android:layout_height="wrap_content"
-            android:orientation="vertical"
-            app:layout_constraintGuide_percent="1.0" />
-
-        <!-- ========== FILA 1: Orden | Serie ========== -->
-        <com.google.android.material.textfield.TextInputLayout
-            android:id="@+id/tilOrder"
-            style="@style/AppInputLayout"
-            android:layout_width="0dp"
-            android:layout_height="wrap_content"
-            android:hint="Orden"
-            app:layout_constraintStart_toStartOf="@id/guidelineStart"
-            app:layout_constraintEnd_toStartOf="@id/guidelineMid"
-            app:layout_constraintTop_toTopOf="parent"
-            android:layout_marginEnd="10dp">
-
-            <com.google.android.material.textfield.TextInputEditText
-                android:id="@+id/etOrder"
-                style="@style/AppInputText"
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:inputType="number"
-                android:maxLength="7" />
-        </com.google.android.material.textfield.TextInputLayout>
-
-        <com.google.android.material.textfield.TextInputLayout
-            android:id="@+id/tilSerie"
-            style="@style/AppInputLayout"
-            android:layout_width="0dp"
-            android:layout_height="wrap_content"
-            android:hint="Serie"
-            app:layout_constraintStart_toStartOf="@id/guidelineMid"
-            app:layout_constraintEnd_toStartOf="@id/guidelineEnd"
-            app:layout_constraintTop_toTopOf="parent"
-            android:layout_marginStart="10dp">
-
-            <com.google.android.material.textfield.TextInputEditText
-                android:id="@+id/etSerie"
-                style="@style/AppInputText"
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:maxLength="8"
-                android:inputType="textCapCharacters" />
-        </com.google.android.material.textfield.TextInputLayout>
-
-        <!-- ========== FILA 2: Placa | Bodega ========== -->
-        <com.google.android.material.textfield.TextInputLayout
-            android:id="@+id/tilPlate"
-            style="@style/AppInputLayout"
-            android:layout_width="0dp"
-            android:layout_height="wrap_content"
-            android:hint="Placa"
-            android:layout_marginTop="14dp"
-            android:layout_marginEnd="10dp"
-            app:layout_constraintTop_toBottomOf="@id/tilOrder"
-            app:layout_constraintStart_toStartOf="@id/guidelineStart"
-            app:layout_constraintEnd_toStartOf="@id/guidelineMid">
-
-            <com.google.android.material.textfield.TextInputEditText
-                android:id="@+id/etPlate"
-                style="@style/AppInputText"
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:inputType="textCapCharacters"
-                android:maxLength="6" />
-        </com.google.android.material.textfield.TextInputLayout>
-
-        <com.google.android.material.textfield.TextInputLayout
-            android:id="@+id/tilWarehouse"
-            style="@style/AppInputLayout"
-            android:layout_width="0dp"
-            android:layout_height="wrap_content"
-            android:hint="Bodega"
-            android:layout_marginTop="14dp"
-            android:layout_marginStart="10dp"
-            app:layout_constraintTop_toBottomOf="@id/tilSerie"
-            app:layout_constraintStart_toStartOf="@id/guidelineMid"
-            app:layout_constraintEnd_toStartOf="@id/guidelineEnd">
-
-            <com.google.android.material.textfield.TextInputEditText
-                android:id="@+id/etWarehouse"
-                style="@style/AppInputText"
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:inputType="number"
-                android:maxLength="4" />
-        </com.google.android.material.textfield.TextInputLayout>
-
-        <!-- ========== FILA 3: Condición | Fecha ========== -->
-        <com.google.android.material.textfield.TextInputLayout
-            android:id="@+id/tilCondition"
-            style="@style/AppInputLayout"
-            android:layout_width="0dp"
-            android:layout_height="wrap_content"
-            android:hint="Condición"
-            android:layout_marginTop="14dp"
-            android:layout_marginEnd="10dp"
-            app:endIconMode="dropdown_menu"
-            app:layout_constraintTop_toBottomOf="@id/tilPlate"
-            app:layout_constraintStart_toStartOf="@id/guidelineStart"
-            app:layout_constraintEnd_toStartOf="@id/guidelineMid">
-
-            <com.google.android.material.textfield.MaterialAutoCompleteTextView
-                android:id="@+id/actCondition"
-                style="@style/AppInputDropdown"
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:inputType="text" />
-        </com.google.android.material.textfield.TextInputLayout>
-
-        <com.google.android.material.textfield.TextInputLayout
-            android:id="@+id/tilDate"
-            style="@style/AppInputLayout"
-            android:layout_width="0dp"
-            android:layout_height="wrap_content"
-            android:hint="Fecha"
-            android:layout_marginTop="14dp"
-            android:layout_marginStart="10dp"
-            app:endIconDrawable="@drawable/ic_calendar"
-            app:layout_constraintTop_toBottomOf="@id/tilWarehouse"
-            app:layout_constraintStart_toStartOf="@id/guidelineMid"
-            app:layout_constraintEnd_toStartOf="@id/guidelineEnd">
-
-            <com.google.android.material.textfield.TextInputEditText
-                android:id="@+id/etDate"
-                style="@style/AppInputText"
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:focusable="false"
-                android:clickable="true"
-                android:inputType="none" />
-        </com.google.android.material.textfield.TextInputLayout>
-
-        <!-- ========== FILA: Sede (full) + botón ========== -->
-        <androidx.constraintlayout.widget.ConstraintLayout
-            android:id="@+id/rowHeadquarter"
-            android:layout_width="0dp"
-            android:layout_height="wrap_content"
-            android:layout_marginTop="14dp"
-            app:layout_constraintTop_toBottomOf="@id/tilCondition"
-            app:layout_constraintStart_toStartOf="parent"
-            app:layout_constraintEnd_toEndOf="parent">
-
-            <com.google.android.material.textfield.TextInputLayout
-                android:id="@+id/tilHeadquarter"
-                style="@style/AppInputLayout"
-                android:layout_width="0dp"
-                android:layout_height="wrap_content"
-                android:hint="Sede"
-                android:layout_marginEnd="8dp"
-                app:endIconMode="dropdown_menu"
-                app:layout_constraintStart_toStartOf="parent"
-                app:layout_constraintEnd_toStartOf="@id/btnAddHeadquarter"
-                app:layout_constraintTop_toTopOf="parent"
-                app:layout_constraintBottom_toBottomOf="parent">
-
-                <com.google.android.material.textfield.MaterialAutoCompleteTextView
-                    android:id="@+id/actHeadquarter"
-                    style="@style/AppInputDropdown"
-                    android:layout_width="match_parent"
-                    android:layout_height="wrap_content"
-                    android:inputType="text" />
-            </com.google.android.material.textfield.TextInputLayout>
-
-            <com.google.android.material.button.MaterialButton
-                android:id="@+id/btnAddHeadquarter"
-                android:layout_width="40dp"
-                android:layout_height="40dp"
-                android:contentDescription="Crear sede"
-                android:padding="0dp"
-                android:insetTop="0dp"
-                android:insetBottom="0dp"
-                android:minWidth="0dp"
-                android:minHeight="0dp"
-                android:backgroundTint="@android:color/holo_green_dark"
-                app:cornerRadius="20dp"
-                app:icon="@drawable/ic_add_24"
-                app:iconPadding="0dp"
-                app:iconTint="@android:color/white"
-                app:layout_constraintEnd_toEndOf="parent"
-                app:layout_constraintTop_toTopOf="parent"
-                app:layout_constraintBottom_toBottomOf="parent" />
-
-        </androidx.constraintlayout.widget.ConstraintLayout>
-
-        <com.google.android.material.textfield.TextInputLayout
-            android:id="@+id/tilIncrement"
-            style="@style/AppInputLayout"
+        <!-- ========== VISTA PREVIA (bloque oscuro) ========== -->
+        <com.google.android.material.card.MaterialCardView
+            android:id="@+id/cardPreview"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:hint="Incremento"
-            android:layout_marginTop="14dp"
-            android:layout_marginEnd="10dp"
-            app:layout_constraintTop_toBottomOf="@id/rowHeadquarter"
-            app:layout_constraintStart_toStartOf="@id/guidelineStart"
-            app:layout_constraintEnd_toStartOf="@id/guidelineMid"
-            android:clickable="false">
-
-            <com.google.android.material.textfield.TextInputEditText
-                android:id="@+id/etIncrement"
-                style="@style/AppInputText"
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:inputType="number" />
-        </com.google.android.material.textfield.TextInputLayout>
-
-        <!-- ========== FILA 5: Vehículo (+) ========== -->
-        <androidx.constraintlayout.widget.ConstraintLayout
-            android:id="@+id/rowVehicle"
-            android:layout_width="0dp"
-            android:layout_height="wrap_content"
-            android:layout_marginTop="14dp"
-            app:layout_constraintTop_toBottomOf="@id/tilIncrement"
-            app:layout_constraintStart_toStartOf="parent"
-            app:layout_constraintEnd_toEndOf="parent">
-
-            <com.google.android.material.textfield.TextInputLayout
-                android:id="@+id/tilVehicle"
-                style="@style/AppInputLayout"
-                android:layout_width="0dp"
-                android:layout_height="wrap_content"
-                android:hint="Vehículo"
-                app:endIconMode="dropdown_menu"
-                android:layout_marginEnd="8dp"
-                app:layout_constraintStart_toStartOf="parent"
-                app:layout_constraintEnd_toStartOf="@id/btnAddVehicle"
-                app:layout_constraintTop_toTopOf="parent"
-                app:layout_constraintBottom_toBottomOf="parent">
-
-                <com.google.android.material.textfield.MaterialAutoCompleteTextView
-                    android:id="@+id/actVehicle"
-                    style="@style/AppInputDropdown"
-                    android:layout_width="match_parent"
-                    android:layout_height="wrap_content"
-                    android:inputType="text" />
-            </com.google.android.material.textfield.TextInputLayout>
-
-            <com.google.android.material.button.MaterialButton
-                android:id="@+id/btnAddVehicle"
-                android:layout_width="40dp"
-                android:layout_height="40dp"
-                android:contentDescription="Crear vehiculo"
-                android:padding="0dp"
-                android:insetTop="0dp"
-                android:insetBottom="0dp"
-                android:minWidth="0dp"
-                android:minHeight="0dp"
-                android:backgroundTint="@android:color/holo_green_dark"
-                app:cornerRadius="20dp"
-                app:icon="@drawable/ic_add_24"
-                app:iconPadding="0dp"
-                app:iconTint="@android:color/white"
-                app:layout_constraintEnd_toEndOf="parent"
-                app:layout_constraintTop_toTopOf="parent"
-                app:layout_constraintBottom_toBottomOf="parent" />
-        </androidx.constraintlayout.widget.ConstraintLayout>
-
-        <!-- ========== LISTA DE ACCESORIOS (Header +) ========== -->
-        <androidx.constraintlayout.widget.ConstraintLayout
-            android:id="@+id/layoutAccessoriesHeader"
-            android:layout_width="0dp"
-            android:layout_height="wrap_content"
-            android:layout_marginTop="16dp"
-            app:layout_constraintTop_toBottomOf="@id/rowVehicle"
-            app:layout_constraintStart_toStartOf="parent"
-            app:layout_constraintEnd_toEndOf="parent">
-
-            <TextView
-                android:id="@+id/tvAccessoriesTitle"
-                android:layout_width="0dp"
-                android:layout_height="wrap_content"
-                android:text="Accesorios"
-                android:textColor="@color/primary"
-                android:textSize="20sp"
-                android:textStyle="bold"
-                android:gravity="center"
-                android:layout_marginEnd="8dp"
-                app:layout_constraintStart_toStartOf="parent"
-                app:layout_constraintEnd_toStartOf="@id/btnAddAccessoryInline"
-                app:layout_constraintTop_toTopOf="parent"
-                app:layout_constraintBottom_toBottomOf="parent" />
-
-            <com.google.android.material.button.MaterialButton
-                android:id="@+id/btnAddAccessoryInline"
-                android:layout_width="40dp"
-                android:layout_height="40dp"
-                android:contentDescription="Crear accesorio"
-                android:padding="0dp"
-                android:insetTop="0dp"
-                android:insetBottom="0dp"
-                android:minWidth="0dp"
-                android:minHeight="0dp"
-                android:backgroundTint="@android:color/holo_green_dark"
-                app:cornerRadius="20dp"
-                app:icon="@drawable/ic_add_24"
-                app:iconPadding="0dp"
-                app:iconTint="@android:color/white"
-                app:layout_constraintEnd_toEndOf="parent"
-                app:layout_constraintTop_toTopOf="parent"
-                app:layout_constraintBottom_toBottomOf="parent" />
-        </androidx.constraintlayout.widget.ConstraintLayout>
-
-        <!-- ========== LISTA DE ACCESORIOS ========== -->
-        <androidx.recyclerview.widget.RecyclerView
-            android:id="@+id/rvAccessories"
-            android:layout_width="0dp"
-            android:layout_height="wrap_content"
-            android:nestedScrollingEnabled="false"
-            app:layout_constraintEnd_toEndOf="parent"
-            app:layout_constraintStart_toStartOf="parent"
-            app:layout_constraintTop_toBottomOf="@id/layoutAccessoriesHeader" />
-
-        <com.google.android.material.button.MaterialButton
-            android:id="@+id/btnAddAccessory"
-            style="@style/Widget.MaterialComponents.Button.Icon"
-            android:layout_width="wrap_content"
-            android:layout_height="wrap_content"
-            android:icon="@drawable/ic_add_24"
-            android:text="@string/agregar_accesorio"
-            app:iconPadding="6dp"
-            android:layout_marginVertical="10dp"
-            android:layout_marginBottom="10dp"
-            app:layout_constraintEnd_toEndOf="parent"
-            app:layout_constraintStart_toStartOf="parent"
-            app:layout_constraintTop_toBottomOf="@id/rvAccessories" />
-
-        <!-- ========== FOTOS ========== -->
-        <androidx.constraintlayout.widget.ConstraintLayout
-            android:id="@+id/layoutPhotosHeader"
-            android:layout_width="0dp"
-            android:layout_height="wrap_content"
-            android:layout_marginTop="16dp"
-            app:layout_constraintTop_toBottomOf="@id/btnAddAccessory"
-            app:layout_constraintStart_toStartOf="parent"
-            app:layout_constraintEnd_toEndOf="parent">
-
-            <TextView
-                android:id="@+id/tvPhotosTitle"
-                android:layout_width="0dp"
-                android:layout_height="wrap_content"
-                android:text="Fotos"
-                android:textColor="@color/primary"
-                android:textSize="20sp"
-                android:textStyle="bold"
-                app:layout_constraintStart_toStartOf="parent"
-                app:layout_constraintEnd_toStartOf="@id/tvPhotosCounter"
-                app:layout_constraintTop_toTopOf="parent"
-                app:layout_constraintBottom_toBottomOf="parent" />
-
-            <TextView
-                android:id="@+id/tvPhotosCounter"
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                android:text="0/5"
-                android:textColor="@color/text_secondary"
-                android:textSize="14sp"
-                app:layout_constraintEnd_toEndOf="parent"
-                app:layout_constraintTop_toTopOf="parent"
-                app:layout_constraintBottom_toBottomOf="parent" />
-
-        </androidx.constraintlayout.widget.ConstraintLayout>
-
-        <com.google.android.material.card.MaterialCardView
-            android:id="@+id/cardAddPhoto"
-            android:layout_width="0dp"
-            android:layout_height="140dp"
-            android:layout_marginTop="8dp"
-            android:clickable="true"
-            android:focusable="true"
-            android:foreground="?attr/selectableItemBackground"
-            app:cardCornerRadius="16dp"
-            app:cardElevation="0dp"
-            app:layout_constraintEnd_toEndOf="parent"
-
-            app:layout_constraintHorizontal_bias="0.0"
-            app:layout_constraintStart_toStartOf="parent"
-            app:layout_constraintTop_toBottomOf="@id/layoutPhotosHeader"
-
-            app:strokeColor="@color/primary"
-            app:strokeWidth="1dp">
+            app:cardBackgroundColor="@color/hero_bg"
+            app:cardCornerRadius="14dp"
+            app:cardElevation="0dp">
 
             <LinearLayout
-                android:layout_width="wrap_content"
+                android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:layout_gravity="center"
-                android:gravity="center"
                 android:orientation="vertical"
-                android:padding="20dp">
-
-                <ImageView
-                    android:id="@+id/ivAddPhoto"
-                    android:layout_width="32dp"
-                    android:layout_height="32dp"
-                    android:contentDescription="Agregar foto"
-                    android:src="@drawable/ic_add_24"
-                    app:tint="@color/primary" />
+                android:padding="16dp">
 
                 <TextView
-                    android:id="@+id/tvAddPhotoTitle"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:text="Así se verá en la lista"
+                    android:textColor="@color/hero_text_secondary"
+                    android:textSize="12sp" />
+
+                <LinearLayout
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="4dp"
+                    android:baselineAligned="true"
+                    android:orientation="horizontal">
+
+                    <TextView
+                        android:id="@+id/tvPreviewTitle"
+                        android:layout_width="0dp"
+                        android:layout_height="wrap_content"
+                        android:layout_weight="1"
+                        android:textColor="@color/hero_text"
+                        android:textSize="17sp"
+                        android:textStyle="bold"
+                        tools:text="Orden 324314" />
+
+                    <TextView
+                        android:id="@+id/tvPreviewStatus"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:textSize="13sp"
+                        android:textStyle="bold"
+                        tools:text="No pagado"
+                        tools:textColor="@color/hero_unpaid" />
+                </LinearLayout>
+
+                <TextView
+                    android:id="@+id/tvPreviewSubtitle"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:textColor="@color/hero_text_secondary"
+                    android:textSize="13sp"
+                    tools:text="Toyota - Corolla · Serie 12341241 · Placa 123456" />
+
+                <TextView
+                    android:id="@+id/tvPreviewTotal"
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
                     android:layout_marginTop="10dp"
-                    android:text="Agregar fotos"
-                    android:textColor="@color/text_primary"
-                    android:textSize="16sp"
-                    android:textStyle="bold" />
+                    android:textColor="@color/hero_text"
+                    android:textSize="28sp"
+                    android:textStyle="bold"
+                    tools:text="$ 45.000" />
 
                 <TextView
-                    android:id="@+id/tvAddPhotoSubtitle"
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
-                    android:layout_marginTop="4dp"
-                    android:textAlignment="center"
-                    android:gravity="center"
-                    android:text="Toca para tomar una foto o elegir desde galería"
-                    android:textColor="@color/text_secondary"
-                    android:textSize="13sp" />
+                    android:text="Total instalación (se calcula solo)"
+                    android:textColor="@color/hero_text_secondary"
+                    android:textSize="12sp" />
 
+                <LinearLayout
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="8dp"
+                    android:orientation="horizontal">
+
+                    <TextView
+                        android:id="@+id/tvPreviewPaid"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:textColor="@color/hero_paid"
+                        android:textSize="14sp"
+                        tools:text="Pagado $ 0" />
+
+                    <TextView
+                        android:id="@+id/tvPreviewUnpaid"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:layout_marginStart="18dp"
+                        android:textColor="@color/hero_unpaid"
+                        android:textSize="14sp"
+                        tools:text="No pagado $ 45.000" />
+                </LinearLayout>
             </LinearLayout>
-
         </com.google.android.material.card.MaterialCardView>
 
-        <FrameLayout
-            android:id="@+id/layoutPhotosCarousel"
-            android:layout_width="0dp"
-            android:layout_height="220dp"
-            android:layout_marginTop="12dp"
-            android:visibility="gone"
-            app:layout_constraintTop_toBottomOf="@id/cardAddPhoto"
-            app:layout_constraintStart_toStartOf="parent"
-            app:layout_constraintEnd_toEndOf="parent">
+        <!-- ========== IDENTIFICACIÓN ========== -->
+        <com.google.android.material.card.MaterialCardView style="@style/FormSectionCard">
 
-            <androidx.viewpager2.widget.ViewPager2
-                android:id="@+id/vpPhotos"
-                android:layout_width="match_parent"
-                android:layout_height="match_parent" />
+            <LinearLayout style="@style/FormSectionBody">
 
-            <com.google.android.material.floatingactionbutton.FloatingActionButton
-                android:id="@+id/fabAddMorePhotos"
+                <LinearLayout
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:baselineAligned="true"
+                    android:orientation="horizontal">
+
+                    <TextView
+                        style="@style/FormSectionTitle"
+                        android:layout_width="0dp"
+                        android:layout_weight="1"
+                        android:text="Identificación" />
+
+                    <TextView
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:text="Llena al menos uno"
+                        android:textColor="@color/text_secondary"
+                        android:textSize="12sp" />
+                </LinearLayout>
+
+                <LinearLayout style="@style/FormRow">
+
+                    <com.google.android.material.textfield.TextInputLayout
+                        android:id="@+id/tilOrder"
+                        style="@style/AppInputLayout"
+                        android:layout_width="0dp"
+                        android:layout_height="wrap_content"
+                        android:layout_weight="1"
+                        android:hint="Orden">
+
+                        <com.google.android.material.textfield.TextInputEditText
+                            android:id="@+id/etOrder"
+                            style="@style/AppInputText"
+                            android:layout_width="match_parent"
+                            android:layout_height="wrap_content"
+                            android:inputType="number"
+                            android:maxLength="7" />
+                    </com.google.android.material.textfield.TextInputLayout>
+
+                    <com.google.android.material.textfield.TextInputLayout
+                        android:id="@+id/tilSerie"
+                        style="@style/AppInputLayout"
+                        android:layout_width="0dp"
+                        android:layout_height="wrap_content"
+                        android:layout_marginStart="8dp"
+                        android:layout_weight="1"
+                        android:hint="Serie">
+
+                        <com.google.android.material.textfield.TextInputEditText
+                            android:id="@+id/etSerie"
+                            style="@style/AppInputText"
+                            android:layout_width="match_parent"
+                            android:layout_height="wrap_content"
+                            android:inputType="textCapCharacters"
+                            android:maxLength="8" />
+                    </com.google.android.material.textfield.TextInputLayout>
+
+                    <com.google.android.material.textfield.TextInputLayout
+                        android:id="@+id/tilPlate"
+                        style="@style/AppInputLayout"
+                        android:layout_width="0dp"
+                        android:layout_height="wrap_content"
+                        android:layout_marginStart="8dp"
+                        android:layout_weight="1"
+                        android:hint="Placa">
+
+                        <com.google.android.material.textfield.TextInputEditText
+                            android:id="@+id/etPlate"
+                            style="@style/AppInputText"
+                            android:layout_width="match_parent"
+                            android:layout_height="wrap_content"
+                            android:inputType="textCapCharacters"
+                            android:maxLength="6" />
+                    </com.google.android.material.textfield.TextInputLayout>
+                </LinearLayout>
+            </LinearLayout>
+        </com.google.android.material.card.MaterialCardView>
+
+        <!-- ========== DATOS ========== -->
+        <com.google.android.material.card.MaterialCardView style="@style/FormSectionCard">
+
+            <LinearLayout style="@style/FormSectionBody">
+
+                <TextView
+                    style="@style/FormSectionTitle"
+                    android:layout_width="wrap_content"
+                    android:text="Datos" />
+
+                <LinearLayout style="@style/FormRow">
+
+                    <com.google.android.material.textfield.TextInputLayout
+                        android:id="@+id/tilDate"
+                        style="@style/AppInputLayout"
+                        android:layout_width="0dp"
+                        android:layout_height="wrap_content"
+                        android:layout_weight="1"
+                        android:hint="Fecha"
+                        app:endIconDrawable="@drawable/ic_calendar">
+
+                        <com.google.android.material.textfield.TextInputEditText
+                            android:id="@+id/etDate"
+                            style="@style/AppInputText"
+                            android:layout_width="match_parent"
+                            android:layout_height="wrap_content"
+                            android:clickable="true"
+                            android:focusable="false"
+                            android:inputType="none" />
+                    </com.google.android.material.textfield.TextInputLayout>
+
+                    <com.google.android.material.textfield.TextInputLayout
+                        android:id="@+id/tilCondition"
+                        style="@style/AppInputLayout"
+                        android:layout_width="0dp"
+                        android:layout_height="wrap_content"
+                        android:layout_marginStart="8dp"
+                        android:layout_weight="1"
+                        android:hint="Condición"
+                        app:endIconMode="dropdown_menu">
+
+                        <com.google.android.material.textfield.MaterialAutoCompleteTextView
+                            android:id="@+id/actCondition"
+                            style="@style/AppInputDropdown"
+                            android:layout_width="match_parent"
+                            android:layout_height="wrap_content"
+                            android:inputType="text" />
+                    </com.google.android.material.textfield.TextInputLayout>
+                </LinearLayout>
+
+                <com.google.android.material.textfield.TextInputLayout
+                    android:id="@+id/tilWarehouse"
+                    style="@style/AppInputLayout"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="10dp"
+                    android:hint="Bodega">
+
+                    <com.google.android.material.textfield.TextInputEditText
+                        android:id="@+id/etWarehouse"
+                        style="@style/AppInputText"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:inputType="number"
+                        android:maxLength="4" />
+                </com.google.android.material.textfield.TextInputLayout>
+            </LinearLayout>
+        </com.google.android.material.card.MaterialCardView>
+
+        <!-- ========== SEDE Y VEHÍCULO ========== -->
+        <com.google.android.material.card.MaterialCardView style="@style/FormSectionCard">
+
+            <LinearLayout style="@style/FormSectionBody">
+
+                <TextView
+                    style="@style/FormSectionTitle"
+                    android:layout_width="wrap_content"
+                    android:text="Sede y vehículo" />
+
+                <LinearLayout
+                    android:id="@+id/rowHeadquarter"
+                    style="@style/FormRow">
+
+                    <com.google.android.material.textfield.TextInputLayout
+                        android:id="@+id/tilHeadquarter"
+                        style="@style/AppInputLayout"
+                        android:layout_width="0dp"
+                        android:layout_height="wrap_content"
+                        android:layout_weight="1"
+                        android:hint="Sede"
+                        app:endIconMode="dropdown_menu">
+
+                        <com.google.android.material.textfield.MaterialAutoCompleteTextView
+                            android:id="@+id/actHeadquarter"
+                            style="@style/AppInputDropdown"
+                            android:layout_width="match_parent"
+                            android:layout_height="wrap_content"
+                            android:inputType="text" />
+                    </com.google.android.material.textfield.TextInputLayout>
+
+                    <com.google.android.material.button.MaterialButton
+                        android:id="@+id/btnAddHeadquarter"
+                        style="@style/FormAddButton"
+                        android:contentDescription="Crear sede" />
+                </LinearLayout>
+
+                <com.google.android.material.textfield.TextInputLayout
+                    android:id="@+id/tilIncrement"
+                    style="@style/AppInputLayout"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="10dp"
+                    android:hint="Incremento">
+
+                    <com.google.android.material.textfield.TextInputEditText
+                        android:id="@+id/etIncrement"
+                        style="@style/AppInputText"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:inputType="number" />
+                </com.google.android.material.textfield.TextInputLayout>
+
+                <LinearLayout
+                    android:id="@+id/rowVehicle"
+                    style="@style/FormRow">
+
+                    <com.google.android.material.textfield.TextInputLayout
+                        android:id="@+id/tilVehicle"
+                        style="@style/AppInputLayout"
+                        android:layout_width="0dp"
+                        android:layout_height="wrap_content"
+                        android:layout_weight="1"
+                        android:hint="Vehículo"
+                        app:endIconMode="dropdown_menu">
+
+                        <com.google.android.material.textfield.MaterialAutoCompleteTextView
+                            android:id="@+id/actVehicle"
+                            style="@style/AppInputDropdown"
+                            android:layout_width="match_parent"
+                            android:layout_height="wrap_content"
+                            android:inputType="text" />
+                    </com.google.android.material.textfield.TextInputLayout>
+
+                    <com.google.android.material.button.MaterialButton
+                        android:id="@+id/btnAddVehicle"
+                        style="@style/FormAddButton"
+                        android:contentDescription="Crear vehículo" />
+                </LinearLayout>
+            </LinearLayout>
+        </com.google.android.material.card.MaterialCardView>
+
+        <!-- ========== ACCESORIOS ========== -->
+        <com.google.android.material.card.MaterialCardView style="@style/FormSectionCard">
+
+            <LinearLayout style="@style/FormSectionBody">
+
+                <LinearLayout
+                    android:id="@+id/layoutAccessoriesHeader"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:gravity="center_vertical"
+                    android:orientation="horizontal">
+
+                    <TextView
+                        android:id="@+id/tvAccessoriesTitle"
+                        style="@style/FormSectionTitle"
+                        android:layout_width="0dp"
+                        android:layout_weight="1"
+                        android:text="Accesorios" />
+
+                    <!-- Crea un accesorio nuevo en el catálogo (igual que el + de sede y vehículo) -->
+                    <com.google.android.material.button.MaterialButton
+                        android:id="@+id/btnAddAccessoryInline"
+                        style="@style/FormAddButton"
+                        android:layout_width="40dp"
+                        android:layout_height="40dp"
+                        android:contentDescription="Crear accesorio en el catálogo" />
+                </LinearLayout>
+
+                <androidx.recyclerview.widget.RecyclerView
+                    android:id="@+id/rvAccessories"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:nestedScrollingEnabled="false" />
+
+                <!-- Agrega una fila de accesorio a esta instalación -->
+                <com.google.android.material.button.MaterialButton
+                    android:id="@+id/btnAddAccessory"
+                    style="@style/Widget.MaterialComponents.Button.TextButton.Icon"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:layout_gravity="center_horizontal"
+                    android:letterSpacing="0"
+                    android:text="@string/agregar_accesorio"
+                    android:textAllCaps="false"
+                    android:textColor="@color/primary"
+                    app:icon="@drawable/ic_add_24"
+                    app:iconTint="@color/primary" />
+            </LinearLayout>
+        </com.google.android.material.card.MaterialCardView>
+
+        <!-- ========== FOTOS ========== -->
+        <com.google.android.material.card.MaterialCardView style="@style/FormSectionCard">
+
+            <LinearLayout style="@style/FormSectionBody">
+
+                <LinearLayout
+                    android:id="@+id/layoutPhotosHeader"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:baselineAligned="true"
+                    android:orientation="horizontal">
+
+                    <TextView
+                        android:id="@+id/tvPhotosTitle"
+                        style="@style/FormSectionTitle"
+                        android:layout_width="0dp"
+                        android:layout_weight="1"
+                        android:text="Fotos" />
+
+                    <TextView
+                        android:id="@+id/tvPhotosCounter"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:text="0/5"
+                        android:textColor="@color/text_secondary"
+                        android:textSize="13sp" />
+                </LinearLayout>
+
+                <com.google.android.material.card.MaterialCardView
+                    android:id="@+id/cardAddPhoto"
+                    android:layout_width="match_parent"
+                    android:layout_height="120dp"
+                    android:layout_marginTop="8dp"
+                    android:clickable="true"
+                    android:focusable="true"
+                    android:foreground="?attr/selectableItemBackground"
+                    app:cardBackgroundColor="@color/background"
+                    app:cardCornerRadius="12dp"
+                    app:cardElevation="0dp"
+                    app:strokeColor="@color/primary"
+                    app:strokeWidth="1dp">
+
+                    <LinearLayout
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:layout_gravity="center"
+                        android:gravity="center"
+                        android:orientation="vertical"
+                        android:padding="16dp">
+
+                        <ImageView
+                            android:id="@+id/ivAddPhoto"
+                            android:layout_width="28dp"
+                            android:layout_height="28dp"
+                            android:contentDescription="Agregar foto"
+                            android:src="@drawable/ic_add_24"
+                            app:tint="@color/primary" />
+
+                        <TextView
+                            android:id="@+id/tvAddPhotoTitle"
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:layout_marginTop="6dp"
+                            android:text="Agregar fotos"
+                            android:textColor="@color/text_primary"
+                            android:textSize="15sp"
+                            android:textStyle="bold" />
+
+                        <TextView
+                            android:id="@+id/tvAddPhotoSubtitle"
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:layout_marginTop="2dp"
+                            android:gravity="center"
+                            android:text="Toca para tomar una foto o elegir desde galería"
+                            android:textAlignment="center"
+                            android:textColor="@color/text_secondary"
+                            android:textSize="12sp" />
+                    </LinearLayout>
+                </com.google.android.material.card.MaterialCardView>
+
+                <FrameLayout
+                    android:id="@+id/layoutPhotosCarousel"
+                    android:layout_width="match_parent"
+                    android:layout_height="220dp"
+                    android:layout_marginTop="8dp"
+                    android:visibility="gone">
+
+                    <androidx.viewpager2.widget.ViewPager2
+                        android:id="@+id/vpPhotos"
+                        android:layout_width="match_parent"
+                        android:layout_height="match_parent" />
+
+                    <com.google.android.material.floatingactionbutton.FloatingActionButton
+                        android:id="@+id/fabAddMorePhotos"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:layout_gravity="bottom|end"
+                        android:layout_margin="16dp"
+                        android:contentDescription="Agregar otra foto"
+                        app:backgroundTint="@color/primary"
+                        app:fabSize="mini"
+                        app:maxImageSize="24dp"
+                        app:srcCompat="@drawable/ic_add_24"
+                        app:tint="@android:color/white" />
+                </FrameLayout>
+
+                <com.google.android.material.tabs.TabLayout
+                    android:id="@+id/tabPhotosIndicator"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:layout_gravity="center_horizontal"
+                    android:layout_marginTop="8dp"
+                    android:background="@android:color/transparent"
+                    android:visibility="gone"
+                    app:tabIndicator="@null"
+                    app:tabIndicatorHeight="0dp"
+                    app:tabInlineLabel="true"
+                    app:tabMinWidth="0dp"
+                    app:tabPaddingEnd="6dp"
+                    app:tabPaddingStart="6dp"
+                    app:tabRippleColor="@android:color/transparent" />
+            </LinearLayout>
+        </com.google.android.material.card.MaterialCardView>
+
+        <!-- ========== COMENTARIO ========== -->
+        <com.google.android.material.card.MaterialCardView style="@style/FormSectionCard">
+
+            <LinearLayout style="@style/FormSectionBody">
+
+                <TextView
+                    style="@style/FormSectionTitle"
+                    android:layout_width="wrap_content"
+                    android:text="Comentario" />
+
+                <com.google.android.material.textfield.TextInputLayout
+                    android:id="@+id/tilComment"
+                    style="@style/AppInputLayout"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="8dp"
+                    android:hint="Opcional">
+
+                    <com.google.android.material.textfield.TextInputEditText
+                        android:id="@+id/etComment"
+                        style="@style/AppInputText"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:gravity="top|start"
+                        android:inputType="textMultiLine"
+                        android:maxLines="6"
+                        android:minLines="3"
+                        android:overScrollMode="ifContentScrolls"
+                        android:scrollbars="vertical" />
+                </com.google.android.material.textfield.TextInputLayout>
+            </LinearLayout>
+        </com.google.android.material.card.MaterialCardView>
+
+        <!-- ========== Estado de pago y totales (ocultos) ==========
+             Se calculan solos a partir de los accesorios: InstallationTotalsController los escribe
+             y el guardado los lee. Se muestran arriba, en la vista previa, en vez de como campos. -->
+        <LinearLayout
+            android:id="@+id/layoutPaymentSource"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:orientation="vertical"
+            android:visibility="gone">
+
+            <TextView
+                android:id="@+id/tvPaymentTitle"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
-                android:layout_gravity="bottom|end"
-                android:layout_margin="16dp"
-                android:contentDescription="Agregar otra foto"
-                app:backgroundTint="@color/primary"
-                app:srcCompat="@drawable/ic_add_24"
-                app:tint="@android:color/white"
-                app:maxImageSize="24dp"
-                app:fabSize="mini" />
+                android:text="Pagado" />
 
-        </FrameLayout>
-
-        <com.google.android.material.tabs.TabLayout
-            android:id="@+id/tabPhotosIndicator"
-            android:layout_width="wrap_content"
-            android:layout_height="wrap_content"
-            android:layout_marginTop="8dp"
-            android:visibility="gone"
-            android:background="@android:color/transparent"
-            app:tabIndicator="@null"
-            app:tabIndicatorHeight="0dp"
-            app:tabInlineLabel="true"
-            app:tabMinWidth="0dp"
-            app:tabPaddingStart="6dp"
-            app:tabPaddingEnd="6dp"
-            app:tabRippleColor="@android:color/transparent"
-            app:layout_constraintTop_toBottomOf="@id/layoutPhotosCarousel"
-            app:layout_constraintStart_toStartOf="parent"
-            app:layout_constraintEnd_toEndOf="parent" />
-
-        <!-- ========== Pago ========== -->
-        <TextView
-            android:id="@+id/tvPaymentTitle"
-            android:layout_width="wrap_content"
-            android:layout_height="wrap_content"
-            android:text="Pagado"
-            android:textSize="20sp"
-            android:textStyle="bold"
-            android:layout_marginTop="6dp"
-            app:layout_constraintEnd_toEndOf="parent"
-            app:layout_constraintStart_toStartOf="parent"
-            app:layout_constraintTop_toBottomOf="@id/tabPhotosIndicator" />
-
-        <com.google.android.material.button.MaterialButtonToggleGroup
-            android:id="@+id/tgPaymentStatus"
-            android:layout_width="wrap_content"
-            android:layout_height="wrap_content"
-            android:layout_marginTop="10dp"
-            app:singleSelection="true"
-            app:selectionRequired="true"
-            app:layout_constraintTop_toBottomOf="@id/tvPaymentTitle"
-            app:layout_constraintStart_toStartOf="parent"
-            app:layout_constraintEnd_toEndOf="parent">
-
-            <com.google.android.material.button.MaterialButton
-                android:id="@+id/btnPaid"
-                style="@style/Widget.MaterialComponents.Button.OutlinedButton"
+            <com.google.android.material.button.MaterialButtonToggleGroup
+                android:id="@+id/tgPaymentStatus"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
-                android:text="Si"
-                android:clickable="false" />
+                app:selectionRequired="true"
+                app:singleSelection="true">
 
-            <com.google.android.material.button.MaterialButton
-                android:id="@+id/btnNotPaid"
-                style="@style/Widget.MaterialComponents.Button.OutlinedButton"
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                android:text="No"
-                android:clickable="false" />
+                <com.google.android.material.button.MaterialButton
+                    android:id="@+id/btnPaid"
+                    style="@style/Widget.MaterialComponents.Button.OutlinedButton"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:clickable="false"
+                    android:text="Si" />
 
-            <com.google.android.material.button.MaterialButton
-                android:id="@+id/btnPartiallyPaid"
-                style="@style/Widget.MaterialComponents.Button.OutlinedButton"
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                android:text="Parcial"
-                android:clickable="false" />
-        </com.google.android.material.button.MaterialButtonToggleGroup>
+                <com.google.android.material.button.MaterialButton
+                    android:id="@+id/btnNotPaid"
+                    style="@style/Widget.MaterialComponents.Button.OutlinedButton"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:clickable="false"
+                    android:text="No" />
 
-        <com.google.android.material.textfield.TextInputLayout
-            android:id="@+id/tilTotalWorked"
-            style="@style/AppInputLayout"
-            android:layout_width="0dp"
-            android:layout_height="wrap_content"
-            android:hint="@string/total_instalaci_n"
-            android:layout_marginTop="12dp"
-            app:layout_constraintStart_toStartOf="parent"
-            app:layout_constraintEnd_toEndOf="parent"
-            app:layout_constraintTop_toBottomOf="@id/tgPaymentStatus">
+                <com.google.android.material.button.MaterialButton
+                    android:id="@+id/btnPartiallyPaid"
+                    style="@style/Widget.MaterialComponents.Button.OutlinedButton"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:clickable="false"
+                    android:text="Parcial" />
+            </com.google.android.material.button.MaterialButtonToggleGroup>
 
-            <com.google.android.material.textfield.TextInputEditText
-                android:id="@+id/etTotalWorked"
-                style="@style/AppInputText"
+            <com.google.android.material.textfield.TextInputLayout
+                android:id="@+id/tilTotalWorked"
+                style="@style/AppInputLayout"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:inputType="text"
-                android:clickable="false" />
-        </com.google.android.material.textfield.TextInputLayout>
+                android:hint="@string/total_instalaci_n">
 
-        <com.google.android.material.textfield.TextInputLayout
-            android:id="@+id/tilPaid"
-            style="@style/AppInputLayout"
-            android:layout_width="0dp"
-            android:layout_height="wrap_content"
-            android:hint="Total Pagado"
-            android:layout_marginTop="12dp"
-            app:layout_constraintStart_toStartOf="parent"
-            app:layout_constraintEnd_toEndOf="parent"
-            app:layout_constraintTop_toBottomOf="@id/tilTotalWorked">
+                <com.google.android.material.textfield.TextInputEditText
+                    android:id="@+id/etTotalWorked"
+                    style="@style/AppInputText"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:inputType="text" />
+            </com.google.android.material.textfield.TextInputLayout>
 
-            <com.google.android.material.textfield.TextInputEditText
-                android:id="@+id/etPaid"
-                style="@style/AppInputText"
+            <com.google.android.material.textfield.TextInputLayout
+                android:id="@+id/tilPaid"
+                style="@style/AppInputLayout"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:inputType="text" />
-        </com.google.android.material.textfield.TextInputLayout>
+                android:hint="Total Pagado">
 
-        <com.google.android.material.textfield.TextInputLayout
-            android:id="@+id/tilUnpaid"
-            style="@style/AppInputLayout"
-            android:layout_width="0dp"
-            android:layout_height="wrap_content"
-            android:hint="Total no Pagado"
-            android:layout_marginTop="12dp"
-            android:clickable="false"
-            app:layout_constraintStart_toStartOf="parent"
-            app:layout_constraintEnd_toEndOf="parent"
-            app:layout_constraintTop_toBottomOf="@id/tilPaid">
+                <com.google.android.material.textfield.TextInputEditText
+                    android:id="@+id/etPaid"
+                    style="@style/AppInputText"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:inputType="text" />
+            </com.google.android.material.textfield.TextInputLayout>
 
-            <com.google.android.material.textfield.TextInputEditText
-                android:id="@+id/etUnpaid"
-                style="@style/AppInputText"
+            <com.google.android.material.textfield.TextInputLayout
+                android:id="@+id/tilUnpaid"
+                style="@style/AppInputLayout"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:inputType="text" />
-        </com.google.android.material.textfield.TextInputLayout>
+                android:hint="Total no Pagado">
 
-        <com.google.android.material.textfield.TextInputLayout
-            android:id="@+id/tilComment"
-            style="@style/AppInputLayout"
-            android:layout_width="0dp"
-            android:layout_height="wrap_content"
-            android:hint="Comentario"
-            android:layout_marginTop="12dp"
-            app:layout_constraintTop_toBottomOf="@id/tilUnpaid"
-            app:layout_constraintStart_toStartOf="parent"
-            app:layout_constraintEnd_toEndOf="parent">
-
-            <com.google.android.material.textfield.TextInputEditText
-                android:id="@+id/etComment"
-                style="@style/AppInputText"
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:inputType="textMultiLine"
-                android:gravity="bottom|start"
-                android:minLines="4"
-                android:maxLines="6"
-                android:paddingTop="12dp"
-                android:paddingBottom="20dp"
-                android:scrollbars="vertical"
-                android:overScrollMode="ifContentScrolls" />
-        </com.google.android.material.textfield.TextInputLayout>
+                <com.google.android.material.textfield.TextInputEditText
+                    android:id="@+id/etUnpaid"
+                    style="@style/AppInputText"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:inputType="text" />
+            </com.google.android.material.textfield.TextInputLayout>
+        </LinearLayout>
 
         <View
-            android:layout_width="0dp"
-            android:layout_height="24dp"
-            app:layout_constraintEnd_toEndOf="parent"
-            app:layout_constraintStart_toStartOf="parent"
-            app:layout_constraintTop_toBottomOf="@+id/tilComment" />
-
-    </androidx.constraintlayout.widget.ConstraintLayout>
+            android:layout_width="match_parent"
+            android:layout_height="16dp" />
+    </LinearLayout>
 </androidx.core.widget.NestedScrollView>

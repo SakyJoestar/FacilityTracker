@@ -7,10 +7,8 @@ import java.time.YearMonth
 // Lógica pura (sin Android) del corte y del filtro de fecha, para poder probarla con tests unitarios.
 
 /**
- * Estado del rango de corte que filtra la pantalla de Instalaciones. Reemplaza al viejo filtro
- * fijo de "últimos 7 días": el usuario elige un rango (desde/hasta) que queda siempre editable.
- * Los rangos ya usados (ver [InstallationViewModel.startNewCutoff]) no se pueden repetir, para
- * no reportar dos veces la misma instalación en cortes distintos.
+ * Corte vigente que filtra la pantalla de Instalaciones. Se calcula por fecha a partir de la lista
+ * de cortes (ver [com.example.accessoriesmanager.model.currentCutoff]).
  */
 sealed class CutoffUi {
     object NoCutoff : CutoffUi()
@@ -88,27 +86,3 @@ internal fun reportRangeFor(
 internal fun normalizeRange(from: LocalDate, to: LocalDate): Pair<LocalDate, LocalDate> =
     if (from.isAfter(to)) to to from else from to to
 
-/**
- * Corte ya usado con el que chocaría el rango [from]..[to], o `null` si no hay solape.
- *
- * @param editingCurrent `true` al editar el corte vigente: no se compara consigo mismo (se está
- * reemplazando), pero sí con todo el historial. Al crear uno nuevo se compara también con el vigente.
- */
-internal fun findCutoffConflict(
-    history: List<Pair<LocalDate, LocalDate>>,
-    current: Pair<LocalDate, LocalDate>?,
-    from: LocalDate,
-    to: LocalDate,
-    editingCurrent: Boolean
-): Pair<LocalDate, LocalDate>? {
-    val toCheck = if (editingCurrent || current == null) history else history + current
-    return findOverlap(toCheck, from, to)
-}
-
-/** Primer rango de [used] que comparte al menos un día con [from]..[to] (ambos inclusive). */
-internal fun findOverlap(
-    used: List<Pair<LocalDate, LocalDate>>,
-    from: LocalDate,
-    to: LocalDate
-): Pair<LocalDate, LocalDate>? =
-    used.firstOrNull { (usedFrom, usedTo) -> !from.isAfter(usedTo) && !usedFrom.isAfter(to) }

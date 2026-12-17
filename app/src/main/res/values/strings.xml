@@ -61,4 +61,5 @@
     <string name="settings">Configuración</string>
     <string name="iniciando_sesion">Iniciando sesión…</string>
     <string name="registrando">Registrando…</string>
+    <string name="manage_cutoffs">Gestionar cortes</string>
 </resources>

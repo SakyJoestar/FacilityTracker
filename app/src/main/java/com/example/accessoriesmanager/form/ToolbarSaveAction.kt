@@ -4,6 +4,7 @@ import android.view.Menu
 import android.view.MenuInflater
 import android.view.MenuItem
 import androidx.core.view.MenuProvider
+import androidx.core.widget.doAfterTextChanged
 import androidx.fragment.app.Fragment
 import androidx.lifecycle.Lifecycle
 import com.google.android.material.button.MaterialButton
@@ -32,6 +33,10 @@ fun Fragment.addToolbarSaveAction(saveButton: MaterialButton) {
             return true
         }
     }, viewLifecycleOwner, Lifecycle.State.RESUMED)
+
+    // El texto del botón de abajo cambia después (ej. "Verificando..." mientras carga y luego
+    // "Actualizar" al editar): cada cambio vuelve a armar la barra para que el de arriba lo copie.
+    saveButton.doAfterTextChanged { activity?.invalidateMenu() }
 }
 
 private const val MENU_SAVE_ID = 0x5A7E

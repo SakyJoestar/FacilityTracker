@@ -30,7 +30,7 @@ class VehicleAdapter(
     inner class VH(itemView: View) : RecyclerView.ViewHolder(itemView) {
         private val tvModel = itemView.findViewById<TextView>(R.id.tvVehicleModel)
         private val tvMake = itemView.findViewById<TextView>(R.id.tvVehicleMake)
-        private val btnEdit = itemView.findViewById<ImageButton>(R.id.btnEdit)
+        private val btnEdit = itemView.findViewById<View>(R.id.btnEdit)
         private val btnDelete = itemView.findViewById<ImageButton>(R.id.btnDelete)
 
         fun bind(item: Vehicle) {

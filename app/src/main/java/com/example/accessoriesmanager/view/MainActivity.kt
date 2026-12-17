@@ -89,6 +89,10 @@ class MainActivity : AppCompatActivity() {
             setToolsMenuOpen(false)
             navController.navigate(R.id.settingsFragment)
         }
+        content.fabCutoffs.setOnClickListener {
+            setToolsMenuOpen(false)
+            navController.navigate(R.id.cutoffsFragment)
+        }
 
         // ---------- FAB ----------
         // Un clic: crea lo de la pantalla actual (pedido del cliente: crear rápido desde Instalaciones).
@@ -141,6 +145,13 @@ class MainActivity : AppCompatActivity() {
                     hideMainUi()
                     binding.appBar.visibility = View.VISIBLE
                     supportActionBar?.title = getString(R.string.settings)
+                    supportActionBar?.setDisplayHomeAsUpEnabled(true)
+                }
+
+                R.id.cutoffsFragment -> {
+                    hideMainUi()
+                    binding.appBar.visibility = View.VISIBLE
+                    supportActionBar?.title = getString(R.string.manage_cutoffs)
                     supportActionBar?.setDisplayHomeAsUpEnabled(true)
                 }
 
@@ -252,6 +263,7 @@ class MainActivity : AppCompatActivity() {
         toolsMenuOpen = open
         content.fabExport.visibility = if (open) View.VISIBLE else View.GONE
         content.fabSettings.visibility = if (open) View.VISIBLE else View.GONE
+        content.fabCutoffs.visibility = if (open) View.VISIBLE else View.GONE
         content.fabTools.setImageResource(if (open) R.drawable.ic_close else R.drawable.ic_tools)
         content.fabTools.contentDescription = getString(if (open) R.string.close else R.string.tools)
     }

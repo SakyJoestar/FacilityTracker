@@ -1,11 +1,10 @@
 package com.example.accessoriesmanager.viewmodel
 
-import android.content.Context
-import androidx.core.content.edit
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.example.accessoriesmanager.connectivity.ConnectivityObserver
 import com.example.accessoriesmanager.model.Installation
+import com.example.accessoriesmanager.model.currentCutoff
 import com.example.accessoriesmanager.model.isPaidState
 import com.example.accessoriesmanager.model.isPartialState
 import com.example.accessoriesmanager.model.isUnpaidState
@@ -16,19 +15,22 @@ import com.example.accessoriesmanager.report.ExcelReportGenerator
 import com.example.accessoriesmanager.report.ExportResult
 import com.example.accessoriesmanager.report.ReportFilter
 import com.example.accessoriesmanager.report.ReportRange
+import com.example.accessoriesmanager.repository.CutoffRepository
 import com.example.accessoriesmanager.repository.InstallationRepository
 import com.google.firebase.firestore.ListenerRegistration
 import dagger.hilt.android.lifecycle.HiltViewModel
-import dagger.hilt.android.qualifiers.ApplicationContext
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableSharedFlow
 import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.SharedFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asSharedFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.combine
+import kotlinx.coroutines.flow.map
+import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 import java.time.LocalDate
@@ -40,10 +42,9 @@ class InstallationViewModel @Inject constructor(
     private val repo: InstallationRepository,
     private val excelReportGenerator: ExcelReportGenerator,
     private val connectivityObserver: ConnectivityObserver,
-    @ApplicationContext context: Context
+    private val cutoffRepository: CutoffRepository
 ) : ViewModel() {
 
-    private val prefs = context.getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE)
     private val fmt: DateTimeFormatter = DateTimeFormatter.ofPattern("dd/MM/yyyy")
 
     // ----- Fuente raw desde Firestore -----
@@ -72,8 +73,10 @@ class InstallationViewModel @Inject constructor(
     private val _query = MutableStateFlow("")
     private val _statusFilter = MutableStateFlow("Todos") // Todos / Pagado / No Pagado / Parcial
     val statusFilter: StateFlow<String> = _statusFilter.asStateFlow()
-    private val _cutoff = MutableStateFlow(loadCutoff())
-    val cutoff: StateFlow<CutoffUi> = _cutoff.asStateFlow()
+    /** Corte vigente, calculado por fecha desde la lista de cortes (regla b, ver [currentCutoff]). */
+    val cutoff: StateFlow<CutoffUi> = cutoffRepository.cutoffs
+        .map(::toCutoffUi)
+        .stateIn(viewModelScope, SharingStarted.Eagerly, toCutoffUi(cutoffRepository.cutoffs.value))
 
     private val _dateFilter = MutableStateFlow<DateFilterUi>(DateFilterUi.UseCutoff)
     val dateFilter: StateFlow<DateFilterUi> = _dateFilter.asStateFlow()
@@ -86,7 +89,7 @@ class InstallationViewModel @Inject constructor(
     )
 
     private val filters: Flow<Filters> = combine(
-        _query, _statusFilter, _cutoff, _dateFilter
+        _query, _statusFilter, cutoff, _dateFilter
     ) { query, status, cutoff, dateFilter -> Filters(query, status, cutoff, dateFilter) }
 
     // ----- Expand / Collapse -----
@@ -110,7 +113,7 @@ class InstallationViewModel @Inject constructor(
 
     private val _summary = MutableStateFlow(
         SummaryUi(
-            title = filterTitle(_cutoff.value, _dateFilter.value),
+            title = filterTitle(cutoff.value, _dateFilter.value),
             totalWorked = 0L,
             totalPaid = 0L,
             totalUnpaid = 0L,
@@ -243,84 +246,47 @@ class InstallationViewModel @Inject constructor(
     }
 
     /** Todos los rangos usados alguna vez (archivados + el vigente), más recientes primero. */
-    fun allCutoffRanges(): List<Pair<LocalDate, LocalDate>> {
-        val history = loadHistory()
-        val current = (_cutoff.value as? CutoffUi.Active)?.let { it.from to it.to }
-        val all = if (current != null) history + current else history
-        return all.distinct().sortedByDescending { it.second }
-    }
+    fun allCutoffRanges(): List<Pair<LocalDate, LocalDate>> =
+        cutoffRepository.cutoffs.value.map { it.from to it.to }
 
     // ------------- Rango de corte -------------
 
     /**
-     * Ajusta el corte vigente (ej. mover el "hasta" un día). Tampoco puede solaparse con los cortes
-     * del historial: así ninguna instalación queda en dos cortes.
+     * Ajusta el corte vigente (ej. mover el "hasta" un día). Si no hay vigente, crea uno.
      *
-     * @return `null` si se guardó, o un mensaje de error si el rango se solapa con uno ya usado.
+     * @return `null` si se guardó, o un mensaje de error si el rango se solapa con otro corte.
      */
     fun editCutoff(from: LocalDate, to: LocalDate): String? {
-        val (start, end) = normalizeRange(from, to)
-        val conflict = findCutoffConflict(loadHistory(), currentCutoffRange(), start, end, editingCurrent = true)
-        if (conflict != null) return overlapMessage(conflict)
-
-        saveCurrent(start, end)
-        _cutoff.value = CutoffUi.Active(start, end)
-        warnIfFilteringBeyondCache()
-        return null
+        val current = currentCutoff(cutoffRepository.cutoffs.value, LocalDate.now())
+        val error = if (current != null) {
+            cutoffRepository.update(current, from, to)
+        } else {
+            cutoffRepository.create(from, to)
+        }
+        if (error == null) warnIfFilteringBeyondCache()
+        return error
     }
 
     /**
-     * Archiva el corte vigente (si lo hay) y abre uno nuevo, validando que no se solape con
-     * ningún corte usado antes (ni el que se acaba de archivar).
+     * Agrega un corte. No reemplaza al vigente: el vigente se decide por fecha, así que un corte
+     * futuro queda como "próximo" hasta que empiece.
      *
-     * @return `null` si se guardó, o un mensaje de error si el rango se solapa con uno ya usado.
+     * @return `null` si se guardó, o un mensaje de error si el rango se solapa con otro corte.
      */
-    fun startNewCutoff(from: LocalDate, to: LocalDate): String? {
-        val (start, end) = normalizeRange(from, to)
-        val history = loadHistory()
-        val current = (_cutoff.value as? CutoffUi.Active)?.let { it.from to it.to }
-        val conflict = findCutoffConflict(history, current, start, end, editingCurrent = false)
-        if (conflict != null) return overlapMessage(conflict)
-
-        if (current != null) saveHistory(history + current)
-        saveCurrent(start, end)
-        _cutoff.value = CutoffUi.Active(start, end)
-        warnIfFilteringBeyondCache()
-        return null
+    fun createCutoff(from: LocalDate, to: LocalDate): String? {
+        val error = cutoffRepository.create(from, to)
+        if (error == null) warnIfFilteringBeyondCache()
+        return error
     }
-
-    private fun overlapMessage(conflict: Pair<LocalDate, LocalDate>): String =
-        "Ese rango se solapa con un corte ya usado (${conflict.first.format(fmt)} - ${conflict.second.format(fmt)})"
 
     /** Rango vigente — para precargar el modal de edición. */
     fun currentCutoffRange(): Pair<LocalDate, LocalDate>? =
-        (_cutoff.value as? CutoffUi.Active)?.let { it.from to it.to }
+        (cutoff.value as? CutoffUi.Active)?.let { it.from to it.to }
 
-    private fun saveCurrent(from: LocalDate, to: LocalDate) {
-        prefs.edit {
-            putLong(KEY_FROM, from.toEpochDay())
-            putLong(KEY_TO, to.toEpochDay())
-        }
-    }
-
-    private fun loadCutoff(): CutoffUi {
-        val from = prefs.getLong(KEY_FROM, -1L).takeIf { it >= 0 }?.let(LocalDate::ofEpochDay)
-        val to = prefs.getLong(KEY_TO, -1L).takeIf { it >= 0 }?.let(LocalDate::ofEpochDay)
-        return if (from != null && to != null) CutoffUi.Active(from, to) else CutoffUi.NoCutoff
-    }
-
-    private fun loadHistory(): List<Pair<LocalDate, LocalDate>> =
-        prefs.getStringSet(KEY_HISTORY, emptySet()).orEmpty().mapNotNull { entry ->
-            val parts = entry.split("_")
-            val f = parts.getOrNull(0)?.toLongOrNull()?.let(LocalDate::ofEpochDay)
-            val t = parts.getOrNull(1)?.toLongOrNull()?.let(LocalDate::ofEpochDay)
-            if (f != null && t != null) f to t else null
-        }
-
-    private fun saveHistory(ranges: List<Pair<LocalDate, LocalDate>>) {
-        val encoded = ranges.map { "${it.first.toEpochDay()}_${it.second.toEpochDay()}" }.toSet()
-        prefs.edit { putStringSet(KEY_HISTORY, encoded) }
-    }
+    private fun toCutoffUi(cutoffs: List<com.example.accessoriesmanager.model.Cutoff>): CutoffUi =
+        currentCutoff(cutoffs, LocalDate.now())
+            ?.let { CutoffUi.Active(it.from, it.to) }
+            ?: CutoffUi.NoCutoff
 
     private fun cutoffTitle(cutoff: CutoffUi): String = when (cutoff) {
         is CutoffUi.Active -> "Corte: ${cutoff.from.format(fmt)} - ${cutoff.to.format(fmt)}"
@@ -344,7 +310,7 @@ class InstallationViewModel @Inject constructor(
     fun allInstallations(): List<Installation> = _all.value
 
     /** Rango del reporte para lo elegido en el modal de exportar; `null` si falta un corte vigente. */
-    fun reportRange(selection: DateFilterUi): ReportRange? = reportRangeFor(_cutoff.value, selection)
+    fun reportRange(selection: DateFilterUi): ReportRange? = reportRangeFor(cutoff.value, selection)
 
     fun exportReport(filter: ReportFilter) {
         viewModelScope.launch {
@@ -383,12 +349,5 @@ class InstallationViewModel @Inject constructor(
         super.onCleared()
         stopListening()
         filterJob?.cancel()
-    }
-
-    companion object {
-        private const val PREFS_NAME = "installations_cutoff"
-        private const val KEY_FROM = "cutoff_from"
-        private const val KEY_TO = "cutoff_to"
-        private const val KEY_HISTORY = "cutoff_history"
     }
 }

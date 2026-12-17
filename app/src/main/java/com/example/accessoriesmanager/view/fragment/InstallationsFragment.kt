@@ -17,8 +17,6 @@ import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.lifecycleScope
 import androidx.lifecycle.repeatOnLifecycle
 import androidx.navigation.fragment.findNavController
-import android.transition.AutoTransition
-import android.transition.TransitionManager
 import com.example.accessoriesmanager.R
 import com.example.accessoriesmanager.databinding.FragmentInstallationsBinding
 import com.example.accessoriesmanager.adapter.InstallationAdapter
@@ -27,6 +25,7 @@ import com.example.accessoriesmanager.report.ReportFilter
 import com.example.accessoriesmanager.ui.DateFilterPicker
 import com.example.accessoriesmanager.ui.setOptions
 import com.example.accessoriesmanager.ui.showSnack
+import com.example.accessoriesmanager.ui.showCutoffRangeDialog
 import com.example.accessoriesmanager.viewmodel.CutoffUi
 import com.example.accessoriesmanager.viewmodel.DateFilterUi
 import com.example.accessoriesmanager.viewmodel.InstallationViewModel
@@ -67,9 +66,6 @@ class InstallationsFragment : Fragment() {
 
     // Scroll al volver del form
     private var pendingScrollToTop = false
-
-    // Summary toggle
-    private var summaryOpen = false
 
     // Corte: solo se abre solo la primera vez que no hay ninguno elegido
     private var cutoffAutoShown = false
@@ -152,19 +148,8 @@ class InstallationsFragment : Fragment() {
             }
         }
 
-        // -------------------- Summary toggle --------------------
-        val summary = binding.includeSummary
-        summary.sectionInstallations.isVisible = false
-        summaryOpen = false
-
-        summary.cardSummary.setOnClickListener {
-            summaryOpen = !summaryOpen
-            TransitionManager.beginDelayedTransition(
-                summary.cardSummary,
-                AutoTransition()
-            )
-            summary.sectionInstallations.isVisible = summaryOpen
-        }
+        // -------------------- Resumen (bloque superior, siempre visible) --------------------
+        val summary = binding
 
         // -------------------- Listener realtime --------------------
         viewModel.startListening()
@@ -243,7 +228,10 @@ class InstallationsFragment : Fragment() {
         viewLifecycleOwner.lifecycleScope.launch {
             viewLifecycleOwner.repeatOnLifecycle(Lifecycle.State.STARTED) {
                 viewModel.summary.collect { s ->
-                    summary.tvSummaryTitle.text = s.title
+                    // El corte ya se ve arriba; solo se aclara cuando el filtro muestra otra cosa
+                    summary.tvSummaryTitle.text =
+                        if (viewModel.dateFilter.value is DateFilterUi.UseCutoff) "Total trabajado"
+                        else "Total trabajado · ${s.title}"
                     summary.tvTotalTrabajadoValue.text = money(s.totalWorked)
                     summary.tvPagadoValue.text = money(s.totalPaid)
                     summary.tvNoPagadoValue.text = money(s.totalUnpaid)
@@ -284,8 +272,8 @@ class InstallationsFragment : Fragment() {
             }
 
             CutoffUi.NoCutoff -> {
-                binding.tvCutoffStatus.text = "Selecciona un rango de corte"
-                binding.btnCutoffAction.text = "Seleccionar"
+                binding.tvCutoffStatus.text = "Sin corte vigente"
+                binding.btnCutoffAction.text = "Nuevo corte"
                 binding.btnCutoffEdit.isVisible = false
             }
         }
@@ -370,66 +358,6 @@ class InstallationsFragment : Fragment() {
         }
     }
 
-    private fun showCutoffDialog(mode: CutoffDialogMode, prefill: Pair<LocalDate, LocalDate>?) {
-        val view = layoutInflater.inflate(R.layout.dialog_cutoff_range, null)
-        val etFrom = view.findViewById<TextInputEditText>(R.id.etCutoffFrom)
-        val etTo = view.findViewById<TextInputEditText>(R.id.etCutoffTo)
-        val tvError = view.findViewById<android.widget.TextView>(R.id.tvCutoffError)
-
-        var selectedFrom = prefill?.first
-        var selectedTo = prefill?.second
-        selectedFrom?.let { etFrom.setText(it.formatUi()) }
-        selectedTo?.let { etTo.setText(it.formatUi()) }
-
-        etFrom.setOnClickListener {
-            tvError.isVisible = false
-            showDatePicker("Desde") { date ->
-                selectedFrom = date
-                etFrom.setText(date.formatUi())
-            }
-        }
-
-        etTo.setOnClickListener {
-            tvError.isVisible = false
-            showDatePicker("Hasta") { date ->
-                selectedTo = date
-                etTo.setText(date.formatUi())
-            }
-        }
-
-        val title = if (mode == CutoffDialogMode.NEW) "Nuevo corte" else "Editar corte"
-
-        val dialog = androidx.appcompat.app.AlertDialog.Builder(requireContext())
-            .setTitle(title)
-            .setView(view)
-            .setPositiveButton("Confirmar", null)
-            .setNegativeButton("Cancelar", null)
-            .create()
-
-        dialog.setOnShowListener {
-            dialog.getButton(androidx.appcompat.app.AlertDialog.BUTTON_POSITIVE).setOnClickListener {
-                val from = selectedFrom
-                val to = selectedTo
-                if (from == null || to == null) {
-                    showSnack("Selecciona ambas fechas")
-                    return@setOnClickListener
-                }
-                val error = when (mode) {
-                    CutoffDialogMode.EDIT -> viewModel.editCutoff(from, to)
-                    CutoffDialogMode.NEW -> viewModel.startNewCutoff(from, to)
-                }
-                if (error != null) {
-                    tvError.text = error
-                    tvError.isVisible = true
-                } else {
-                    dialog.dismiss()
-                }
-            }
-        }
-
-        dialog.show()
-    }
-
     private fun showDatePicker(
         title: String,
         onSelected: (LocalDate) -> Unit
@@ -444,6 +372,21 @@ class InstallationsFragment : Fragment() {
             today.monthValue - 1,
             today.dayOfMonth
         ).apply { setTitle(title) }.show()
+    }
+
+    private fun showCutoffDialog(mode: CutoffDialogMode, prefill: Pair<LocalDate, LocalDate>?) {
+        val title = if (mode == CutoffDialogMode.NEW) "Nuevo corte" else "Editar corte"
+        showCutoffRangeDialog(title, prefill) { from, to ->
+            val error = when (mode) {
+                CutoffDialogMode.EDIT -> viewModel.editCutoff(from, to)
+                CutoffDialogMode.NEW -> viewModel.createCutoff(from, to)
+            }
+            // Un corte futuro no reemplaza al vigente: se avisa para que no parezca que no pasó nada
+            if (error == null && mode == CutoffDialogMode.NEW && minOf(from, to).isAfter(LocalDate.now())) {
+                showSnack("Corte guardado. Empieza el ${minOf(from, to).formatUi()}; mientras tanto sigue el vigente.")
+            }
+            error
+        }
     }
 
     // -------------------- Exportar Excel --------------------

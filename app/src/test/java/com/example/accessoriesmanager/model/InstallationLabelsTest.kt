@@ -56,4 +56,28 @@ class InstallationLabelsTest {
     fun `vehicleLabelFromAny with empty map returns empty string`() {
         assertEquals("", vehicleLabelFromAny(emptyMap<String, Any?>()))
     }
+
+    // -------------------- Título y subtítulo de la tarjeta --------------------
+
+    @Test
+    fun `el titulo usa el primer identificador en orden Orden Serie Placa`() {
+        assertEquals("Orden 9001", installationTitle(9001, "S-4411", "ABC123"))
+        assertEquals("Serie S-4411", installationTitle(null, "S-4411", "ABC123"))
+        assertEquals("Placa ABC123", installationTitle(null, "  ", "ABC123"))
+    }
+
+    @Test
+    fun `sin ningun identificador el titulo no queda en blanco`() {
+        assertEquals("Sin identificador", installationTitle(null, null, ""))
+    }
+
+    @Test
+    fun `el subtitulo lleva el vehiculo y los identificadores que no son titulo`() {
+        assertEquals(
+            "Toyota - Corolla · Serie S-4411 · Placa ABC123",
+            installationSubtitle("Toyota - Corolla", 9001, "S-4411", "ABC123")
+        )
+        assertEquals("Toyota - Corolla", installationSubtitle("Toyota - Corolla", null, null, "ABC123"))
+        assertEquals("Placa ABC123", installationSubtitle("", null, "S-4411", "ABC123"))
+    }
 }
