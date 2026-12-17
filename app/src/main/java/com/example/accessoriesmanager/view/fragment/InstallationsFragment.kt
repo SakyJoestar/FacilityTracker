@@ -7,13 +7,11 @@ import android.os.Bundle
 import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
-import android.widget.AdapterView
-import android.widget.ArrayAdapter
-import android.widget.RadioGroup
 import android.widget.Spinner
 import androidx.core.view.isVisible
 import androidx.core.widget.doAfterTextChanged
 import androidx.fragment.app.Fragment
+import androidx.fragment.app.activityViewModels
 import androidx.fragment.app.viewModels
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.lifecycleScope
@@ -26,10 +24,15 @@ import com.example.accessoriesmanager.databinding.FragmentInstallationsBinding
 import com.example.accessoriesmanager.adapter.InstallationAdapter
 import com.example.accessoriesmanager.report.ExportResult
 import com.example.accessoriesmanager.report.ReportFilter
-import com.example.accessoriesmanager.report.ReportRange
+import com.example.accessoriesmanager.ui.DateFilterPicker
+import com.example.accessoriesmanager.ui.setOptions
 import com.example.accessoriesmanager.ui.showSnack
+import com.example.accessoriesmanager.viewmodel.CutoffUi
+import com.example.accessoriesmanager.viewmodel.DateFilterUi
 import com.example.accessoriesmanager.viewmodel.InstallationViewModel
+import com.example.accessoriesmanager.viewmodel.MainUiViewModel
 import com.google.android.material.snackbar.Snackbar
+import com.google.android.material.textfield.TextInputEditText
 import dagger.hilt.android.AndroidEntryPoint
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.launch
@@ -45,6 +48,7 @@ class InstallationsFragment : Fragment() {
     private val binding get() = _binding!!
 
     private val viewModel: InstallationViewModel by viewModels()
+    private val mainUi: MainUiViewModel by activityViewModels()
     private lateinit var adapter: InstallationAdapter
 
     private val statusOptions = listOf("Todos", "Pagado", "No Pagado", "Parcial")
@@ -66,6 +70,9 @@ class InstallationsFragment : Fragment() {
 
     // Summary toggle
     private var summaryOpen = false
+
+    // Corte: solo se abre solo la primera vez que no hay ninguno elegido
+    private var cutoffAutoShown = false
 
     override fun onCreateView(
         inflater: LayoutInflater,
@@ -107,7 +114,43 @@ class InstallationsFragment : Fragment() {
 
         setupFiltersUi()
 
-        binding.btnExportReport.setOnClickListener { showExportDialog() }
+        binding.btnCutoffAction.setOnClickListener {
+            showCutoffDialog(CutoffDialogMode.NEW, prefill = null)
+        }
+        binding.btnCutoffEdit.setOnClickListener {
+            showCutoffDialog(CutoffDialogMode.EDIT, viewModel.currentCutoffRange())
+        }
+        binding.btnOpenFilter.setOnClickListener { showFilterDialog() }
+        binding.btnClearFilter.setOnClickListener { viewModel.clearDateFilter() }
+
+        // -------------------- Exportar pedido desde el botón de herramientas --------------------
+        viewLifecycleOwner.lifecycleScope.launch {
+            viewLifecycleOwner.repeatOnLifecycle(Lifecycle.State.STARTED) {
+                mainUi.exportRequested.collect { requested ->
+                    if (requested) {
+                        mainUi.onExportHandled()
+                        showExportDialog()
+                    }
+                }
+            }
+        }
+
+        // -------------------- Rango de corte (barra Editar/Nuevo corte) --------------------
+        viewLifecycleOwner.lifecycleScope.launch {
+            viewLifecycleOwner.repeatOnLifecycle(Lifecycle.State.STARTED) {
+                viewModel.cutoff.collect { state -> renderCutoffBar(state) }
+            }
+        }
+
+        // -------------------- Filtro visual + estado vacío --------------------
+        viewLifecycleOwner.lifecycleScope.launch {
+            viewLifecycleOwner.repeatOnLifecycle(Lifecycle.State.STARTED) {
+                combine(
+                    viewModel.cutoff, viewModel.dateFilter, viewModel.statusFilter
+                ) { cutoff, date, status -> Triple(cutoff, date, status) }
+                    .collect { (cutoff, date, status) -> renderFilterState(cutoff, date, status) }
+            }
+        }
 
         // -------------------- Summary toggle --------------------
         val summary = binding.includeSummary
@@ -225,66 +268,166 @@ class InstallationsFragment : Fragment() {
         binding.etSearch.doAfterTextChanged {
             viewModel.onQueryChanged(it?.toString().orEmpty())
         }
+    }
 
-        val spinnerAdapter = ArrayAdapter(
-            requireContext(),
-            android.R.layout.simple_spinner_item,
-            statusOptions
-        ).also {
-            it.setDropDownViewResource(android.R.layout.simple_spinner_dropdown_item)
-        }
+    // -------------------- Rango de corte --------------------
 
-        binding.spinnerStatus.adapter = spinnerAdapter
-        binding.spinnerStatus.onItemSelectedListener =
-            object : AdapterView.OnItemSelectedListener {
-                override fun onItemSelected(
-                    parent: AdapterView<*>,
-                    view: View?,
-                    position: Int,
-                    id: Long
-                ) {
-                    viewModel.onStatusFilterChanged(statusOptions[position])
-                }
+    private enum class CutoffDialogMode { EDIT, NEW }
 
-                override fun onNothingSelected(parent: AdapterView<*>) {}
+    private fun renderCutoffBar(state: CutoffUi) {
+        when (state) {
+            is CutoffUi.Active -> {
+                binding.tvCutoffStatus.text =
+                    "Corte: ${state.from.formatUi()} - ${state.to.formatUi()}"
+                binding.btnCutoffAction.text = "Nuevo corte"
+                binding.btnCutoffEdit.isVisible = true
             }
 
-        binding.etDateExact.setOnClickListener {
-            showDatePicker("Fecha exacta") { date ->
-                viewModel.setDateExact(date)
-                binding.etDateExact.setText(date.formatUi())
-                binding.etDateFrom.setText("")
-                binding.etDateTo.setText("")
+            CutoffUi.NoCutoff -> {
+                binding.tvCutoffStatus.text = "Selecciona un rango de corte"
+                binding.btnCutoffAction.text = "Seleccionar"
+                binding.btnCutoffEdit.isVisible = false
             }
         }
+    }
 
-        binding.etDateFrom.setOnClickListener {
+    /**
+     * El filtro visual (modal) es independiente del corte: solo cambia qué se ve en la lista.
+     * Solo se fuerza a elegir un corte (auto-abriendo el modal) cuando el filtro sigue en su
+     * modo por defecto (seguir al corte) Y no hay ningún corte vigente todavía.
+     */
+    private fun renderFilterState(cutoff: CutoffUi, filter: DateFilterUi, status: String) {
+        val needsCutoff = filter is DateFilterUi.UseCutoff && cutoff is CutoffUi.NoCutoff
+        binding.tvEmptyCutoff.isVisible = needsCutoff
+        binding.rvInstallations.isVisible = !needsCutoff
+
+        // Cualquier filtro distinto al de por defecto (fecha o estado) tiene que quedar a la vista
+        val activeFilters = listOfNotNull(
+            filterLabel(filter).takeIf { filter !is DateFilterUi.UseCutoff },
+            status.takeIf { it != statusOptions.first() }
+        )
+        binding.rowActiveFilter.isVisible = activeFilters.isNotEmpty()
+        binding.tvActiveFilter.text = "Viendo: ${activeFilters.joinToString(" · ")}"
+
+        if (needsCutoff && !cutoffAutoShown) {
+            cutoffAutoShown = true
+            showCutoffDialog(CutoffDialogMode.NEW, prefill = null)
+        }
+    }
+
+    private fun filterLabel(filter: DateFilterUi): String = when (filter) {
+        DateFilterUi.UseCutoff -> "Corte vigente"
+        is DateFilterUi.SpecificCutoff -> "Corte ${filter.from.formatUi()} - ${filter.to.formatUi()}"
+        is DateFilterUi.Custom -> "${filter.from.formatUi()} - ${filter.to.formatUi()}"
+        is DateFilterUi.Month -> "%02d/%04d".format(filter.month, filter.year)
+        DateFilterUi.Last7Days -> "Últimos 7 días"
+        DateFilterUi.Last30Days -> "Últimos 30 días"
+        DateFilterUi.Today -> "Hoy"
+        DateFilterUi.AllTime -> "Todo el tiempo"
+    }
+
+    private fun newDateFilterPicker(view: View, showMonth: Boolean) = DateFilterPicker(
+        root = view,
+        cutoffRanges = viewModel.allCutoffRanges(),
+        showMonth = showMonth,
+        formatDate = { it.formatUi() },
+        pickDate = ::showDatePicker
+    )
+
+    private fun showFilterDialog() {
+        val view = layoutInflater.inflate(R.layout.dialog_filter, null)
+        val picker = newDateFilterPicker(view, showMonth = false)
+        picker.select(viewModel.dateFilter.value)
+
+        val spinnerStatus = view.findViewById<Spinner>(R.id.spinnerFilterStatus)
+        spinnerStatus.setOptions(statusOptions)
+        spinnerStatus.setSelection(statusOptions.indexOf(viewModel.statusFilter.value).coerceAtLeast(0))
+
+        val dialog = androidx.appcompat.app.AlertDialog.Builder(requireContext())
+            .setTitle("Filtrar instalaciones")
+            .setView(view)
+            .setPositiveButton("Aplicar", null)
+            .setNeutralButton("Limpiar filtro") { _, _ -> viewModel.clearDateFilter() }
+            .setNegativeButton("Cancelar", null)
+            .create()
+
+        dialog.setOnPositiveClick {
+            val selection = picker.selectionOrShowError() ?: return@setOnPositiveClick
+            viewModel.setDateFilter(selection)
+            viewModel.onStatusFilterChanged(spinnerStatus.selectedItem as String)
+            dialog.dismiss()
+        }
+        dialog.show()
+    }
+
+    /**
+     * Reemplaza el click del botón positivo para que NO cierre el modal por su cuenta: así, si
+     * falta algo, el error se ve adentro y no se pierde lo elegido. [onClick] decide cuándo cerrar.
+     */
+    private fun androidx.appcompat.app.AlertDialog.setOnPositiveClick(onClick: () -> Unit) {
+        setOnShowListener {
+            getButton(androidx.appcompat.app.AlertDialog.BUTTON_POSITIVE).setOnClickListener { onClick() }
+        }
+    }
+
+    private fun showCutoffDialog(mode: CutoffDialogMode, prefill: Pair<LocalDate, LocalDate>?) {
+        val view = layoutInflater.inflate(R.layout.dialog_cutoff_range, null)
+        val etFrom = view.findViewById<TextInputEditText>(R.id.etCutoffFrom)
+        val etTo = view.findViewById<TextInputEditText>(R.id.etCutoffTo)
+        val tvError = view.findViewById<android.widget.TextView>(R.id.tvCutoffError)
+
+        var selectedFrom = prefill?.first
+        var selectedTo = prefill?.second
+        selectedFrom?.let { etFrom.setText(it.formatUi()) }
+        selectedTo?.let { etTo.setText(it.formatUi()) }
+
+        etFrom.setOnClickListener {
+            tvError.isVisible = false
             showDatePicker("Desde") { date ->
-                val to = viewModel.currentDateTo() ?: date
-                viewModel.setDateRange(from = date, to = to)
-                binding.etDateFrom.setText(date.formatUi())
-                binding.etDateExact.setText("")
+                selectedFrom = date
+                etFrom.setText(date.formatUi())
             }
         }
 
-        binding.etDateTo.setOnClickListener {
+        etTo.setOnClickListener {
+            tvError.isVisible = false
             showDatePicker("Hasta") { date ->
-                val from = viewModel.currentDateFrom() ?: date
-                viewModel.setDateRange(from = from, to = date)
-                binding.etDateTo.setText(date.formatUi())
-                binding.etDateExact.setText("")
+                selectedTo = date
+                etTo.setText(date.formatUi())
             }
         }
 
-        binding.btnClearDates.setOnClickListener {
-            viewModel.clearDates()
-            binding.etDateExact.setText("")
-            binding.etDateFrom.setText("")
-            binding.etDateTo.setText("")
-            binding.etSearch.setText("")
-            binding.spinnerStatus.setSelection(0)
-            viewModel.onStatusFilterChanged("Todos")
+        val title = if (mode == CutoffDialogMode.NEW) "Nuevo corte" else "Editar corte"
+
+        val dialog = androidx.appcompat.app.AlertDialog.Builder(requireContext())
+            .setTitle(title)
+            .setView(view)
+            .setPositiveButton("Confirmar", null)
+            .setNegativeButton("Cancelar", null)
+            .create()
+
+        dialog.setOnShowListener {
+            dialog.getButton(androidx.appcompat.app.AlertDialog.BUTTON_POSITIVE).setOnClickListener {
+                val from = selectedFrom
+                val to = selectedTo
+                if (from == null || to == null) {
+                    showSnack("Selecciona ambas fechas")
+                    return@setOnClickListener
+                }
+                val error = when (mode) {
+                    CutoffDialogMode.EDIT -> viewModel.editCutoff(from, to)
+                    CutoffDialogMode.NEW -> viewModel.startNewCutoff(from, to)
+                }
+                if (error != null) {
+                    tvError.text = error
+                    tvError.isVisible = true
+                } else {
+                    dialog.dismiss()
+                }
+            }
         }
+
+        dialog.show()
     }
 
     private fun showDatePicker(
@@ -305,64 +448,33 @@ class InstallationsFragment : Fragment() {
 
     // -------------------- Exportar Excel --------------------
 
-    private val monthNames = listOf(
-        "Enero", "Febrero", "Marzo", "Abril", "Mayo", "Junio",
-        "Julio", "Agosto", "Septiembre", "Octubre", "Noviembre", "Diciembre"
-    )
-
+    /** Tiene sus propios filtros: no lee ni modifica los que estén puestos en la pantalla. */
     private fun showExportDialog() {
         val view = layoutInflater.inflate(R.layout.dialog_export_report, null)
-        val rgRange = view.findViewById<RadioGroup>(R.id.rgExportRange)
-        val containerMonth = view.findViewById<View>(R.id.containerExportMonth)
-        val spinnerMonth = view.findViewById<Spinner>(R.id.spinnerExportMonth)
-        val spinnerYear = view.findViewById<Spinner>(R.id.spinnerExportYear)
+        val picker = newDateFilterPicker(view, showMonth = true)
+
         val spinnerStatus = view.findViewById<Spinner>(R.id.spinnerExportStatus)
+        spinnerStatus.setOptions(statusOptions)
 
-        val today = LocalDate.now()
-
-        spinnerMonth.adapter = ArrayAdapter(
-            requireContext(), android.R.layout.simple_spinner_item, monthNames
-        ).also { it.setDropDownViewResource(android.R.layout.simple_spinner_dropdown_item) }
-        spinnerMonth.setSelection(today.monthValue - 1)
-
-        val years = (today.year downTo today.year - 4).toList()
-        spinnerYear.adapter = ArrayAdapter(
-            requireContext(), android.R.layout.simple_spinner_item, years
-        ).also { it.setDropDownViewResource(android.R.layout.simple_spinner_dropdown_item) }
-
-        spinnerStatus.adapter = ArrayAdapter(
-            requireContext(), android.R.layout.simple_spinner_item, statusOptions
-        ).also { it.setDropDownViewResource(android.R.layout.simple_spinner_dropdown_item) }
-        spinnerStatus.setSelection(statusOptions.indexOf(binding.spinnerStatus.selectedItem as? String).coerceAtLeast(0))
-
-        rgRange.setOnCheckedChangeListener { _, checkedId ->
-            containerMonth.isVisible = checkedId == R.id.rbExportMonth
-        }
-
-        androidx.appcompat.app.AlertDialog.Builder(requireContext())
+        val dialog = androidx.appcompat.app.AlertDialog.Builder(requireContext())
             .setTitle("Exportar a Excel")
             .setView(view)
-            .setPositiveButton("Generar") { _, _ ->
-                val range = when (rgRange.checkedRadioButtonId) {
-                    R.id.rbExportAll -> ReportRange.All
-                    R.id.rbExportMonth -> {
-                        val year = spinnerYear.selectedItem as Int
-                        val month = spinnerMonth.selectedItemPosition + 1
-                        ReportRange.Month(year, month)
-                    }
-                    else -> {
-                        val exact = viewModel.currentDateExact()
-                        val from = exact ?: viewModel.currentDateFrom()
-                        val to = exact ?: viewModel.currentDateTo()
-                        if (from != null && to != null) ReportRange.Range(from, to) else ReportRange.All
-                    }
-                }
-                val status = spinnerStatus.selectedItem as String
-                viewModel.exportReport(ReportFilter(range, status))
-                showSnack("Generando reporte…")
-            }
+            .setPositiveButton("Generar", null)
             .setNegativeButton("Cancelar", null)
-            .show()
+            .create()
+
+        dialog.setOnPositiveClick {
+            val selection = picker.selectionOrShowError() ?: return@setOnPositiveClick
+            val range = viewModel.reportRange(selection)
+            if (range == null) {
+                picker.showError("No hay un corte vigente. Elige otra opción.")
+                return@setOnPositiveClick
+            }
+            viewModel.exportReport(ReportFilter(range, spinnerStatus.selectedItem as String))
+            showSnack("Generando reporte…")
+            dialog.dismiss()
+        }
+        dialog.show()
     }
 
     private fun shareExcelFile(uri: Uri, mimeType: String) {

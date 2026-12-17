@@ -55,4 +55,10 @@
     <string name="agregar_accesorio">Agregar accesorio</string>
     <string name="total_instalaci_n">Total Trabajado</string>
     <string name="sync_status">Estado de sincronización</string>
+    <string name="close">Cerrar</string>
+    <string name="tools">Herramientas</string>
+    <string name="export_excel">Exportar a Excel</string>
+    <string name="settings">Configuración</string>
+    <string name="iniciando_sesion">Iniciando sesión…</string>
+    <string name="registrando">Registrando…</string>
 </resources>

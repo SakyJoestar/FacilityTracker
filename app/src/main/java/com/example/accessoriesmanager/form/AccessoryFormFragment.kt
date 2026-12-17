@@ -38,6 +38,8 @@ class AccessoryFormFragment : Fragment(R.layout.fragment_form_base) {
         super.onViewCreated(view, savedInstanceState)
 
         _binding = FragmentFormBaseBinding.bind(view)
+        // Segundo "Guardar", en la barra superior, por si el teclado tapa el de abajo
+        addToolbarSaveAction(binding.btnSave)
 
         // Inflar campos específicos
         layoutInflater.inflate(

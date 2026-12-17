@@ -2,6 +2,7 @@ package com.example.accessoriesmanager.repository
 
 import android.net.Uri
 import com.example.accessoriesmanager.connectivity.ConnectivityObserver
+import com.example.accessoriesmanager.connectivity.listenWhileOnline
 import com.example.accessoriesmanager.di.ApplicationScope
 import com.example.accessoriesmanager.local.dao.InstallationDao
 import com.example.accessoriesmanager.local.dao.PendingOperationDao
@@ -57,7 +58,9 @@ class OfflineInstallationRepository @Inject constructor(
             }
         }
 
-        val firestoreRegistration: ListenerRegistration? = if (connectivityObserver.isOnline.value) {
+        // Se vuelve a registrar cada vez que regresa la conexión: si solo se revisara al abrir la
+        // pantalla, abrirla sin red dejaría la lista en las 10 del caché aunque volviera internet.
+        val firestoreJob: Job = appScope.listenWhileOnline(connectivityObserver.isOnline, onError) {
             firebase.listenAll(
                 onChange = { list ->
                     onChange(list)
@@ -65,11 +68,11 @@ class OfflineInstallationRepository @Inject constructor(
                 },
                 onError = onError
             )
-        } else null
+        }
 
         return ListenerRegistration {
             cacheJob.cancel()
-            firestoreRegistration?.remove()
+            firestoreJob.cancel()
         }
     }
 
