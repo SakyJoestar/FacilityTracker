@@ -43,4 +43,10 @@
 
     <!-- En oscuro el bloque usa un tono cálido para no confundirse con el fondo -->
     <color name="hero_bg">#2B2312</color>
+
+    <!-- Modales -->
+    <color name="dialog_bg">#1F2937</color>
+    <color name="chip_selected_bg">#3A2A0A</color>
+    <color name="chip_selected_text">#FAC775</color>
+    <color name="chip_stroke">#4B5563</color>
 </resources>

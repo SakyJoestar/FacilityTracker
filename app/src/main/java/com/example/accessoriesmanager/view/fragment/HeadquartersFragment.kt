@@ -13,6 +13,8 @@ import com.example.accessoriesmanager.R
 import com.example.accessoriesmanager.databinding.FragmentHeadquartersBinding
 import com.example.accessoriesmanager.adapter.HeadquarterAdapter
 import com.example.accessoriesmanager.ui.showSnack
+import com.example.accessoriesmanager.ui.markDestructive
+import com.example.accessoriesmanager.ui.tintedIcon
 import dagger.hilt.android.AndroidEntryPoint
 
 @AndroidEntryPoint
@@ -81,13 +83,15 @@ class HeadquartersFragment : Fragment() {
     private fun showDeleteDialog(id: String) {
         androidx.appcompat.app.AlertDialog.Builder(requireContext())
             .setTitle("Eliminar sede")
+            .setIcon(requireContext().tintedIcon(R.drawable.ic_delete, R.color.error))
             .setMessage("¿Quieres eliminar la sede?")
-            .setPositiveButton("Sí") { _, _ ->
+            .setPositiveButton("Eliminar") { _, _ ->
                 viewModel.delete(id)
                 showDeletedMessage()
             }
-            .setNegativeButton("No", null)
+            .setNegativeButton("Cancelar", null)
             .show()
+            .markDestructive()
     }
 
     private fun showDeletedMessage() {

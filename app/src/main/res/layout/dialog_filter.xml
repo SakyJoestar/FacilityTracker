@@ -1,5 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <ScrollView xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
     android:layout_width="match_parent"
     android:layout_height="wrap_content">
 
@@ -7,38 +8,31 @@
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
         android:orientation="vertical"
-        android:padding="16dp">
+        android:paddingHorizontal="22dp"
+        android:paddingTop="4dp"
+        android:paddingBottom="8dp">
 
         <TextView
-            android:layout_width="wrap_content"
-            android:layout_height="wrap_content"
-            android:text="Ver instalaciones de"
-            android:textStyle="bold"
-            android:textColor="@color/text_primary" />
+            style="@style/DialogSectionLabel"
+            android:text="Ver instalaciones de" />
 
         <include layout="@layout/view_date_filter_options" />
 
         <TextView
-            android:layout_width="wrap_content"
-            android:layout_height="wrap_content"
-            android:text="Estado"
-            android:textStyle="bold"
-            android:textColor="@color/text_primary"
-            android:layout_marginTop="16dp" />
+            style="@style/DialogSectionLabel"
+            android:layout_marginTop="14dp"
+            android:text="Estado" />
 
-        <com.google.android.material.textfield.TextInputLayout
-            android:id="@+id/tilFilterStatus"
+        <!-- Opciones de estado: las pone InstallationsFragment (setSingleChoice) -->
+        <com.google.android.material.chip.ChipGroup
+            android:id="@+id/cgFilterStatus"
             android:layout_width="match_parent"
-            android:layout_height="48dp"
-            android:layout_marginTop="4dp"
-            android:hint="Estado">
-
-            <Spinner
-                android:id="@+id/spinnerFilterStatus"
-                android:layout_width="match_parent"
-                android:layout_height="match_parent"
-                android:spinnerMode="dropdown" />
-        </com.google.android.material.textfield.TextInputLayout>
+            android:layout_height="wrap_content"
+            android:layout_marginTop="6dp"
+            app:chipSpacingHorizontal="6dp"
+            app:chipSpacingVertical="0dp"
+            app:selectionRequired="true"
+            app:singleSelection="true" />
 
     </LinearLayout>
 </ScrollView>

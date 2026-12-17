@@ -1,13 +1,15 @@
 package com.example.accessoriesmanager.ui
 
+import android.view.LayoutInflater
 import android.view.View
 import android.widget.ArrayAdapter
-import android.widget.RadioGroup
 import android.widget.Spinner
 import android.widget.TextView
 import androidx.core.view.isVisible
 import com.example.accessoriesmanager.R
 import com.example.accessoriesmanager.viewmodel.DateFilterUi
+import com.google.android.material.chip.Chip
+import com.google.android.material.chip.ChipGroup
 import com.google.android.material.textfield.TextInputEditText
 import java.time.LocalDate
 
@@ -27,7 +29,7 @@ class DateFilterPicker(
     private val formatDate: (LocalDate) -> String,
     private val pickDate: (title: String, onSelected: (LocalDate) -> Unit) -> Unit
 ) {
-    private val rgDate = root.findViewById<RadioGroup>(R.id.rgFilterDate)
+    private val cgDate = root.findViewById<ChipGroup>(R.id.cgFilterDate)
     private val tilCutoffHistory = root.findViewById<View>(R.id.tilFilterCutoffHistory)
     private val spinnerCutoffHistory = root.findViewById<Spinner>(R.id.spinnerFilterCutoffHistory)
     private val containerCustom = root.findViewById<View>(R.id.containerFilterCustom)
@@ -53,9 +55,9 @@ class DateFilterPicker(
         spinnerMonth.setOptions(MONTH_NAMES)
         spinnerMonth.setSelection(today.monthValue - 1)
         spinnerYear.setOptions(years.map { it.toString() })
-        root.findViewById<View>(R.id.rbFilterMonth).isVisible = showMonth
+        root.findViewById<View>(R.id.chipFilterMonth).isVisible = showMonth
 
-        rgDate.setOnCheckedChangeListener { _, _ -> refresh() }
+        cgDate.setOnCheckedStateChangeListener { _, _ -> refresh() }
         etFrom.setOnClickListener {
             pickDate("Desde") { date ->
                 customFrom = date
@@ -75,53 +77,53 @@ class DateFilterPicker(
 
     /** Deja marcada la opción [selection], incluido el corte o las fechas que tenía. */
     fun select(selection: DateFilterUi) {
-        rgDate.check(
+        cgDate.check(
             when (selection) {
-                DateFilterUi.UseCutoff -> R.id.rbFilterCutoff
+                DateFilterUi.UseCutoff -> R.id.chipFilterCutoff
                 is DateFilterUi.SpecificCutoff -> {
                     val index = cutoffRanges.indexOf(selection.from to selection.to)
                     if (index >= 0) spinnerCutoffHistory.setSelection(index)
-                    R.id.rbFilterCutoffHistory
+                    R.id.chipFilterCutoffHistory
                 }
                 is DateFilterUi.Custom -> {
                     customFrom = selection.from
                     customTo = selection.to
                     etFrom.setText(formatDate(selection.from))
                     etTo.setText(formatDate(selection.to))
-                    R.id.rbFilterCustom
+                    R.id.chipFilterCustom
                 }
                 is DateFilterUi.Month -> {
                     spinnerMonth.setSelection(selection.month - 1)
                     spinnerYear.setSelection(years.indexOf(selection.year).coerceAtLeast(0))
-                    R.id.rbFilterMonth
+                    R.id.chipFilterMonth
                 }
-                DateFilterUi.Last7Days -> R.id.rbFilterLast7
-                DateFilterUi.Last30Days -> R.id.rbFilterLast30
-                DateFilterUi.Today -> R.id.rbFilterToday
-                DateFilterUi.AllTime -> R.id.rbFilterAllTime
+                DateFilterUi.Last7Days -> R.id.chipFilterLast7
+                DateFilterUi.Last30Days -> R.id.chipFilterLast30
+                DateFilterUi.Today -> R.id.chipFilterToday
+                DateFilterUi.AllTime -> R.id.chipFilterAllTime
             }
         )
     }
 
     /** Lo elegido, o `null` (mostrando el motivo dentro del modal) si falta completar algo. */
-    fun selectionOrShowError(): DateFilterUi? = when (rgDate.checkedRadioButtonId) {
-        R.id.rbFilterCutoffHistory -> cutoffRanges.getOrNull(spinnerCutoffHistory.selectedItemPosition)
+    fun selectionOrShowError(): DateFilterUi? = when (cgDate.checkedChipId) {
+        R.id.chipFilterCutoffHistory -> cutoffRanges.getOrNull(spinnerCutoffHistory.selectedItemPosition)
             ?.let { DateFilterUi.SpecificCutoff(it.first, it.second) }
             ?: fail("No hay cortes guardados. Elige otra opción.")
-        R.id.rbFilterCustom -> {
+        R.id.chipFilterCustom -> {
             val from = customFrom
             val to = customTo
             if (from != null && to != null) DateFilterUi.Custom(from, to)
             else fail("Selecciona las dos fechas.")
         }
-        R.id.rbFilterMonth -> DateFilterUi.Month(
+        R.id.chipFilterMonth -> DateFilterUi.Month(
             year = years[spinnerYear.selectedItemPosition],
             month = spinnerMonth.selectedItemPosition + 1
         )
-        R.id.rbFilterLast7 -> DateFilterUi.Last7Days
-        R.id.rbFilterLast30 -> DateFilterUi.Last30Days
-        R.id.rbFilterToday -> DateFilterUi.Today
-        R.id.rbFilterAllTime -> DateFilterUi.AllTime
+        R.id.chipFilterLast7 -> DateFilterUi.Last7Days
+        R.id.chipFilterLast30 -> DateFilterUi.Last30Days
+        R.id.chipFilterToday -> DateFilterUi.Today
+        R.id.chipFilterAllTime -> DateFilterUi.AllTime
         else -> DateFilterUi.UseCutoff
     }
 
@@ -136,10 +138,10 @@ class DateFilterPicker(
     }
 
     private fun refresh() {
-        val checkedId = rgDate.checkedRadioButtonId
-        tilCutoffHistory.isVisible = checkedId == R.id.rbFilterCutoffHistory
-        containerCustom.isVisible = checkedId == R.id.rbFilterCustom
-        containerMonth.isVisible = checkedId == R.id.rbFilterMonth
+        val checkedId = cgDate.checkedChipId
+        tilCutoffHistory.isVisible = checkedId == R.id.chipFilterCutoffHistory
+        containerCustom.isVisible = checkedId == R.id.chipFilterCustom
+        containerMonth.isVisible = checkedId == R.id.chipFilterMonth
         tvError.isVisible = false
     }
 
@@ -150,6 +152,26 @@ class DateFilterPicker(
         )
     }
 }
+
+/**
+ * Llena un [ChipGroup] de una sola opción con [options] (texto visible → valor) y deja elegido
+ * [selected]. Usado para el "Estado" de los modales de filtrar y exportar.
+ */
+fun ChipGroup.setSingleChoice(options: List<Pair<String, String>>, selected: String) {
+    removeAllViews()
+    options.forEach { (label, value) ->
+        val chip = LayoutInflater.from(context).inflate(R.layout.item_choice_chip, this, false) as Chip
+        chip.id = View.generateViewId()
+        chip.text = label
+        chip.tag = value
+        addView(chip)
+        if (value == selected) check(chip.id)
+    }
+    if (checkedChipId == View.NO_ID) getChildAt(0)?.let { check(it.id) }
+}
+
+/** Valor (no el texto) de la opción elegida en un grupo llenado con [setSingleChoice]. */
+fun ChipGroup.selectedValue(): String? = findViewById<Chip>(checkedChipId)?.tag as? String
 
 /** Llena un [Spinner] con textos usando los layouts estándar de Android. */
 fun Spinner.setOptions(options: List<String>) {

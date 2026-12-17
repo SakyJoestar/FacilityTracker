@@ -12,7 +12,10 @@ import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.lifecycleScope
 import androidx.lifecycle.repeatOnLifecycle
 import androidx.recyclerview.widget.LinearLayoutManager
+import com.example.accessoriesmanager.R
 import com.example.accessoriesmanager.adapter.CutoffAdapter
+import com.example.accessoriesmanager.ui.markDestructive
+import com.example.accessoriesmanager.ui.tintedIcon
 import com.example.accessoriesmanager.databinding.FragmentCutoffsBinding
 import com.example.accessoriesmanager.model.Cutoff
 import com.example.accessoriesmanager.model.CutoffStatus
@@ -84,10 +87,12 @@ class CutoffsFragment : Fragment() {
         }
         AlertDialog.Builder(requireContext())
             .setTitle("Eliminar corte")
+            .setIcon(requireContext().tintedIcon(R.drawable.ic_delete, R.color.error))
             .setMessage(message)
             .setPositiveButton("Eliminar") { _, _ -> viewModel.delete(row.cutoff) }
             .setNegativeButton("Cancelar", null)
             .show()
+            .markDestructive()
     }
 
     private fun Cutoff.label() = "${from.format(fmt)} - ${to.format(fmt)}"

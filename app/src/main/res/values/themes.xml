@@ -15,6 +15,10 @@
         <item name="colorSurface">@color/surface</item>
         <item name="colorOnSurface">@color/text_primary</item>
 
+        <!-- Modales: esquinas redondeadas, color de la app y botón principal naranja -->
+        <item name="alertDialogTheme">@style/ThemeOverlay.FacilityTracker.Dialog</item>
+        <item name="materialAlertDialogTheme">@style/ThemeOverlay.FacilityTracker.MaterialDialog</item>
+
         <!-- Color de la barra de navegación (zona de gestos) en tema CLARO -->
         <item name="android:windowDrawsSystemBarBackgrounds">true</item>
         <item name="android:navigationBarColor">@color/surface</item>
