@@ -21,20 +21,22 @@ class CatalogDropdownController<T>(
     private val labelOf: (T) -> String,
     private val onSelected: (T) -> Unit,
 ) {
-    private var current: List<T> = emptyList()
-
     fun observe(scope: CoroutineScope, items: Flow<List<T>>) {
         scope.launch {
             items.collect { list ->
-                current = list
+                val labeled = list.map { LabeledOption(it, labelOf(it)) }
                 dropdown.setAdapter(
-                    ArrayAdapter(fragment.requireContext(), android.R.layout.simple_list_item_1, list.map(labelOf))
+                    ArrayAdapter(fragment.requireContext(), android.R.layout.simple_list_item_1, labeled)
                 )
             }
         }
 
-        dropdown.setOnItemClickListener { _, _, idx, _ ->
-            current.getOrNull(idx)?.let(onSelected)
+        // ✅ idx es la posición en la lista FILTRADA que el adapter muestra, no en la lista
+        // completa: hay que leer el objeto que el adapter tiene en esa posición (vía
+        // getItemAtPosition), no indexar la lista sin filtrar con ese idx.
+        dropdown.setOnItemClickListener { parent, _, idx, _ ->
+            @Suppress("UNCHECKED_CAST")
+            (parent.getItemAtPosition(idx) as? LabeledOption<T>)?.let { onSelected(it.value) }
             hideKeyboard()
             dropdown.clearFocus()
         }
@@ -45,4 +47,9 @@ class CatalogDropdownController<T>(
             .getSystemService(Context.INPUT_METHOD_SERVICE) as InputMethodManager
         imm.hideSoftInputFromWindow(dropdown.windowToken, 0)
     }
+}
+
+/** Envuelve un item del catálogo para que el adapter conserve el objeto real en cada posición. */
+private class LabeledOption<T>(val value: T, private val label: String) {
+    override fun toString(): String = label
 }

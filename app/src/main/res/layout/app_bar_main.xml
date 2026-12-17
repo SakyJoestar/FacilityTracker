@@ -38,51 +38,6 @@
                     android:src="@drawable/ic_arrow_back"
                     android:visibility="gone"
                     app:tint="@color/on_primary" />
-
-                <!-- Acciones a la derecha -->
-                <LinearLayout
-                    android:id="@+id/toolbarActions"
-                    android:layout_width="wrap_content"
-                    android:layout_height="match_parent"
-                    android:layout_gravity="end|center_vertical"
-                    android:dividerPadding="8dp"
-                    android:gravity="center_vertical"
-                    android:orientation="horizontal"
-                    android:showDividers="middle">
-
-                    <ImageButton
-                        android:id="@+id/btnSyncStatus"
-                        android:layout_width="48dp"
-                        android:layout_height="48dp"
-                        android:background="?attr/selectableItemBackgroundBorderless"
-                        android:contentDescription="@string/sync_status"
-                        android:padding="10dp"
-                        android:src="@drawable/ic_sync_offline"
-                        app:tint="@color/on_primary" />
-
-                    <ImageButton
-                        android:id="@+id/btnTheme"
-                        android:layout_width="48dp"
-                        android:layout_height="48dp"
-                        android:layout_marginStart="12dp"
-                        android:background="?attr/selectableItemBackgroundBorderless"
-                        android:contentDescription="@string/toggle_theme"
-                        android:padding="8dp"
-                        android:src="@drawable/ic_dark_mode"
-                        app:tint="@color/on_primary" />
-
-                    <ImageButton
-                        android:id="@+id/btnLogout"
-                        android:layout_width="48dp"
-                        android:layout_height="48dp"
-                        android:layout_marginStart="12dp"
-                        android:background="?attr/selectableItemBackgroundBorderless"
-                        android:contentDescription="@string/logout"
-                        android:padding="8dp"
-                        android:src="@drawable/exit_to_app"
-                        app:tint="@color/on_primary" />
-                </LinearLayout>
-
             </com.google.android.material.appbar.MaterialToolbar>
 
 

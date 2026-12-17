@@ -58,5 +58,53 @@
             app:tint="@android:color/white"
             app:layout_anchor="@id/bottom_app_bar"
             app:layout_anchorGravity="center|top"/>
+
+        <!-- Botón de herramientas (abajo a la derecha, sobre la barra de navegación).
+             Al tocarlo despliega hacia arriba Excel y Configuración. -->
+        <LinearLayout
+            android:id="@+id/toolsMenu"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_gravity="bottom|end"
+            android:layout_marginEnd="16dp"
+            android:layout_marginBottom="96dp"
+            android:clipChildren="false"
+            android:clipToPadding="false"
+            android:gravity="center_horizontal"
+            android:orientation="vertical">
+
+            <com.google.android.material.floatingactionbutton.FloatingActionButton
+                android:id="@+id/fabSettings"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginBottom="12dp"
+                android:contentDescription="@string/settings"
+                android:src="@drawable/ic_settings"
+                android:visibility="gone"
+                app:backgroundTint="@color/surface"
+                app:fabSize="mini"
+                app:tint="@color/text_primary" />
+
+            <com.google.android.material.floatingactionbutton.FloatingActionButton
+                android:id="@+id/fabExport"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginBottom="12dp"
+                android:contentDescription="@string/export_excel"
+                android:src="@drawable/ic_file_export"
+                android:visibility="gone"
+                app:backgroundTint="@color/surface"
+                app:fabSize="mini"
+                app:tint="@color/success" />
+
+            <com.google.android.material.floatingactionbutton.FloatingActionButton
+                android:id="@+id/fabTools"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:contentDescription="@string/tools"
+                android:src="@drawable/ic_tools"
+                app:backgroundTint="@color/primary"
+                app:tint="@android:color/white" />
+        </LinearLayout>
     </androidx.coordinatorlayout.widget.CoordinatorLayout>
 </layout>

@@ -1,0 +1,184 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Opciones de fecha compartidas por dialog_filter y dialog_export_report. Ver DateFilterPicker. -->
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    android:orientation="vertical">
+
+    <RadioGroup
+        android:id="@+id/rgFilterDate"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:orientation="vertical"
+        android:layout_marginTop="4dp">
+
+        <RadioButton
+            android:id="@+id/rbFilterCutoff"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:checked="true"
+            android:text="El corte vigente" />
+
+        <RadioButton
+            android:id="@+id/rbFilterCutoffHistory"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:text="Un corte del historial" />
+
+        <RadioButton
+            android:id="@+id/rbFilterCustom"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:text="Rango personalizado" />
+
+        <RadioButton
+            android:id="@+id/rbFilterMonth"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:text="Mes específico" />
+
+        <RadioButton
+            android:id="@+id/rbFilterLast7"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:text="Últimos 7 días" />
+
+        <RadioButton
+            android:id="@+id/rbFilterLast30"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:text="Últimos 30 días" />
+
+        <RadioButton
+            android:id="@+id/rbFilterToday"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:text="Hoy" />
+
+        <RadioButton
+            android:id="@+id/rbFilterAllTime"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:text="Todo el tiempo" />
+
+    </RadioGroup>
+
+    <com.google.android.material.textfield.TextInputLayout
+        android:id="@+id/tilFilterCutoffHistory"
+        android:layout_width="match_parent"
+        android:layout_height="48dp"
+        android:layout_marginTop="8dp"
+        android:hint="Corte"
+        android:visibility="gone">
+
+        <Spinner
+            android:id="@+id/spinnerFilterCutoffHistory"
+            android:layout_width="match_parent"
+            android:layout_height="match_parent"
+            android:spinnerMode="dropdown" />
+    </com.google.android.material.textfield.TextInputLayout>
+
+    <LinearLayout
+        android:id="@+id/containerFilterCustom"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:orientation="horizontal"
+        android:layout_marginTop="8dp"
+        android:visibility="gone">
+
+        <com.google.android.material.textfield.TextInputLayout
+            android:id="@+id/tilFilterFrom"
+            style="@style/AppInputLayout"
+            android:layout_width="0dp"
+            android:layout_height="wrap_content"
+            android:layout_weight="1"
+            android:hint="Desde"
+            app:endIconMode="custom"
+            app:endIconDrawable="@drawable/ic_calendar">
+
+            <com.google.android.material.textfield.TextInputEditText
+                android:id="@+id/etFilterFrom"
+                style="@style/AppInputText"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:focusable="false"
+                android:clickable="true"
+                android:inputType="none" />
+        </com.google.android.material.textfield.TextInputLayout>
+
+        <Space
+            android:layout_width="10dp"
+            android:layout_height="1dp" />
+
+        <com.google.android.material.textfield.TextInputLayout
+            android:id="@+id/tilFilterTo"
+            style="@style/AppInputLayout"
+            android:layout_width="0dp"
+            android:layout_height="wrap_content"
+            android:layout_weight="1"
+            android:hint="Hasta"
+            app:endIconMode="custom"
+            app:endIconDrawable="@drawable/ic_calendar">
+
+            <com.google.android.material.textfield.TextInputEditText
+                android:id="@+id/etFilterTo"
+                style="@style/AppInputText"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:focusable="false"
+                android:clickable="true"
+                android:inputType="none" />
+        </com.google.android.material.textfield.TextInputLayout>
+
+    </LinearLayout>
+
+    <LinearLayout
+        android:id="@+id/containerFilterMonth"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:orientation="horizontal"
+        android:layout_marginTop="4dp"
+        android:visibility="gone">
+
+        <com.google.android.material.textfield.TextInputLayout
+            android:id="@+id/tilFilterMonth"
+            android:layout_width="0dp"
+            android:layout_height="48dp"
+            android:layout_weight="1"
+            android:hint="Mes">
+
+            <Spinner
+                android:id="@+id/spinnerFilterMonth"
+                android:layout_width="match_parent"
+                android:layout_height="match_parent"
+                android:spinnerMode="dropdown" />
+        </com.google.android.material.textfield.TextInputLayout>
+
+        <com.google.android.material.textfield.TextInputLayout
+            android:id="@+id/tilFilterYear"
+            android:layout_width="0dp"
+            android:layout_height="48dp"
+            android:layout_weight="1"
+            android:layout_marginStart="8dp"
+            android:hint="Año">
+
+            <Spinner
+                android:id="@+id/spinnerFilterYear"
+                android:layout_width="match_parent"
+                android:layout_height="match_parent"
+                android:spinnerMode="dropdown" />
+        </com.google.android.material.textfield.TextInputLayout>
+
+    </LinearLayout>
+
+    <TextView
+        android:id="@+id/tvFilterError"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="8dp"
+        android:textColor="@color/error"
+        android:textSize="13sp"
+        android:visibility="gone" />
+
+</LinearLayout>

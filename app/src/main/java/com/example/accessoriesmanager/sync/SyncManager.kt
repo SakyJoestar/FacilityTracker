@@ -72,6 +72,9 @@ class SyncManager @Inject constructor(
     suspend fun failedOperations(): List<PendingOperationEntity> =
         pendingOperationDao.getAllPending().filter { it.status == "FAILED" }
 
+    /** Cambios guardados solo en este dispositivo (en cola o fallidos), que se perderían al cerrar sesión. */
+    suspend fun unsyncedCount(): Int = pendingOperationDao.getAllPending().size
+
     private suspend fun runSync() = mutex.withLock {
         if (!connectivityObserver.isOnline.value) {
             _status.value = SyncStatus.Offline

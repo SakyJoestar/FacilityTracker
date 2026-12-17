@@ -79,4 +79,9 @@
         android:name="com.example.accessoriesmanager.form.InstallationFormFragment"
         android:label="InstallationFormFragment"
         tools:layout="@layout/form_installation_fields"/>
+    <fragment
+        android:id="@+id/settingsFragment"
+        android:name="com.example.accessoriesmanager.view.fragment.SettingsFragment"
+        android:label="@string/settings"
+        tools:layout="@layout/fragment_settings" />
 </navigation>
