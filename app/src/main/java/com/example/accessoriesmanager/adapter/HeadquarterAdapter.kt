@@ -33,7 +33,7 @@ class HeadquarterAdapter(
         private val tvName = itemView.findViewById<TextView>(R.id.tvHeadquarterName)
         private val tvInc = itemView.findViewById<TextView>(R.id.tvIncrement)
 //        private val btnView = itemView.findViewById<ImageButton>(R.id.btnView)
-        private val btnEdit = itemView.findViewById<ImageButton>(R.id.btnEdit)
+        private val btnEdit = itemView.findViewById<View>(R.id.btnEdit)
         private val btnDelete = itemView.findViewById<ImageButton>(R.id.btnDelete)
 
         fun bind(item: Headquarter) {

@@ -35,6 +35,7 @@ class VehiclesFragment : Fragment() {
 
     override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
         super.onViewCreated(view, savedInstanceState)
+        binding.header.tvHeaderTitle.text = "Vehículos"
 
         adapter = VehicleAdapter(
             onView = { _ -> },
@@ -62,6 +63,8 @@ class VehiclesFragment : Fragment() {
         viewLifecycleOwner.lifecycleScope.launchWhenStarted {
             viewModel.items.collect { list ->
                 adapter.submitList(list)
+                binding.header.tvCount.text = list.size.toString()
+                binding.header.tvCountLabel.text = if (list.size == 1) "vehículo en total" else "vehículos en total"
             }
         }
 

@@ -60,7 +60,8 @@
             app:layout_anchorGravity="center|top"/>
 
         <!-- Botón de herramientas (abajo a la derecha, sobre la barra de navegación).
-             Al tocarlo despliega hacia arriba Excel y Configuración. -->
+             Al tocarlo despliega hacia arriba Configuración, Gestionar cortes y Excel,
+             cada uno con su nombre al lado del icono. -->
         <LinearLayout
             android:id="@+id/toolsMenu"
             android:layout_width="wrap_content"
@@ -70,32 +71,50 @@
             android:layout_marginBottom="96dp"
             android:clipChildren="false"
             android:clipToPadding="false"
-            android:gravity="center_horizontal"
+            android:gravity="end"
             android:orientation="vertical">
 
-            <com.google.android.material.floatingactionbutton.FloatingActionButton
+            <com.google.android.material.floatingactionbutton.ExtendedFloatingActionButton
                 android:id="@+id/fabSettings"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
                 android:layout_marginBottom="12dp"
-                android:contentDescription="@string/settings"
-                android:src="@drawable/ic_settings"
+                android:text="@string/settings"
+                android:textAllCaps="false"
+                android:letterSpacing="0"
+                android:textColor="@color/text_primary"
                 android:visibility="gone"
                 app:backgroundTint="@color/surface"
-                app:fabSize="mini"
-                app:tint="@color/text_primary" />
+                app:icon="@drawable/ic_settings"
+                app:iconTint="@color/text_primary" />
 
-            <com.google.android.material.floatingactionbutton.FloatingActionButton
+            <com.google.android.material.floatingactionbutton.ExtendedFloatingActionButton
+                android:id="@+id/fabCutoffs"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginBottom="12dp"
+                android:text="@string/manage_cutoffs"
+                android:textAllCaps="false"
+                android:letterSpacing="0"
+                android:textColor="@color/text_primary"
+                android:visibility="gone"
+                app:backgroundTint="@color/surface"
+                app:icon="@drawable/ic_calendar"
+                app:iconTint="@color/primary" />
+
+            <com.google.android.material.floatingactionbutton.ExtendedFloatingActionButton
                 android:id="@+id/fabExport"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
                 android:layout_marginBottom="12dp"
-                android:contentDescription="@string/export_excel"
-                android:src="@drawable/ic_file_export"
+                android:text="@string/export_excel"
+                android:textAllCaps="false"
+                android:letterSpacing="0"
+                android:textColor="@color/text_primary"
                 android:visibility="gone"
                 app:backgroundTint="@color/surface"
-                app:fabSize="mini"
-                app:tint="@color/success" />
+                app:icon="@drawable/ic_excel"
+                app:iconTint="@color/success" />
 
             <com.google.android.material.floatingactionbutton.FloatingActionButton
                 android:id="@+id/fabTools"

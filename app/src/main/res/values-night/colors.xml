@@ -29,4 +29,18 @@
 
     <color name="card_bg">#2B2B2B</color> <!-- si estás en dark -->
     <color name="splash_background">#111827</color>
+
+    <!-- Etiquetas de estado: en oscuro, fondo profundo + texto claro del mismo tono -->
+    <color name="status_paid_bg">#27500A</color>
+    <color name="status_paid_text">#C0DD97</color>
+    <color name="status_info_bg">#0C447C</color>
+    <color name="status_info_text">#B5D4F4</color>
+
+    <color name="status_paid_fg">#97C459</color>
+    <color name="status_partial_fg">#FAC775</color>
+    <color name="status_unpaid_fg">#F09595</color>
+    <color name="divider">#374151</color>
+
+    <!-- En oscuro el bloque usa un tono cálido para no confundirse con el fondo -->
+    <color name="hero_bg">#2B2312</color>
 </resources>

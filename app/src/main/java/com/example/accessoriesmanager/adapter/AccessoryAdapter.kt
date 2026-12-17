@@ -32,7 +32,7 @@ class AccessoryAdapter(
     inner class VH(itemView: View) : RecyclerView.ViewHolder(itemView) {
         private val tvName: TextView = itemView.findViewById(R.id.tvAccessoryName)
         private val tvPrice: TextView = itemView.findViewById(R.id.tvAccessoryPrice)
-        private val btnEdit: ImageButton = itemView.findViewById(R.id.btnEdit)
+        private val btnEdit: View = itemView.findViewById(R.id.btnEdit)
         private val btnDelete: ImageButton = itemView.findViewById(R.id.btnDelete)
 
         fun bind(item: Accessory) {

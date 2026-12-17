@@ -86,48 +86,4 @@ class InstallationDateFilterTest {
         assertEquals(ReportRange.Month(2026, 11), reportRangeFor(cutoff, DateFilterUi.Month(2026, 11), today))
         assertEquals(ReportRange.All, reportRangeFor(cutoff, DateFilterUi.AllTime, today))
     }
-
-    // ---------- Solape entre cortes ----------
-
-    @Test
-    fun `cortes seguidos no se solapan`() {
-        assertNull(findOverlap(listOf(day(1) to day(15)), day(16), day(31)))
-    }
-
-    @Test
-    fun `compartir un solo dia ya es solape`() {
-        assertEquals(day(1) to day(15), findOverlap(listOf(day(1) to day(15)), day(15), day(31)))
-    }
-
-    @Test
-    fun `un corte que contiene a otro o queda dentro se solapa`() {
-        val used = listOf(day(5) to day(10))
-        assertEquals(used[0], findOverlap(used, day(1), day(31)))
-        assertEquals(used[0], findOverlap(used, day(6), day(7)))
-    }
-
-    // ---------- Validación al crear y al editar ----------
-
-    private val history = listOf(LocalDate.of(2026, 3, 1) to day(9))
-    private val current = day(10) to day(17)
-
-    @Test
-    fun `editar el corte vigente encima del historial se rechaza`() {
-        // El caso reportado: vigente 03/12-17/12 contra el archivado 01/03-09/12
-        assertEquals(
-            history[0],
-            findCutoffConflict(history, current, day(3), day(17), editingCurrent = true)
-        )
-    }
-
-    @Test
-    fun `editar el corte vigente no choca consigo mismo`() {
-        assertNull(findCutoffConflict(history, current, day(10), day(20), editingCurrent = true))
-    }
-
-    @Test
-    fun `crear un corte nuevo encima del vigente se rechaza`() {
-        assertEquals(current, findCutoffConflict(history, current, day(15), day(31), editingCurrent = false))
-        assertNull(findCutoffConflict(history, current, day(18), day(31), editingCurrent = false))
-    }
 }

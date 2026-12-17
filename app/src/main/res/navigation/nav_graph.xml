@@ -84,4 +84,9 @@
         android:name="com.example.accessoriesmanager.view.fragment.SettingsFragment"
         android:label="@string/settings"
         tools:layout="@layout/fragment_settings" />
+    <fragment
+        android:id="@+id/cutoffsFragment"
+        android:name="com.example.accessoriesmanager.view.fragment.CutoffsFragment"
+        android:label="@string/manage_cutoffs"
+        tools:layout="@layout/fragment_cutoffs" />
 </navigation>

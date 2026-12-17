@@ -38,4 +38,24 @@
     <color name="card_bg">#A2A0A0</color>
 
     <color name="splash_background">#FFFFFF</color>
+
+    <!-- Etiquetas de estado (fondo suave + texto oscuro del mismo tono) -->
+    <color name="status_paid_bg">#EAF3DE</color>
+    <color name="status_paid_text">#27500A</color>
+    <color name="status_info_bg">#E6F1FB</color>
+    <color name="status_info_text">#0C447C</color>
+
+    <!-- Texto de estado sobre la tarjeta (franja y "· No pagado") -->
+    <color name="status_paid_fg">#3B6D11</color>
+    <color name="status_partial_fg">#854F0B</color>
+    <color name="status_unpaid_fg">#A32D2D</color>
+    <color name="divider">#E2E2E2</color>
+
+    <!-- Bloque superior de Instalaciones (estilo C): siempre oscuro, en claro y en oscuro -->
+    <color name="hero_bg">#1F2937</color>
+    <color name="hero_text">#F9FAFB</color>
+    <color name="hero_text_secondary">#D1D5DB</color>
+    <color name="hero_paid">#97C459</color>
+    <color name="hero_partial">#FAC775</color>
+    <color name="hero_unpaid">#F09595</color>
 </resources>
