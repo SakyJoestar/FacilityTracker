@@ -7,7 +7,6 @@ import android.os.Bundle
 import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
-import android.widget.Spinner
 import androidx.core.view.isVisible
 import androidx.core.widget.doAfterTextChanged
 import androidx.fragment.app.Fragment
@@ -23,9 +22,14 @@ import com.example.accessoriesmanager.adapter.InstallationAdapter
 import com.example.accessoriesmanager.report.ExportResult
 import com.example.accessoriesmanager.report.ReportFilter
 import com.example.accessoriesmanager.ui.DateFilterPicker
-import com.example.accessoriesmanager.ui.setOptions
+import com.example.accessoriesmanager.ui.selectedValue
+import com.example.accessoriesmanager.ui.setSingleChoice
 import com.example.accessoriesmanager.ui.showSnack
+import com.example.accessoriesmanager.ui.markDestructive
+import com.example.accessoriesmanager.ui.tintedIcon
 import com.example.accessoriesmanager.ui.showCutoffRangeDialog
+import com.example.accessoriesmanager.ui.tintedIcon
+import com.google.android.material.chip.ChipGroup
 import com.example.accessoriesmanager.viewmodel.CutoffUi
 import com.example.accessoriesmanager.viewmodel.DateFilterUi
 import com.example.accessoriesmanager.viewmodel.InstallationViewModel
@@ -51,6 +55,14 @@ class InstallationsFragment : Fragment() {
     private lateinit var adapter: InstallationAdapter
 
     private val statusOptions = listOf("Todos", "Pagado", "No Pagado", "Parcial")
+
+    /** Lo que se ve en los botones de estado → el valor que entiende el ViewModel. */
+    private val statusChoices = listOf(
+        "Todos" to "Todos",
+        "Pagadas" to "Pagado",
+        "Incompletas" to "Parcial",
+        "No pagadas" to "No Pagado"
+    )
 
     private val moneyFmt = NumberFormat.getNumberInstance(Locale("es", "CO")).apply {
         maximumFractionDigits = 0
@@ -327,12 +339,12 @@ class InstallationsFragment : Fragment() {
         val picker = newDateFilterPicker(view, showMonth = false)
         picker.select(viewModel.dateFilter.value)
 
-        val spinnerStatus = view.findViewById<Spinner>(R.id.spinnerFilterStatus)
-        spinnerStatus.setOptions(statusOptions)
-        spinnerStatus.setSelection(statusOptions.indexOf(viewModel.statusFilter.value).coerceAtLeast(0))
+        val statusGroup = view.findViewById<ChipGroup>(R.id.cgFilterStatus)
+        statusGroup.setSingleChoice(statusChoices, viewModel.statusFilter.value)
 
         val dialog = androidx.appcompat.app.AlertDialog.Builder(requireContext())
             .setTitle("Filtrar instalaciones")
+            .setIcon(requireContext().tintedIcon(R.drawable.ic_filter, R.color.primary))
             .setView(view)
             .setPositiveButton("Aplicar", null)
             .setNeutralButton("Limpiar filtro") { _, _ -> viewModel.clearDateFilter() }
@@ -342,7 +354,7 @@ class InstallationsFragment : Fragment() {
         dialog.setOnPositiveClick {
             val selection = picker.selectionOrShowError() ?: return@setOnPositiveClick
             viewModel.setDateFilter(selection)
-            viewModel.onStatusFilterChanged(spinnerStatus.selectedItem as String)
+            viewModel.onStatusFilterChanged(statusGroup.selectedValue() ?: statusOptions.first())
             dialog.dismiss()
         }
         dialog.show()
@@ -396,11 +408,12 @@ class InstallationsFragment : Fragment() {
         val view = layoutInflater.inflate(R.layout.dialog_export_report, null)
         val picker = newDateFilterPicker(view, showMonth = true)
 
-        val spinnerStatus = view.findViewById<Spinner>(R.id.spinnerExportStatus)
-        spinnerStatus.setOptions(statusOptions)
+        val statusGroup = view.findViewById<ChipGroup>(R.id.cgExportStatus)
+        statusGroup.setSingleChoice(statusChoices, statusOptions.first())
 
         val dialog = androidx.appcompat.app.AlertDialog.Builder(requireContext())
             .setTitle("Exportar a Excel")
+            .setIcon(requireContext().tintedIcon(R.drawable.ic_excel, R.color.success))
             .setView(view)
             .setPositiveButton("Generar", null)
             .setNegativeButton("Cancelar", null)
@@ -413,7 +426,7 @@ class InstallationsFragment : Fragment() {
                 picker.showError("No hay un corte vigente. Elige otra opción.")
                 return@setOnPositiveClick
             }
-            viewModel.exportReport(ReportFilter(range, spinnerStatus.selectedItem as String))
+            viewModel.exportReport(ReportFilter(range, statusGroup.selectedValue() ?: statusOptions.first()))
             showSnack("Generando reporte…")
             dialog.dismiss()
         }
@@ -434,13 +447,15 @@ class InstallationsFragment : Fragment() {
     private fun showDeleteDialog(id: String) {
         androidx.appcompat.app.AlertDialog.Builder(requireContext())
             .setTitle("Eliminar instalación")
+            .setIcon(requireContext().tintedIcon(R.drawable.ic_delete, R.color.error))
             .setMessage("¿Quieres eliminar la instalación?")
-            .setPositiveButton("Sí") { _, _ ->
+            .setPositiveButton("Eliminar") { _, _ ->
                 viewModel.delete(id)
                 showSnack("Instalación eliminada ✅")
             }
-            .setNegativeButton("No", null)
+            .setNegativeButton("Cancelar", null)
             .show()
+            .markDestructive()
     }
 
     private fun showMarkAllDialog(installation: com.example.accessoriesmanager.model.Installation) {

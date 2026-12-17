@@ -20,14 +20,15 @@
             android:id="@+id/tvHeaderTitle"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
-            android:textColor="@color/hero_text_secondary"
-            android:textSize="13sp"
+            android:textColor="@color/hero_text"
+            android:textSize="26sp"
+            android:textStyle="bold"
             tools:text="Accesorios" />
 
         <LinearLayout
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
-            android:layout_marginTop="4dp"
+            android:layout_marginTop="2dp"
             android:baselineAligned="true"
             android:orientation="horizontal">
 
@@ -35,8 +36,8 @@
                 android:id="@+id/tvCount"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
-                android:textColor="@color/hero_text"
-                android:textSize="30sp"
+                android:textColor="@color/primary"
+                android:textSize="15sp"
                 android:textStyle="bold"
                 tools:text="12" />
 
@@ -44,9 +45,9 @@
                 android:id="@+id/tvCountLabel"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
-                android:layout_marginStart="8dp"
+                android:layout_marginStart="5dp"
                 android:textColor="@color/hero_text_secondary"
-                android:textSize="14sp"
+                android:textSize="15sp"
                 tools:text="accesorios en total" />
         </LinearLayout>
     </LinearLayout>

@@ -6,63 +6,75 @@
     android:layout_height="wrap_content"
     android:orientation="vertical">
 
-    <RadioGroup
-        android:id="@+id/rgFilterDate"
+    <!-- Una sola opción elegida a la vez (singleSelection) y nunca ninguna (selectionRequired) -->
+    <com.google.android.material.chip.ChipGroup
+        android:id="@+id/cgFilterDate"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:orientation="vertical"
-        android:layout_marginTop="4dp">
+        android:layout_marginTop="6dp"
+        app:chipSpacingHorizontal="6dp"
+        app:chipSpacingVertical="0dp"
+        app:selectionRequired="true"
+        app:singleSelection="true">
 
-        <RadioButton
-            android:id="@+id/rbFilterCutoff"
-            android:layout_width="match_parent"
+        <com.google.android.material.chip.Chip
+            android:id="@+id/chipFilterCutoff"
+            style="@style/ChoiceChip"
+            android:layout_width="wrap_content"
             android:layout_height="wrap_content"
             android:checked="true"
             android:text="El corte vigente" />
 
-        <RadioButton
-            android:id="@+id/rbFilterCutoffHistory"
-            android:layout_width="match_parent"
+        <com.google.android.material.chip.Chip
+            android:id="@+id/chipFilterCutoffHistory"
+            style="@style/ChoiceChip"
+            android:layout_width="wrap_content"
             android:layout_height="wrap_content"
             android:text="Un corte del historial" />
 
-        <RadioButton
-            android:id="@+id/rbFilterCustom"
-            android:layout_width="match_parent"
+        <com.google.android.material.chip.Chip
+            android:id="@+id/chipFilterCustom"
+            style="@style/ChoiceChip"
+            android:layout_width="wrap_content"
             android:layout_height="wrap_content"
             android:text="Rango personalizado" />
 
-        <RadioButton
-            android:id="@+id/rbFilterMonth"
-            android:layout_width="match_parent"
+        <com.google.android.material.chip.Chip
+            android:id="@+id/chipFilterMonth"
+            style="@style/ChoiceChip"
+            android:layout_width="wrap_content"
             android:layout_height="wrap_content"
             android:text="Mes específico" />
 
-        <RadioButton
-            android:id="@+id/rbFilterLast7"
-            android:layout_width="match_parent"
+        <com.google.android.material.chip.Chip
+            android:id="@+id/chipFilterLast7"
+            style="@style/ChoiceChip"
+            android:layout_width="wrap_content"
             android:layout_height="wrap_content"
             android:text="Últimos 7 días" />
 
-        <RadioButton
-            android:id="@+id/rbFilterLast30"
-            android:layout_width="match_parent"
+        <com.google.android.material.chip.Chip
+            android:id="@+id/chipFilterLast30"
+            style="@style/ChoiceChip"
+            android:layout_width="wrap_content"
             android:layout_height="wrap_content"
             android:text="Últimos 30 días" />
 
-        <RadioButton
-            android:id="@+id/rbFilterToday"
-            android:layout_width="match_parent"
+        <com.google.android.material.chip.Chip
+            android:id="@+id/chipFilterToday"
+            style="@style/ChoiceChip"
+            android:layout_width="wrap_content"
             android:layout_height="wrap_content"
             android:text="Hoy" />
 
-        <RadioButton
-            android:id="@+id/rbFilterAllTime"
-            android:layout_width="match_parent"
+        <com.google.android.material.chip.Chip
+            android:id="@+id/chipFilterAllTime"
+            style="@style/ChoiceChip"
+            android:layout_width="wrap_content"
             android:layout_height="wrap_content"
             android:text="Todo el tiempo" />
 
-    </RadioGroup>
+    </com.google.android.material.chip.ChipGroup>
 
     <com.google.android.material.textfield.TextInputLayout
         android:id="@+id/tilFilterCutoffHistory"
@@ -93,12 +105,11 @@
             android:layout_width="0dp"
             android:layout_height="wrap_content"
             android:layout_weight="1"
-            android:hint="Desde"
-            app:endIconMode="custom"
-            app:endIconDrawable="@drawable/ic_calendar">
+            android:hint="Desde">
 
             <com.google.android.material.textfield.TextInputEditText
                 android:id="@+id/etFilterFrom"
+                android:maxLines="1"
                 style="@style/AppInputText"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
@@ -117,12 +128,11 @@
             android:layout_width="0dp"
             android:layout_height="wrap_content"
             android:layout_weight="1"
-            android:hint="Hasta"
-            app:endIconMode="custom"
-            app:endIconDrawable="@drawable/ic_calendar">
+            android:hint="Hasta">
 
             <com.google.android.material.textfield.TextInputEditText
                 android:id="@+id/etFilterTo"
+                android:maxLines="1"
                 style="@style/AppInputText"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"

@@ -58,4 +58,10 @@
     <color name="hero_paid">#97C459</color>
     <color name="hero_partial">#FAC775</color>
     <color name="hero_unpaid">#F09595</color>
+
+    <!-- Modales -->
+    <color name="dialog_bg">#FFFFFF</color>
+    <color name="chip_selected_bg">#FEF3E2</color>
+    <color name="chip_selected_text">#854F0B</color>
+    <color name="chip_stroke">#D1D5DB</color>
 </resources>

@@ -13,6 +13,10 @@
         <item name="colorSurface">@color/surface</item>
         <item name="colorOnSurface">@color/text_primary</item>
 
+        <!-- Modales: esquinas redondeadas, color de la app y botón principal naranja -->
+        <item name="alertDialogTheme">@style/ThemeOverlay.FacilityTracker.Dialog</item>
+        <item name="materialAlertDialogTheme">@style/ThemeOverlay.FacilityTracker.MaterialDialog</item>
+
         <item name="android:textColorPrimary">@color/text_primary</item>
         <item name="android:textColorSecondary">@color/text_secondary</item>
 
