@@ -9,22 +9,60 @@
         tools:context="com.example.accessoriesmanager.view.MainActivity">
 
         <!-- APP BAR -->
+        <!-- Barra continua (estilo C): mismo color que el bloque de resumen de cada pantalla y
+             sin sombra, para que se vean como una sola pieza. Necesita elevación para dibujarse
+             encima del contenido (que va después en este layout); sin contorno no hay sombra. -->
         <com.google.android.material.appbar.AppBarLayout
             android:id="@+id/appBar"
             android:layout_width="match_parent"
-            android:layout_height="wrap_content">
+            android:layout_height="wrap_content"
+            android:background="@color/hero_bg"
+            android:elevation="4dp"
+            android:outlineProvider="none"
+            android:stateListAnimator="@null">
 
-            <com.google.android.material.appbar.MaterialToolbar
+            <com.example.accessoriesmanager.ui.SectionToolbar
                 android:id="@+id/toolbar"
                 android:layout_width="match_parent"
-                android:layout_height="52dp"
-                android:background="?attr/colorPrimary"
+                android:layout_height="@dimen/toolbar_height"
+                android:background="@color/hero_bg"
                 android:gravity="center_vertical"
+                android:theme="@style/ThemeOverlay.FacilityTracker.Toolbar"
                 app:contentInsetEnd="16dp"
                 app:contentInsetStart="16dp"
+                app:contentInsetStartWithNavigation="4dp"
                 app:layout_anchor="@+id/appBar"
                 app:layout_anchorGravity="top|center"
-                app:titleTextColor="@color/on_primary">
+                app:navigationIconTint="@color/hero_text">
+
+                <!-- Nombre de la app (fijo) y sección actual: SectionToolbar pone aquí el título -->
+                <LinearLayout
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:layout_gravity="start|center_vertical"
+                    android:orientation="vertical">
+
+                    <TextView
+                        android:id="@+id/tvToolbarAppName"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:text="@string/app_name"
+                        android:textColor="@color/primary"
+                        android:textSize="12sp" />
+
+                    <TextView
+                        android:id="@+id/tvToolbarTitle"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:ellipsize="end"
+                        android:maxLines="1"
+                        android:textColor="@color/hero_text"
+                        android:textSize="20sp"
+                        android:textStyle="bold"
+                        android:visibility="gone"
+                        tools:text="Instalaciones"
+                        tools:visibility="visible" />
+                </LinearLayout>
 
                 <!-- BACK custom (centrado verticalmente sí o sí) -->
                 <ImageButton
@@ -38,7 +76,7 @@
                     android:src="@drawable/ic_arrow_back"
                     android:visibility="gone"
                     app:tint="@color/on_primary" />
-            </com.google.android.material.appbar.MaterialToolbar>
+            </com.example.accessoriesmanager.ui.SectionToolbar>
 
 
         </com.google.android.material.appbar.AppBarLayout>

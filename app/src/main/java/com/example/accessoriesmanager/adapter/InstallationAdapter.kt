@@ -1,5 +1,6 @@
 package com.example.accessoriesmanager.adapter
 
+import com.example.accessoriesmanager.utils.formatMoney
 import com.example.accessoriesmanager.model.PayState
 import com.example.accessoriesmanager.model.payStateOf
 import android.content.Context
@@ -18,10 +19,8 @@ import com.example.accessoriesmanager.model.headquarterLabelFromAny
 import com.example.accessoriesmanager.model.installationSubtitle
 import com.example.accessoriesmanager.model.installationTitle
 import com.example.accessoriesmanager.model.vehicleLabelFromAny
-import java.text.NumberFormat
 import java.time.ZoneId
 import java.time.format.DateTimeFormatter
-import java.util.Locale
 
 /**
  * Tarjetas de Instalaciones (estilo C). Una sola tarjeta que muestra u oculta el detalle según
@@ -80,7 +79,7 @@ class InstallationAdapter(
 
     private fun statusLabel(context: Context, ps: PayState, item: Installation): String = when (ps) {
         PayState.PAID -> context.getString(R.string.pagado)
-        PayState.INCOMPLETE -> context.getString(R.string.incompleto_debe, money(item.totalUnpaid ?: 0L))
+        PayState.INCOMPLETE -> context.getString(R.string.incompleto_debe, formatMoney(item.totalUnpaid ?: 0L))
         PayState.UNPAID -> context.getString(R.string.no_pagado_2)
     }
 
@@ -132,7 +131,7 @@ class InstallationAdapter(
                 ?.format(dateFormatter)
                 ?: "-"
 
-            tvTotalValue.text = money(item.totalWorked ?: 0L)
+            tvTotalValue.text = formatMoney(item.totalWorked ?: 0L)
 
             // Detalle
             layoutDetails.isVisible = expanded
@@ -141,10 +140,10 @@ class InstallationAdapter(
                 tvCondicionValue.text = context.getString(R.string.condicion_valor, item.condition.orEmpty().ifBlank { "-" })
                 tvBodegaValue.text = context.getString(R.string.bodega_valor, item.warehouse.orEmpty().ifBlank { "-" })
                 tvSedeValue.text = context.getString(R.string.sede_valor, headquarterLabelFromAny(item.headquarter).ifBlank { "-" })
-                tvIncrementValue.text = context.getString(R.string.incremento_texto, money(item.increment ?: 0L))
+                tvIncrementValue.text = context.getString(R.string.incremento_texto, formatMoney(item.increment ?: 0L))
                 tvPaidSplit.text = context.getString(
                     R.string.pagado_y_no_pagado,
-                    money(item.totalPaid ?: 0L), money(item.totalUnpaid ?: 0L)
+                    formatMoney(item.totalPaid ?: 0L), formatMoney(item.totalUnpaid ?: 0L)
                 )
 
                 val comment = item.comment.orEmpty().trim()
@@ -155,8 +154,6 @@ class InstallationAdapter(
             }
         }
     }
-
-    private fun money(value: Long): String = "$ ${numberFormatter.format(value)}"
 
     companion object {
         private val Diff = object : DiffUtil.ItemCallback<Installation>() {
@@ -169,11 +166,5 @@ class InstallationAdapter(
 
         private val dateFormatter = DateTimeFormatter.ofPattern("dd/MM/yyyy")
 
-        private val numberFormatter = NumberFormat
-            .getNumberInstance(Locale("es", "CO"))
-            .apply {
-                maximumFractionDigits = 0
-                minimumFractionDigits = 0
-            }
     }
 }

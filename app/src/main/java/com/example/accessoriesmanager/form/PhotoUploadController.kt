@@ -54,7 +54,7 @@ class PhotoUploadController(private val fragment: Fragment) {
 
             val available = MAX_PHOTOS - selectedPhotoUris.size
             if (available <= 0) {
-                fragment.showSnack(fragment.getString(R.string.maximo_fotos, MAX_PHOTOS))
+                fragment.showSnack(fragment.resources.getQuantityString(R.plurals.maximo_fotos, MAX_PHOTOS, MAX_PHOTOS))
                 return@registerForActivityResult
             }
 
@@ -67,7 +67,7 @@ class PhotoUploadController(private val fragment: Fragment) {
             if (success) {
                 tempCameraUri?.let { uri ->
                     if (selectedPhotoUris.size >= MAX_PHOTOS) {
-                        fragment.showSnack(fragment.getString(R.string.maximo_fotos, MAX_PHOTOS))
+                        fragment.showSnack(fragment.resources.getQuantityString(R.plurals.maximo_fotos, MAX_PHOTOS, MAX_PHOTOS))
                     } else {
                         selectedPhotoUris.add(uri)
                         updatePhotosUi()
@@ -253,7 +253,7 @@ class PhotoUploadController(private val fragment: Fragment) {
     private fun openGallery() {
         val available = MAX_PHOTOS - selectedPhotoUris.size
         if (available <= 0) {
-            fragment.showSnack(fragment.getString(R.string.maximo_fotos, MAX_PHOTOS))
+            fragment.showSnack(fragment.resources.getQuantityString(R.plurals.maximo_fotos, MAX_PHOTOS, MAX_PHOTOS))
             return
         }
 

@@ -1,5 +1,6 @@
 package com.example.accessoriesmanager.adapter
 
+import com.example.accessoriesmanager.utils.formatMoney
 import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
@@ -10,8 +11,6 @@ import androidx.recyclerview.widget.ListAdapter
 import androidx.recyclerview.widget.RecyclerView
 import com.example.accessoriesmanager.R
 import com.example.accessoriesmanager.model.Accessory
-import java.text.NumberFormat
-import java.util.Locale
 
 class AccessoryAdapter(
     private val onView: (Accessory) -> Unit,
@@ -38,9 +37,7 @@ class AccessoryAdapter(
         fun bind(item: Accessory) {
             tvName.text = item.name
 
-            tvPrice.text = "$ ${
-                NumberFormat.getInstance(Locale("es", "CO")).format(item.price)
-            }"
+            tvPrice.text = formatMoney(item.price)
 
             itemView.setOnClickListener { onEdit(item) }
             btnEdit.setOnClickListener { onEdit(item) }

@@ -1,5 +1,6 @@
 package com.example.accessoriesmanager.view.fragment
 
+import com.example.accessoriesmanager.utils.formatMoney
 import android.app.DatePickerDialog
 import android.content.Intent
 import android.net.Uri
@@ -39,7 +40,6 @@ import com.google.android.material.textfield.TextInputEditText
 import dagger.hilt.android.AndroidEntryPoint
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.launch
-import java.text.NumberFormat
 import java.time.LocalDate
 import java.time.format.DateTimeFormatter
 import java.util.Locale
@@ -63,13 +63,6 @@ class InstallationsFragment : Fragment() {
         getString(R.string.incompletas_2) to "Parcial",
         getString(R.string.no_pagadas_2) to "No Pagado"
     )
-
-    private val moneyFmt = NumberFormat.getNumberInstance(Locale("es", "CO")).apply {
-        maximumFractionDigits = 0
-        minimumFractionDigits = 0
-    }
-
-    private fun money(v: Long) = "$ ${moneyFmt.format(v)}"
 
     private val dateFormatter =
         DateTimeFormatter.ofPattern("dd/MM/yyyy", Locale.getDefault())
@@ -241,9 +234,9 @@ class InstallationsFragment : Fragment() {
                     summary.tvSummaryTitle.text =
                         if (viewModel.dateFilter.value is DateFilterUi.UseCutoff) getString(R.string.total_trabajado)
                         else getString(R.string.total_trabajado_de, s.title)
-                    summary.tvTotalTrabajadoValue.text = money(s.totalWorked)
-                    summary.tvPagadoValue.text = money(s.totalPaid)
-                    summary.tvNoPagadoValue.text = money(s.totalUnpaid)
+                    summary.tvTotalTrabajadoValue.text = formatMoney(s.totalWorked)
+                    summary.tvPagadoValue.text = formatMoney(s.totalPaid)
+                    summary.tvNoPagadoValue.text = formatMoney(s.totalUnpaid)
 
                     summary.tvPagadasCount.text = s.paidCount.toString()
                     summary.tvIncompletasCount.text = s.partialCount.toString()

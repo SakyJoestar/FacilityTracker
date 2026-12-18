@@ -23,6 +23,8 @@
         <!-- Color de la barra de navegación (zona de gestos) en tema OSCURO -->
         <item name="android:windowDrawsSystemBarBackgrounds">true</item>
         <item name="android:navigationBarColor">@color/surface</item>
-
+        <!-- Barra de estado del mismo color que la barra superior, con íconos claros -->
+        <item name="android:statusBarColor">@color/hero_bg</item>
+        <item name="android:windowLightStatusBar">false</item>
     </style>
 </resources>
