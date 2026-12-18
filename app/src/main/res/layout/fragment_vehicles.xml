@@ -14,9 +14,6 @@
         android:paddingTop="@dimen/toolbar_height"
         android:paddingBottom="86dp">
 
-        <include
-            android:id="@+id/header"
-            layout="@layout/view_catalog_header" />
 
         <androidx.recyclerview.widget.RecyclerView
             android:id="@+id/recyclerVehicles"
