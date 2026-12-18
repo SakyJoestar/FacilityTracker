@@ -23,13 +23,18 @@ class ConnectivityObserver @Inject constructor(
     val isOnline: StateFlow<Boolean> = _isOnline.asStateFlow()
 
     init {
+        // Dentro de estos callbacks no se le pregunta al sistema por la red activa
+        // (activeNetwork / getNetworkCapabilities): la respuesta puede venir desfasada y, al perder
+        // la red, devolver la que se acaba de ir, dejando la app "en línea" sin internet.
+        // Se usa solo lo que trae cada aviso.
         connectivityManager.registerDefaultNetworkCallback(object : ConnectivityManager.NetworkCallback() {
-            override fun onAvailable(network: Network) {
-                _isOnline.value = currentlyOnline()
-            }
+            // onAvailable no cambia nada: Android manda enseguida onCapabilitiesChanged para esa
+            // red, y ahí se sabe si ya tiene internet comprobado.
 
             override fun onLost(network: Network) {
-                _isOnline.value = currentlyOnline()
+                // Se fue la red por defecto. Si hay otra (ej. datos móviles), llegará su propio
+                // onAvailable + onCapabilitiesChanged y volverá a quedar en línea.
+                _isOnline.value = false
             }
 
             override fun onCapabilitiesChanged(network: Network, networkCapabilities: NetworkCapabilities) {
