@@ -25,6 +25,9 @@ import com.example.accessoriesmanager.model.Accessory
 import com.example.accessoriesmanager.model.Headquarter
 import com.example.accessoriesmanager.model.InstalledAccessory
 import com.example.accessoriesmanager.model.Vehicle
+import com.example.accessoriesmanager.model.headquarterLabelFromAny
+import com.example.accessoriesmanager.model.vehicleLabelFromAny
+import com.example.accessoriesmanager.ui.FormUiState
 import com.example.accessoriesmanager.ui.ThousandsSeparatorTextWatcher
 import com.example.accessoriesmanager.ui.showSnack
 import com.example.accessoriesmanager.viewmodel.AccessoryViewModel
@@ -39,6 +42,10 @@ import com.google.firebase.Timestamp
 import dagger.hilt.android.AndroidEntryPoint
 import kotlinx.coroutines.launch
 import java.util.Calendar
+import com.example.accessoriesmanager.ui.OnboardingPrefs
+import com.example.accessoriesmanager.ui.TourOverlay
+import com.example.accessoriesmanager.ui.TourStep
+import com.google.android.material.card.MaterialCardView
 
 @AndroidEntryPoint
 class InstallationFormFragment : Fragment(R.layout.fragment_form_base) {
@@ -54,7 +61,6 @@ class InstallationFormFragment : Fragment(R.layout.fragment_form_base) {
     private var editId: String? = null
     private lateinit var accessoriesAdapter: InstalledAccessoryAdapter
 
-    private var isAutoToggling = false
     private var currentAccessories: List<InstalledAccessory> = emptyList()
 
     // ✅ ids opcionales (solo si selecciona del catálogo)
@@ -72,9 +78,13 @@ class InstallationFormFragment : Fragment(R.layout.fragment_form_base) {
     private lateinit var btnNotPaid: MaterialButton
     private lateinit var btnPartiallyPaid: MaterialButton
 
-    // ✅ Dialog se cierra SOLO en Success
-    private var createDialog: androidx.appcompat.app.AlertDialog? = null
-    private var createDialogType: CreateType? = null
+    //fotos
+    private val photoController = PhotoUploadController(this)
+
+    private lateinit var createController: InstallationCreateController
+    private lateinit var headquarterDropdown: CatalogDropdownController<Headquarter>
+    private lateinit var vehicleDropdown: CatalogDropdownController<Vehicle>
+    private lateinit var totalsController: InstallationTotalsController
 
     companion object {
         private const val ARG_ID = "installationId"
@@ -85,6 +95,8 @@ class InstallationFormFragment : Fragment(R.layout.fragment_form_base) {
         super.onViewCreated(view, savedInstanceState)
 
         _binding = FragmentFormBaseBinding.bind(view)
+        // Segundo getString(R.string.guardar), en la barra superior, por si el teclado tapa el de abajo
+        addToolbarSaveAction(binding.btnSave)
 
         layoutInflater.inflate(
             R.layout.form_installation_fields,
@@ -93,6 +105,8 @@ class InstallationFormFragment : Fragment(R.layout.fragment_form_base) {
         )
 
         val container = binding.formFieldsContainer
+        // Bloque de arriba: muestra la instalación como se verá en la lista, mientras se llena
+        bindInstallationPreview(container)
 
         val etOrder = container.findViewById<TextInputEditText>(R.id.etOrder)
         val etSerie = container.findViewById<TextInputEditText>(R.id.etSerie)
@@ -109,6 +123,16 @@ class InstallationFormFragment : Fragment(R.layout.fragment_form_base) {
 
         val rvAccessories = container.findViewById<RecyclerView>(R.id.rvAccessories)
         val btnAddAccessory = container.findViewById<MaterialButton>(R.id.btnAddAccessory)
+
+        // fotos
+        photoController.bindViews(
+            cardAddPhoto = container.findViewById(R.id.cardAddPhoto),
+            tvPhotosCounter = container.findViewById(R.id.tvPhotosCounter),
+            layoutPhotosCarousel = container.findViewById(R.id.layoutPhotosCarousel),
+            vpPhotos = container.findViewById(R.id.vpPhotos),
+            tabPhotosIndicator = container.findViewById(R.id.tabPhotosIndicator),
+            fabAddMorePhotos = container.findViewById(R.id.fabAddMorePhotos),
+        )
 
         tgPayment = container.findViewById(R.id.tgPaymentStatus)
         btnPaid = container.findViewById(R.id.btnPaid)
@@ -128,13 +152,81 @@ class InstallationFormFragment : Fragment(R.layout.fragment_form_base) {
         etUnpaid = container.findViewById(R.id.etUnpaid)
         etComment = container.findViewById(R.id.etComment)
 
+        totalsController = InstallationTotalsController(
+            viewModel = viewModel,
+            etIncrement = etIncrement,
+            etTotalWorked = etTotalWorked,
+            etPaid = etPaid,
+            etUnpaid = etUnpaid,
+            tgPayment = tgPayment,
+            btnPaid = btnPaid,
+            btnNotPaid = btnNotPaid,
+            btnPartiallyPaid = btnPartiallyPaid,
+        )
+
         val btnAddHeadquarter = container.findViewById<MaterialButton>(R.id.btnAddHeadquarter)
         val btnAddVehicle = container.findViewById<MaterialButton>(R.id.btnAddVehicle)
         val btnAddAccessoryInline = container.findViewById<MaterialButton>(R.id.btnAddAccessoryInline)
 
-        btnAddHeadquarter.setOnClickListener { showCreateDialog(CreateType.HEADQUARTER, actHeadquarter) }
-        btnAddVehicle.setOnClickListener { showCreateDialog(CreateType.VEHICLE, actVehicle) }
-        btnAddAccessoryInline.setOnClickListener { showCreateDialog(CreateType.ACCESSORY, null) }
+        createController = InstallationCreateController(
+            fragment = this,
+            accessoryViewModel = accessoryViewModel,
+            headquarterViewModel = headquarterViewModel,
+            vehicleViewModel = vehicleViewModel,
+            onHeadquarterCreated = { hq ->
+                selectedHqId = hq.id
+                viewModel.setHeadquarterSelection(hq.id, hq.name.orEmpty())
+                actHeadquarter.setText(hq.name.orEmpty(), false)
+
+                val inc = (hq.increment ?: 0).toLong()
+                setTextSafely(etIncrement, InstallationTotalsCalculator.formatMoneyDots(inc))
+
+                totalsController.update(currentAccessories)
+            },
+            onVehicleCreated = { v ->
+                selectedVehicleId = v.id
+                val label = "${v.make} - ${v.model}"
+                viewModel.setVehicleSelection(v.id, label)
+                actVehicle.setText(label, false)
+            }
+        )
+
+        headquarterDropdown = CatalogDropdownController(
+            fragment = this,
+            dropdown = actHeadquarter,
+            labelOf = { it.name.orEmpty() },
+            onSelected = { hq ->
+                selectedHqId = hq.id
+                viewModel.setHeadquarterSelection(hq.id, hq.name.orEmpty())
+
+                val inc = hq.increment.toLong()
+                setTextSafely(etIncrement, InstallationTotalsCalculator.formatMoneyDots(inc))
+
+                totalsController.update(currentAccessories)
+            }
+        )
+
+        vehicleDropdown = CatalogDropdownController(
+            fragment = this,
+            dropdown = actVehicle,
+            labelOf = { "${it.make} - ${it.model}" },
+            onSelected = { v ->
+                selectedVehicleId = v.id
+                viewModel.setVehicleSelection(v.id, "${v.make} - ${v.model}")
+            }
+        )
+
+        btnAddHeadquarter.setOnClickListener{
+            createController.showCreateDialog(InstallationCreateController.CreateType.HEADQUARTER, actHeadquarter)
+        }
+
+        btnAddVehicle.setOnClickListener {
+            createController.showCreateDialog(InstallationCreateController.CreateType.VEHICLE, actVehicle)
+        }
+
+        btnAddAccessoryInline.setOnClickListener{
+            createController.showCreateDialog(InstallationCreateController.CreateType.ACCESSORY, null)
+        }
 
         // ✅ Solo lectura
         makeReadOnly(etTotalWorked)
@@ -159,8 +251,7 @@ class InstallationFormFragment : Fragment(R.layout.fragment_form_base) {
         etIncrement.addTextChangedListener(ThousandsSeparatorTextWatcher(etIncrement))
 
         etIncrement.doAfterTextChanged {
-            updateTotalsUI(currentAccessories, etTotalWorked, etPaid, etUnpaid)
-            autoSetPaymentToggle(tgPayment, btnPaid, btnNotPaid, btnPartiallyPaid, currentAccessories)
+            totalsController.update(currentAccessories)
         }
 
         // ---------- Edit mode ----------
@@ -168,7 +259,7 @@ class InstallationFormFragment : Fragment(R.layout.fragment_form_base) {
         val isEditMode = !editId.isNullOrBlank()
 
         setTitles(isEditMode)
-        binding.btnSave.text = if (isEditMode) "Actualizar" else "Guardar"
+        binding.btnSave.text = if (isEditMode) getString(R.string.actualizar) else getString(R.string.guardar)
 
         if (isEditMode) {
             viewModel.loadById(editId!!)
@@ -176,6 +267,7 @@ class InstallationFormFragment : Fragment(R.layout.fragment_form_base) {
             val cal = Calendar.getInstance()
             setDateText(etDate, cal)
             viewModel.setDate(fromCalendarToTimestamp(cal))
+            startFormTourIfNeeded(container)
         }
 
         val normalText = binding.btnSave.text
@@ -240,8 +332,7 @@ class InstallationFormFragment : Fragment(R.layout.fragment_form_base) {
                 currentAccessories = list
                 viewModel.setAccessories(list)
 
-                updateTotalsUI(list, etTotalWorked, etPaid, etUnpaid)
-                autoSetPaymentToggle(tgPayment, btnPaid, btnNotPaid, btnPartiallyPaid, list)
+                totalsController.update(list)
             }
         )
 
@@ -254,7 +345,7 @@ class InstallationFormFragment : Fragment(R.layout.fragment_form_base) {
         // ---------- Toggle: solo para guardar state ----------
         tgPayment.addOnButtonCheckedListener { _, _, isChecked ->
             if (!isChecked) return@addOnButtonCheckedListener
-            if (isAutoToggling) return@addOnButtonCheckedListener
+            if (totalsController.isAutoToggling) return@addOnButtonCheckedListener
 
             val state = when (tgPayment.checkedButtonId) {
                 btnPaid.id -> "PAGADO"
@@ -296,17 +387,6 @@ class InstallationFormFragment : Fragment(R.layout.fragment_form_base) {
                 .filter { it.isDigit() }
                 .toIntOrNull() ?: 0
 
-            val total = totalWorked()
-            val paidValue = totalPaid()
-            val unPaidValue = totalUnpaid()
-
-//            val rawInc = etIncrement.text?.toString()
-//            Log.d("INC_UI", "etIncrement raw='$rawInc' length=${rawInc?.length} viewId=${etIncrement.id}")
-//
-//            val increment2 = rawInc.orEmpty().filter { it.isDigit() }.toIntOrNull() ?: 0
-//            Log.d("INC_UI", "parsed increment=$increment2")
-//            showSnack("Guardando")
-
             viewModel.save(
                 id = editId,
                 order = order,
@@ -315,10 +395,8 @@ class InstallationFormFragment : Fragment(R.layout.fragment_form_base) {
                 warehouse = warehouse,
                 condition = actCondition.text?.toString(),
                 increment = increment,
-                paymentValueRaw = paidValue.toString(),
-                total = total,
-                paidValue = paidValue,
-                unPaidValue = unPaidValue
+                photoUris = photoController.pendingLocalUris(),
+                existingPhotoUrls = photoController.keptExistingPhotoUrls()
             )
         }
 
@@ -327,17 +405,22 @@ class InstallationFormFragment : Fragment(R.layout.fragment_form_base) {
             viewLifecycleOwner.repeatOnLifecycle(Lifecycle.State.STARTED) {
                 viewModel.state.collect { state ->
                     when (state) {
-                        is InstallationFormViewModel.UiState.Idle -> {
+                        is FormUiState.Idle -> {
                             binding.btnSave.isEnabled = true
                             binding.btnSave.text = normalText
                         }
 
-                        is InstallationFormViewModel.UiState.Saving -> {
+                        is FormUiState.Checking -> {
                             binding.btnSave.isEnabled = false
-                            binding.btnSave.text = if (isEditMode) "Actualizando..." else "Guardando..."
+                            binding.btnSave.text = getString(R.string.verificando)
                         }
 
-                        is InstallationFormViewModel.UiState.Success -> {
+                        is FormUiState.Saving -> {
+                            binding.btnSave.isEnabled = false
+                            binding.btnSave.text = if (isEditMode) getString(R.string.actualizando) else getString(R.string.guardando)
+                        }
+
+                        is FormUiState.Success -> {
                             showSnack(state.msg)
                             hideKeyboard()
 
@@ -360,7 +443,9 @@ class InstallationFormFragment : Fragment(R.layout.fragment_form_base) {
                                 accessoriesAdapter.submitList(listOf(InstalledAccessory()))
                                 currentAccessories = accessoriesAdapter.getCurrent()
 
-                                updateTotalsUI(currentAccessories, etTotalWorked, etPaid, etUnpaid)
+                                photoController.clear()
+
+                                totalsController.updateTotalsUI(currentAccessories)
 
                                 setDateText(etDate, Calendar.getInstance())
                                 viewModel.setDate(fromCalendarToTimestamp(Calendar.getInstance()))
@@ -375,14 +460,14 @@ class InstallationFormFragment : Fragment(R.layout.fragment_form_base) {
                             return@collect
                         }
 
-                        is InstallationFormViewModel.UiState.Error -> {
+                        is FormUiState.Error -> {
                             Log.e("INSTALL_SAVE", "Error: ${state.msg}")
                             showSnack(state.msg)
                             binding.btnSave.isEnabled = true
                             binding.btnSave.text = normalText
                         }
 
-                        is InstallationFormViewModel.UiState.FieldError -> {
+                        is FormUiState.FieldError -> {
                             Log.e("INSTALL_SAVE", "FieldError field=${state.field} msg=${state.msg}")
                             clearError(tilOrder); clearError(tilSerie); clearError(tilPlate)
                             clearError(tilDate); clearError(tilHeadquarter); clearError(tilVehicle)
@@ -419,6 +504,8 @@ class InstallationFormFragment : Fragment(R.layout.fragment_form_base) {
                 viewModel.form.collect { installation ->
                     installation ?: return@collect
 
+                    photoController.seedExistingPhotos(installation.photos.orEmpty())
+
                     etOrder.setText(installation.order?.toString().orEmpty())
                     etSerie.setText(installation.serie.orEmpty())
                     etPlate.setText(installation.plate.orEmpty())
@@ -434,29 +521,28 @@ class InstallationFormFragment : Fragment(R.layout.fragment_form_base) {
                     }
 
                     // ✅ sede / vehículo retrocompatibles (String o Map)
-                    val hqLabel = anyToHeadquarterLabel(installation.headquarter)
+                    val hqLabel = headquarterLabelFromAny(installation.headquarter)
                     actHeadquarter.setText(hqLabel, false)
 
                     selectedHqId = installation.headquarterId
                     viewModel.setHeadquarterId(selectedHqId)
                     viewModel.setHeadquarterLabel(hqLabel.ifBlank { null })
 
-                    val vehicleLabel = anyToVehicleLabel(installation.vehicle)
+                    val vehicleLabel = vehicleLabelFromAny(installation.vehicle)
                     actVehicle.setText(vehicleLabel, false)
 
                     selectedVehicleId = installation.vehicleId
                     viewModel.setVehicleId(selectedVehicleId)
                     viewModel.setVehicleLabel(vehicleLabel.ifBlank { null })
                     val inc = (installation.increment ?: 0L)
-                    setTextSafely(etIncrement, formatMoneyDots(inc))
+                    setTextSafely(etIncrement, InstallationTotalsCalculator.formatMoneyDots(inc))
 
                     val list = installation.accessories.orEmpty()
                     val safeList = list.ifEmpty { listOf(InstalledAccessory()) }
                     accessoriesAdapter.submitList(safeList)
                     currentAccessories = accessoriesAdapter.getCurrent()
 
-                    updateTotalsUI(currentAccessories, etTotalWorked, etPaid, etUnpaid)
-                    autoSetPaymentToggle(tgPayment, btnPaid, btnNotPaid, btnPartiallyPaid, currentAccessories)
+                    totalsController.update(currentAccessories)
                 }
             }
         }
@@ -465,48 +551,9 @@ class InstallationFormFragment : Fragment(R.layout.fragment_form_base) {
         viewLifecycleOwner.lifecycleScope.launch {
             viewLifecycleOwner.repeatOnLifecycle(Lifecycle.State.STARTED) {
 
-                launch {
-                    headquarterViewModel.items.collect { list ->
-                        val names = list.map { it.name.orEmpty() }
-                        actHeadquarter.setAdapter(
-                            ArrayAdapter(requireContext(), android.R.layout.simple_list_item_1, names)
-                        )
-
-                        actHeadquarter.setOnItemClickListener { _, _, idx, _ ->
-                            val hq: Headquarter = list[idx]
-                            selectedHqId = hq.id
-                            viewModel.setHeadquarterSelection(hq.id, hq.name.orEmpty())
-
-                            val inc = hq.increment.toLong()
-                            setTextSafely(etIncrement, formatMoneyDots(inc))
-
-                            updateTotalsUI(currentAccessories, etTotalWorked, etPaid, etUnpaid)
-                            autoSetPaymentToggle(tgPayment, btnPaid, btnNotPaid, btnPartiallyPaid, currentAccessories)
-
-                            hideKeyboardFrom(actHeadquarter)
-                            actHeadquarter.clearFocus()
-                        }
-                    }
-                }
-
-                launch {
-                    vehicleViewModel.items.collect { list ->
-                        val labels = list.map { "${it.make} - ${it.model}" }
-                        actVehicle.setAdapter(
-                            ArrayAdapter(requireContext(), android.R.layout.simple_list_item_1, labels)
-                        )
-
-                        actVehicle.setOnItemClickListener { _, _, idx, _ ->
-                            val v: Vehicle = list[idx]
-                            selectedVehicleId = v.id
-                            val label = "${v.make} - ${v.model}"
-                            viewModel.setVehicleSelection(v.id, label)
-
-                            hideKeyboardFrom(actVehicle)
-                            actVehicle.clearFocus()
-                        }
-                    }
-                }
+                createController.observeCreateEvents(this)
+                headquarterDropdown.observe(this, headquarterViewModel.items)
+                vehicleDropdown.observe(this, vehicleViewModel.items)
 
                 launch {
                     accessoryViewModel.items.collect { list ->
@@ -526,117 +573,13 @@ class InstallationFormFragment : Fragment(R.layout.fragment_form_base) {
                         inc ?: return@collect
                         if (inc <= 0) return@collect
 
-                        setTextSafely(etIncrement, formatMoneyDots(inc.toLong()))
-                        updateTotalsUI(currentAccessories, etTotalWorked, etPaid, etUnpaid)
-                        autoSetPaymentToggle(tgPayment, btnPaid, btnNotPaid, btnPartiallyPaid, currentAccessories)
+                        setTextSafely(etIncrement, InstallationTotalsCalculator.formatMoneyDots(inc.toLong()))
+                        totalsController.update(currentAccessories)
                     }
                 }
 
-                // ✅ cerrar dialog SOLO en Success
-                launch {
-                    headquarterViewModel.createEvents.collect { ev ->
-                        when (ev) {
-                            is HeadquarterViewModel.CreateEvent.Success -> {
-                                val hq = ev.headquarter
-                                selectedHqId = hq.id
-                                viewModel.setHeadquarterSelection(hq.id, hq.name.orEmpty())
-                                actHeadquarter.setText(hq.name.orEmpty(), false)
-
-                                val inc = (hq.increment ?: 0).toLong()
-                                setTextSafely(etIncrement, formatMoneyDots(inc))
-
-                                updateTotalsUI(currentAccessories, etTotalWorked, etPaid, etUnpaid)
-                                autoSetPaymentToggle(tgPayment, btnPaid, btnNotPaid, btnPartiallyPaid, currentAccessories)
-
-                                showSnack("Sede creada")
-                                if (createDialogType == CreateType.HEADQUARTER) createDialog?.dismiss()
-                            }
-
-                            is HeadquarterViewModel.CreateEvent.Error -> showSnack(ev.msg)
-                        }
-                    }
-                }
-
-                launch {
-                    vehicleViewModel.createEvents.collect { ev ->
-                        when (ev) {
-                            is VehicleViewModel.CreateEvent.Success -> {
-                                val v = ev.vehicle
-                                selectedVehicleId = v.id
-                                val label = "${v.make} - ${v.model}"
-
-                                viewModel.setVehicleSelection(v.id, label)
-                                actVehicle.setText(label, false)
-
-                                showSnack("Vehículo creado")
-                                if (createDialogType == CreateType.VEHICLE) createDialog?.dismiss()
-                            }
-
-                            is VehicleViewModel.CreateEvent.Error -> showSnack(ev.msg)
-                        }
-                    }
-                }
-
-                launch {
-                    accessoryViewModel.createEvents.collect { ev ->
-                        when (ev) {
-                            is AccessoryViewModel.CreateEvent.Success -> {
-                                showSnack("Accesorio creado")
-                                if (createDialogType == CreateType.ACCESSORY) createDialog?.dismiss()
-                            }
-
-                            is AccessoryViewModel.CreateEvent.Error -> showSnack(ev.msg)
-                        }
-                    }
-                }
             }
         }
-    }
-
-    // -------------------- Totales con incremento --------------------
-
-    private fun getIncrementValue(): Long {
-        val raw = etIncrement.text?.toString()?.replace(".", "")?.trim().orEmpty()
-        return raw.toLongOrNull() ?: 0L
-    }
-
-    private fun selectedAccessoriesOnly(list: List<InstalledAccessory>): List<InstalledAccessory> =
-        list.filter {
-            val hasId = !it.accessoryId.isNullOrBlank()
-            val hasName = !it.name.isNullOrBlank()
-            (hasId || hasName) && it.price > 0L
-        }
-
-    private fun totalWorked(): Long {
-        val inc = getIncrementValue()
-        val list = selectedAccessoriesOnly(currentAccessories)
-        return list.sumOf { it.price + inc }
-    }
-
-    private fun totalPaid(): Long {
-        val inc = getIncrementValue()
-        val list = selectedAccessoriesOnly(currentAccessories)
-        return list.filter { it.isPaid }.sumOf { it.price + inc }
-    }
-
-    private fun totalUnpaid(): Long = totalWorked() - totalPaid()
-
-    private fun updateTotalsUI(
-        accessories: List<InstalledAccessory>,
-        etTotal: TextInputEditText,
-        etPaid: TextInputEditText,
-        etUnpaid: TextInputEditText,
-    ) {
-        val inc = getIncrementValue()
-        val selected = selectedAccessoriesOnly(accessories)
-
-        val total = selected.sumOf { it.price + inc }
-        val paid = selected.filter { it.isPaid }.sumOf { it.price + inc }
-        val unpaid = total - paid
-
-        setTextSafely(etTotal, formatMoneyDots(total))
-        setTextSafely(etPaid, formatMoneyDots(paid))
-        setTextSafely(etUnpaid, formatMoneyDots(unpaid))
     }
 
     // -------------------- UI helpers --------------------
@@ -656,46 +599,10 @@ class InstallationFormFragment : Fragment(R.layout.fragment_form_base) {
         }
     }
 
-    private fun autoSetPaymentToggle(
-        tg: MaterialButtonToggleGroup,
-        btnPaid: MaterialButton,
-        btnNotPaid: MaterialButton,
-        btnPartiallyPaid: MaterialButton,
-        accessories: List<InstalledAccessory>
-    ) {
-        val selected = selectedAccessoriesOnly(accessories)
-
-        val inc = getIncrementValue()
-        val total = selected.sumOf { it.price + inc }
-        val paid = selected.filter { it.isPaid }.sumOf { it.price + inc }
-        val unpaid = total - paid
-
-        val targetId = when {
-            selected.isEmpty() || total <= 0L -> btnNotPaid.id
-            paid <= 0L -> btnNotPaid.id
-            unpaid <= 0L -> btnPaid.id
-            else -> btnPartiallyPaid.id
-        }
-
-        if (tg.checkedButtonId == targetId) return
-
-        isAutoToggling = true
-        tg.check(targetId)
-        isAutoToggling = false
-
-        val state = when (targetId) {
-            btnPaid.id -> "PAGADO"
-            btnNotPaid.id -> "NO_PAGADO"
-            btnPartiallyPaid.id -> "PARCIAL"
-            else -> null
-        }
-        viewModel.setPaymentState(state)
-    }
-
     private fun setTitles(isEdit: Boolean) {
-        binding.tvFormTitle.text = if (isEdit) "Editar instalación" else "Nueva instalación"
+        binding.tvFormTitle.text = if (isEdit) getString(R.string.editar_instalacion) else getString(R.string.nueva_instalacion)
         (requireActivity() as? AppCompatActivity)?.supportActionBar?.title =
-            if (isEdit) "Editar instalación" else "Nueva instalación"
+            if (isEdit) getString(R.string.editar_instalacion) else getString(R.string.nueva_instalacion)
     }
 
     private fun showDatePicker(onPicked: (Calendar) -> Unit) {
@@ -734,23 +641,47 @@ class InstallationFormFragment : Fragment(R.layout.fragment_form_base) {
     }
 
     override fun onDestroyView() {
+        photoController.unbindViews()
+        tour?.dismiss()
+        tour = null
+
         super.onDestroyView()
         _binding = null
     }
 
-    private fun formatMoneyDots(value: Long): String {
-        val s = value.toString()
-        val sb = StringBuilder()
-        var count = 0
-        for (i in s.length - 1 downTo 0) {
-            sb.append(s[i])
-            count++
-            if (count == 3 && i != 0) {
-                sb.append('.')
-                count = 0
+    // ---------- Tutorial (solo al crear, la primera vez) ----------
+    private var tour: TourOverlay? = null
+
+    private fun startFormTourIfNeeded(container: View) {
+        if (OnboardingPrefs.isSeen(requireContext(), OnboardingPrefs.INSTALLATION_FORM)) return
+        container.postDelayed({
+            val activity = activity as? AppCompatActivity ?: return@postDelayed
+            if (_binding == null || tour != null) return@postDelayed
+            tour = TourOverlay.start(activity, formTourSteps(container)) {
+                tour = null
+                OnboardingPrefs.markSeen(activity, OnboardingPrefs.INSTALLATION_FORM)
             }
-        }
-        return sb.reverse().toString()
+        }, 700L)
+    }
+
+    /** Cada sección del formulario es una tarjeta sin id: se resalta la tarjeta que contiene el campo. */
+    private fun formTourSteps(container: View): List<TourStep> {
+        fun sectionOf(fieldId: Int): View? = container.findViewById<View>(fieldId)?.let(::enclosingCard)
+        return listOf(
+            TourStep(R.string.tour_form_vista_titulo, R.string.tour_form_vista_texto) { container.findViewById(R.id.cardPreview) },
+            TourStep(R.string.tour_form_identificacion_titulo, R.string.tour_form_identificacion_texto) { sectionOf(R.id.etOrder) },
+            TourStep(R.string.tour_form_datos_titulo, R.string.tour_form_datos_texto) { sectionOf(R.id.etDate) },
+            TourStep(R.string.tour_form_sede_titulo, R.string.tour_form_sede_texto) { sectionOf(R.id.actHeadquarter) },
+            TourStep(R.string.tour_form_accesorios_titulo, R.string.tour_form_accesorios_texto) { sectionOf(R.id.rvAccessories) },
+            TourStep(R.string.tour_form_fotos_titulo, R.string.tour_form_fotos_texto) { sectionOf(R.id.cardAddPhoto) },
+            TourStep(R.string.tour_form_guardar_titulo, R.string.tour_form_guardar_texto) { _binding?.btnSave }
+        )
+    }
+
+    private fun enclosingCard(view: View): View? {
+        var current: View? = view
+        while (current != null && current !is MaterialCardView) current = current.parent as? View
+        return current
     }
 
     private fun setTextSafely(et: TextInputEditText, value: String) {
@@ -781,111 +712,6 @@ class InstallationFormFragment : Fragment(R.layout.fragment_form_base) {
         til.isErrorEnabled = false
     }
 
-    private enum class CreateType { ACCESSORY, HEADQUARTER, VEHICLE }
-
-    private fun showCreateDialog(type: CreateType, targetDropdown: AutoCompleteTextView?) {
-        val dialogView = layoutInflater.inflate(R.layout.dialog_two_fields, null)
-
-        val til1 = dialogView.findViewById<TextInputLayout>(R.id.tilField1)
-        val til2 = dialogView.findViewById<TextInputLayout>(R.id.tilField2)
-        val et1 = dialogView.findViewById<TextInputEditText>(R.id.etField1)
-        val et2 = dialogView.findViewById<TextInputEditText>(R.id.etField2)
-
-        when (type) {
-            CreateType.ACCESSORY -> {
-                til1.hint = "Nombre"
-                til2.hint = "Precio"
-                et2.inputType = android.text.InputType.TYPE_CLASS_NUMBER
-            }
-
-            CreateType.HEADQUARTER -> {
-                til1.hint = "Nombre"
-                til2.hint = "Incremento (opcional)"
-                et2.inputType = android.text.InputType.TYPE_CLASS_NUMBER
-            }
-
-            CreateType.VEHICLE -> {
-                til1.hint = "Marca"
-                til2.hint = "Modelo"
-                et2.inputType = android.text.InputType.TYPE_CLASS_TEXT
-            }
-        }
-
-        fun clearErrors() {
-            til1.error = null
-            til2.error = null
-            til1.isErrorEnabled = false
-            til2.isErrorEnabled = false
-        }
-
-        val title = when (type) {
-            CreateType.ACCESSORY -> "Crear accesorio"
-            CreateType.HEADQUARTER -> "Crear sede"
-            CreateType.VEHICLE -> "Crear vehículo"
-        }
-
-        createDialogType = type
-
-        val dialog = com.google.android.material.dialog.MaterialAlertDialogBuilder(requireContext())
-            .setTitle(title)
-            .setView(dialogView)
-            .setNegativeButton("Cancelar", null)
-            .setPositiveButton("Guardar", null)
-            .create()
-
-        createDialog = dialog
-        dialog.setOnDismissListener {
-            createDialog = null
-            createDialogType = null
-        }
-
-        dialog.setOnShowListener {
-            dialog.getButton(android.app.AlertDialog.BUTTON_POSITIVE).setOnClickListener {
-                clearErrors()
-
-                val v1 = et1.text?.toString()?.trim().orEmpty()
-                val v2 = et2.text?.toString()?.trim().orEmpty()
-
-                if (v1.isBlank()) {
-                    til1.isErrorEnabled = true
-                    til1.error = "Requerido"
-                    return@setOnClickListener
-                }
-
-                if (type != CreateType.HEADQUARTER && v2.isBlank()) {
-                    til2.isErrorEnabled = true
-                    til2.error = "Requerido"
-                    return@setOnClickListener
-                }
-
-                when (type) {
-                    CreateType.ACCESSORY -> {
-                        val price = v2.replace(".", "").toLongOrNull()
-                        if (price == null) {
-                            til2.isErrorEnabled = true
-                            til2.error = "Debe ser número"
-                            return@setOnClickListener
-                        }
-                        accessoryViewModel.createAccessory(name = v1, price = price)
-                    }
-
-                    CreateType.HEADQUARTER -> {
-                        val inc = v2.replace(".", "").toLongOrNull() ?: 0L
-                        headquarterViewModel.createHeadquarter(name = v1, increment = inc)
-                        targetDropdown?.setText(v1, false)
-                    }
-
-                    CreateType.VEHICLE -> {
-                        vehicleViewModel.createVehicle(make = v1, model = v2)
-                        targetDropdown?.setText("$v1 - $v2", false)
-                    }
-                }
-            }
-        }
-
-        dialog.show()
-    }
-
     override fun onStart() {
         super.onStart()
         accessoryViewModel.startListening()
@@ -898,30 +724,6 @@ class InstallationFormFragment : Fragment(R.layout.fragment_form_base) {
         accessoryViewModel.stopListening()
         headquarterViewModel.stopListening()
         vehicleViewModel.stopListening()
-    }
-
-    @Suppress("UNCHECKED_CAST")
-    private fun anyToHeadquarterLabel(h: Any?): String {
-        if (h == null) return ""
-        return when (h) {
-            is String -> h.trim()
-            is Map<*, *> -> ((h["name"] as? String).orEmpty()).trim()
-            else -> h.toString().trim()
-        }
-    }
-
-    @Suppress("UNCHECKED_CAST")
-    private fun anyToVehicleLabel(v: Any?): String {
-        if (v == null) return ""
-        return when (v) {
-            is String -> v.trim()
-            is Map<*, *> -> {
-                val make = (v["make"] as? String).orEmpty().trim()
-                val model = (v["model"] as? String).orEmpty().trim()
-                listOf(make, model).filter { it.isNotBlank() }.joinToString(" - ").trim()
-            }
-            else -> v.toString().trim()
-        }
     }
 
 }

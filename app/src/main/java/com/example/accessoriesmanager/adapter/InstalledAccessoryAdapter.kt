@@ -1,5 +1,6 @@
 package com.example.accessoriesmanager.adapter
 
+import com.example.accessoriesmanager.R
 import android.text.Editable
 import android.text.TextWatcher
 import android.view.LayoutInflater
@@ -99,7 +100,7 @@ class InstalledAccessoryAdapter(
         binding.tilAccessory?.let { til ->
             val showError = (position == 0) && showAccessoryRequiredErrorOnFirstRow && !isAccessorySelected
             til.isErrorEnabled = showError
-            til.error = if (showError) "Selecciona un accesorio" else null
+            til.error = if (showError) til.context.getString(R.string.selecciona_un_accesorio) else null
         }
 
         // ---------- Remove ----------
@@ -115,9 +116,9 @@ class InstalledAccessoryAdapter(
         }
 
         // ---------- Dropdown ----------
-        val names = options.map { it.name.orEmpty() }
+        val labeledOptions = options.map { LabeledAccessory(it, it.name.orEmpty()) }
         binding.actAccessory.setAdapter(
-            ArrayAdapter(binding.root.context, android.R.layout.simple_list_item_1, names)
+            ArrayAdapter(binding.root.context, android.R.layout.simple_list_item_1, labeledOptions)
         )
 
         // quitar watcher previo (por reciclaje)
@@ -249,12 +250,14 @@ class InstalledAccessoryAdapter(
         }
 
         // ---------- Selección catálogo ----------
-        binding.actAccessory.setOnItemClickListener { _, _, idx, _ ->
+        // ✅ idx es la posición en la lista FILTRADA que el adapter muestra, no en `options`
+        // sin filtrar: hay que leer el objeto que el adapter tiene en esa posición.
+        binding.actAccessory.setOnItemClickListener { parent, _, idx, _ ->
             val pos = holder.adapterPosition
             if (pos == RecyclerView.NO_POSITION) return@setOnItemClickListener
-            if (idx !in options.indices) return@setOnItemClickListener
 
-            val opt = options[idx]
+            val opt = (parent.getItemAtPosition(idx) as? LabeledAccessory)?.value
+                ?: return@setOnItemClickListener
 
             val updated = items[pos].copy(
                 accessoryId = opt.id,
@@ -310,4 +313,9 @@ class InstalledAccessoryAdapter(
         val imm = view.context.getSystemService(android.content.Context.INPUT_METHOD_SERVICE) as InputMethodManager
         imm.hideSoftInputFromWindow(view.windowToken, 0)
     }
+}
+
+/** Envuelve un Accessory para que el adapter conserve el objeto real en cada posición. */
+private class LabeledAccessory(val value: Accessory, private val label: String) {
+    override fun toString(): String = label
 }

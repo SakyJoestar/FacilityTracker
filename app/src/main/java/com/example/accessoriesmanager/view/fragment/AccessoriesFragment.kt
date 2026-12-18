@@ -12,6 +12,8 @@ import com.example.accessoriesmanager.R
 import com.example.accessoriesmanager.databinding.FragmentAccessoriesBinding
 import com.example.accessoriesmanager.adapter.AccessoryAdapter
 import com.example.accessoriesmanager.ui.showSnack
+import com.example.accessoriesmanager.ui.markDestructive
+import com.example.accessoriesmanager.ui.tintedIcon
 import com.example.accessoriesmanager.viewmodel.AccessoryViewModel
 import dagger.hilt.android.AndroidEntryPoint
 
@@ -81,17 +83,19 @@ class AccessoriesFragment : Fragment() {
 
     private fun showDeleteDialog(id: String) {
         androidx.appcompat.app.AlertDialog.Builder(requireContext())
-            .setTitle("Eliminar accesorio")
-            .setMessage("¿Quieres eliminar el accesorio?")
-            .setPositiveButton("Sí") { _, _ ->
+            .setTitle(getString(R.string.eliminar_accesorio))
+            .setIcon(requireContext().tintedIcon(R.drawable.ic_delete, R.color.error))
+            .setMessage(getString(R.string.quieres_eliminar_el_accesorio))
+            .setPositiveButton(getString(R.string.eliminar)) { _, _ ->
                 viewModel.delete(id)
                 showDeletedMessage()
             }
-            .setNegativeButton("No", null)
+            .setNegativeButton(getString(R.string.cancelar), null)
             .show()
+            .markDestructive()
     }
 
     private fun showDeletedMessage() {
-        showSnack("Accesorio eliminado ✅")
+        showSnack(getString(R.string.accesorio_eliminado))
     }
 }

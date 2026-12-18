@@ -1,6 +1,6 @@
 <resources xmlns:tools="http://schemas.android.com/tools">
     <!-- Base night application theme. -->
-    <style name="Theme.accessoriesmanager" parent="Theme.MaterialComponents.DayNight.NoActionBar">
+    <style name="Theme.FacilityTracker" parent="Theme.MaterialComponents.DayNight.NoActionBar">
         <item name="colorPrimary">@color/primary</item>
         <item name="colorPrimaryVariant">@color/primary_dark</item>
         <item name="colorOnPrimary">@color/on_primary</item>
@@ -13,12 +13,18 @@
         <item name="colorSurface">@color/surface</item>
         <item name="colorOnSurface">@color/text_primary</item>
 
+        <!-- Modales: esquinas redondeadas, color de la app y botón principal naranja -->
+        <item name="alertDialogTheme">@style/ThemeOverlay.FacilityTracker.Dialog</item>
+        <item name="materialAlertDialogTheme">@style/ThemeOverlay.FacilityTracker.MaterialDialog</item>
+
         <item name="android:textColorPrimary">@color/text_primary</item>
         <item name="android:textColorSecondary">@color/text_secondary</item>
 
         <!-- Color de la barra de navegación (zona de gestos) en tema OSCURO -->
         <item name="android:windowDrawsSystemBarBackgrounds">true</item>
         <item name="android:navigationBarColor">@color/surface</item>
-
+        <!-- Barra de estado del mismo color que la barra superior, con íconos claros -->
+        <item name="android:statusBarColor">@color/hero_bg</item>
+        <item name="android:windowLightStatusBar">false</item>
     </style>
 </resources>

@@ -2,11 +2,9 @@
 <resources>
     <!-- PRIMARIO -->
     <color name="primary">#F59E0B</color>          <!-- Amarillo intenso -->
-    <color name="primary_light">#FDE047</color>    <!-- Hover -->
     <color name="primary_dark">#D97706</color>     <!-- Mismo oscuro que light -->
 
     <!-- COMPLEMENTARIO SUAVE -->
-    <color name="accent_soft">#FDE047</color>      <!-- Algo suave pero visible en dark -->
 
     <!-- FONDOS -->
     <color name="background">#111827</color>       <!-- Fondo principal -->
@@ -20,12 +18,32 @@
 
     <!-- ESTADOS -->
     <color name="success">#4ADE80</color>
-    <color name="warning">#FBBF24</color>
     <color name="error">#F87171</color>
     <color name="info">#60A5FA</color>
 
     <!-- Container -->
-    <color name="edit_text">#1F2937</color>
 
-    <color name="card_bg">#2B2B2B</color> <!-- si estás en dark -->
+    <color name="splash_background">#111827</color>
+
+    <!-- Etiquetas de estado: en oscuro, fondo profundo + texto claro del mismo tono -->
+    <color name="status_paid_bg">#27500A</color>
+    <color name="status_paid_text">#C0DD97</color>
+    <color name="status_info_bg">#0C447C</color>
+    <color name="status_info_text">#B5D4F4</color>
+
+    <color name="status_paid_fg">#97C459</color>
+    <color name="status_partial_fg">#FAC775</color>
+    <color name="status_unpaid_fg">#F09595</color>
+    <color name="divider">#374151</color>
+
+    <!-- En oscuro el bloque usa un tono cálido para no confundirse con el fondo -->
+    <color name="hero_bg">#2B2312</color>
+
+    <!-- Modales -->
+    <color name="dialog_bg">#1F2937</color>
+    <color name="chip_selected_bg">#3A2A0A</color>
+    <color name="chip_selected_text">#FAC775</color>
+    <color name="chip_stroke">#4B5563</color>
+    <!-- Línea bajo la barra superior -->
+    <color name="toolbar_divider">#4B3A1A</color>
 </resources>

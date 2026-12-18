@@ -1,27 +1,37 @@
 package com.example.accessoriesmanager.adapter
 
+import com.example.accessoriesmanager.utils.formatMoney
+import com.example.accessoriesmanager.model.PayState
+import com.example.accessoriesmanager.model.payStateOf
+import android.content.Context
 import android.view.LayoutInflater
-import android.view.View
 import android.view.ViewGroup
 import androidx.core.content.ContextCompat
+import androidx.core.view.isVisible
 import androidx.recyclerview.widget.DiffUtil
+import androidx.recyclerview.widget.LinearLayoutManager
 import androidx.recyclerview.widget.ListAdapter
 import androidx.recyclerview.widget.RecyclerView
 import com.example.accessoriesmanager.R
-import com.example.accessoriesmanager.databinding.ItemInstallationClosedBinding
-import com.example.accessoriesmanager.databinding.ItemInstallationOpenBinding
+import com.example.accessoriesmanager.databinding.ItemInstallationBinding
 import com.example.accessoriesmanager.model.Installation
-import java.text.NumberFormat
+import com.example.accessoriesmanager.model.headquarterLabelFromAny
+import com.example.accessoriesmanager.model.installationSubtitle
+import com.example.accessoriesmanager.model.installationTitle
+import com.example.accessoriesmanager.model.vehicleLabelFromAny
 import java.time.ZoneId
 import java.time.format.DateTimeFormatter
-import java.util.Locale
 
+/**
+ * Tarjetas de Instalaciones (estilo C). Una sola tarjeta que muestra u oculta el detalle según
+ * esté abierta; antes había dos layouts (cerrada y abierta) con los mismos datos repetidos.
+ */
 class InstallationAdapter(
     private val onToggleExpand: (String) -> Unit,
     private val onEdit: (Installation) -> Unit,
     private val onDelete: (Installation) -> Unit,
     private val onMark: (Installation) -> Unit,
-) : ListAdapter<Installation, RecyclerView.ViewHolder>(Diff) {
+) : ListAdapter<Installation, InstallationAdapter.VH>(Diff) {
 
     private var expandedIds: Set<String> = emptySet()
 
@@ -44,175 +54,75 @@ class InstallationAdapter(
         }
     }
 
-    override fun getItemViewType(position: Int): Int {
+    override fun onCreateViewHolder(parent: ViewGroup, viewType: Int): VH =
+        VH(ItemInstallationBinding.inflate(LayoutInflater.from(parent.context), parent, false))
+
+    override fun onBindViewHolder(holder: VH, position: Int) {
         val item = getItem(position)
-        val expanded = item.id != null && expandedIds.contains(item.id)
-        return if (expanded) VT_OPEN else VT_CLOSED
-    }
-
-    override fun onCreateViewHolder(parent: ViewGroup, viewType: Int): RecyclerView.ViewHolder {
-        val inflater = LayoutInflater.from(parent.context)
-        return if (viewType == VT_OPEN) {
-            OpenVH(ItemInstallationOpenBinding.inflate(inflater, parent, false))
-        } else {
-            ClosedVH(ItemInstallationClosedBinding.inflate(inflater, parent, false))
-        }
-    }
-
-    override fun onBindViewHolder(holder: RecyclerView.ViewHolder, position: Int) {
-        val item = getItem(position)
-        val expanded = item.id != null && expandedIds.contains(item.id)
-
-        when (holder) {
-            is ClosedVH -> holder.bind(item, expanded)
-            is OpenVH -> holder.bind(item, expanded)
-        }
+        holder.bind(item, expanded = item.id != null && expandedIds.contains(item.id))
     }
 
     // -------------------- Estado / Color --------------------
 
-    private enum class PayState { PAID, INCOMPLETE, UNPAID }
-
-    private fun normalizePayState(item: Installation): PayState {
-        val s = item.state?.trim()?.lowercase().orEmpty()
-
-        return when (s) {
-            "paid", "pagado", "pago", "pagada", "pagado_total", "pagado_ok",
-            "pagado✅", "pagado_okay", "pagado " -> PayState.PAID
-
-            "incomplete", "incompleto", "abonado", "abono", "partial", "parcial",
-            "parcialmente_pagado", "abonado " -> PayState.INCOMPLETE
-
-            "unpaid", "no_pagado", "nopagado", "no pagado", "pendiente", "no_pagada" -> PayState.UNPAID
-
-            // Compatibilidad con tus toggles
-            "pagado" -> PayState.PAID
-            "no_pagado" -> PayState.UNPAID
-            "parcial" -> PayState.INCOMPLETE
-
-            else -> {
-                val total = item.totalWorked ?: 0L
-                val unpaid = item.totalUnpaid ?: 0L
-                val paid = item.totalPaid ?: 0L
-
-                when {
-                    total <= 0L -> PayState.UNPAID
-                    unpaid == 0L -> PayState.PAID
-                    paid == 0L -> PayState.UNPAID
-                    else -> PayState.INCOMPLETE
-                }
-            }
-        }
-    }
-
-    private fun payLabel(ps: PayState): String = when (ps) {
-        PayState.PAID -> "Sí"
-        PayState.INCOMPLETE -> "Parcial"
-        PayState.UNPAID -> "No"
-    }
-
-    private fun bgColorRes(ps: PayState): Int = when (ps) {
+    /** Color de la franja superior y del texto de estado. */
+    private fun stripColorRes(ps: PayState): Int = when (ps) {
         PayState.PAID -> R.color.inst_paid_bg
         PayState.INCOMPLETE -> R.color.inst_incomplete_bg
         PayState.UNPAID -> R.color.inst_unpaid_bg
     }
 
-    // -------------------- CLOSED --------------------
-
-    inner class ClosedVH(
-        private val binding: ItemInstallationClosedBinding
-    ) : RecyclerView.ViewHolder(binding.root) {
-
-        fun bind(item: Installation, expanded: Boolean) = with(binding) {
-            // Clicks
-            cardInstallation.setOnClickListener { item.id?.let(onToggleExpand) }
-            btnEdit.setOnClickListener { onEdit(item) }
-            btnDelete.setOnClickListener { onDelete(item) }
-            btnCheck.setOnClickListener { onMark(item) }
-
-            // Estado + color
-            val ps = normalizePayState(item)
-
-            tvPagadoValue.text = payLabel(ps)
-
-            val color = ContextCompat.getColor(
-                root.context,
-                bgColorRes(ps)
-            )
-
-            viewStatusBar.setBackgroundColor(color)
-
-            // Textos
-            tvOrdenValue.text = item.order?.toString() ?: "-"
-            tvSerieValue.text = item.serie.orEmpty().ifBlank { "-" }
-            tvPlacaValue.text = item.plate.orEmpty().ifBlank { "-" }
-
-            // ✅ vehicle retrocompatible (String o Map)
-            tvMarcaModelo.text = item.vehicleLabel().ifBlank { "-" }
-
-            tvFecha.text = item.date?.toDate()
-                ?.toInstant()
-                ?.atZone(ZoneId.systemDefault())
-                ?.toLocalDate()
-                ?.format(dateFormatter)
-                ?: "-"
-
-            tvTotalValue.text = money(item.totalWorked ?: 0L)
-            tvTotalPagadoValue.text = money(item.totalPaid ?: 0L)
-            tvTotalNoPagadoValue.text = money(item.totalUnpaid ?: 0L)
-        }
+    private fun statusTextColorRes(ps: PayState): Int = when (ps) {
+        PayState.PAID -> R.color.status_paid_fg
+        PayState.INCOMPLETE -> R.color.status_partial_fg
+        PayState.UNPAID -> R.color.status_unpaid_fg
     }
 
-    // -------------------- OPEN --------------------
+    private fun statusLabel(context: Context, ps: PayState, item: Installation): String = when (ps) {
+        PayState.PAID -> context.getString(R.string.pagado)
+        PayState.INCOMPLETE -> context.getString(R.string.incompleto_debe, formatMoney(item.totalUnpaid ?: 0L))
+        PayState.UNPAID -> context.getString(R.string.no_pagado_2)
+    }
 
-    inner class OpenVH(
-        private val binding: ItemInstallationOpenBinding
+    // -------------------- Tarjeta --------------------
+
+    inner class VH(
+        private val binding: ItemInstallationBinding
     ) : RecyclerView.ViewHolder(binding.root) {
 
         private val accessoriesAdapter = OpenAccessoriesAdapter()
 
         init {
-            binding.rvAccessories.layoutManager =
-                androidx.recyclerview.widget.LinearLayoutManager(binding.root.context)
+            binding.rvAccessories.layoutManager = LinearLayoutManager(binding.root.context)
             binding.rvAccessories.adapter = accessoriesAdapter
-            binding.rvAccessories.setHasFixedSize(false)
             binding.rvAccessories.isNestedScrollingEnabled = false
         }
 
         fun bind(item: Installation, expanded: Boolean) = with(binding) {
+            val context = root.context
+
             // Clicks
             cardInstallation.setOnClickListener { item.id?.let(onToggleExpand) }
             btnEdit.setOnClickListener { onEdit(item) }
             btnDelete.setOnClickListener { onDelete(item) }
             btnCheck.setOnClickListener { onMark(item) }
 
+            // Mismo criterio que el diálogo de marcar (InstallationsFragment.showMarkAllDialog):
+            // si no debe nada, el botón la desmarca
+            val fullyPaid = (item.totalUnpaid ?: 0L) == 0L
+            btnCheck.setText(if (fullyPaid) R.string.marcar_como_no_pagado else R.string.marcar_pagado)
+
             // Estado + color
-            val ps = normalizePayState(item)
+            val ps = payStateOf(item)
+            viewStatusBar.setBackgroundColor(ContextCompat.getColor(context, stripColorRes(ps)))
+            tvPagadoValue.text = "· ${statusLabel(context, ps, item)}"
+            tvPagadoValue.setTextColor(ContextCompat.getColor(context, statusTextColorRes(ps)))
 
-            tvPagadoValue.text = payLabel(ps)
-
-            val color = ContextCompat.getColor(
-                root.context,
-                bgColorRes(ps)
+            // Título Orden → Serie → Placa; lo que no es título va debajo junto al vehículo
+            tvTitle.text = installationTitle(item.order, item.serie, item.plate)
+            tvSubtitle.text = installationSubtitle(
+                vehicleLabelFromAny(item.vehicle), item.order, item.serie, item.plate
             )
-
-            viewStatusBar.setBackgroundColor(color)
-
-            // Textos
-            tvOrdenValue.text = item.order?.toString() ?: "-"
-            tvSerieValue.text = item.serie.orEmpty().ifBlank { "-" }
-            tvPlacaValue.text = item.plate.orEmpty().ifBlank { "-" }
-
-            // ✅ vehicle retrocompatible
-            tvMarcaModelo.text = item.vehicleLabel().ifBlank { "-" }
-
-            tvCondicionValue.text = item.condition.orEmpty().ifBlank { "-" }
-
-            // ✅ headquarter retrocompatible
-            tvSedeValue.text = item.headquarterLabel().ifBlank { "-" }
-
-            tvIncrementValue.text = money(item.increment ?: 0L)
-            tvBodegaValue.text = item.warehouse.orEmpty().ifBlank { "-" }
+            tvSubtitle.isVisible = tvSubtitle.text.isNotEmpty()
 
             tvFecha.text = item.date?.toDate()
                 ?.toInstant()
@@ -221,54 +131,31 @@ class InstallationAdapter(
                 ?.format(dateFormatter)
                 ?: "-"
 
-            tvTotalValue.text = money(item.totalWorked ?: 0L)
-            tvTotalPagadoValue.text = money(item.totalPaid ?: 0L)
-            tvTotalNoPagadoValue.text = money(item.totalUnpaid ?: 0L)
+            tvTotalValue.text = formatMoney(item.totalWorked ?: 0L)
 
-            val comment = item.comment.orEmpty().trim()
-            if (comment.isBlank()) {
-                tvComment.visibility = View.GONE
-            } else {
-                tvComment.visibility = View.VISIBLE
-                tvComment.text = "Comentario: $comment"
+            // Detalle
+            layoutDetails.isVisible = expanded
+            ivExpand.rotation = if (expanded) 180f else 0f
+            if (expanded) {
+                tvCondicionValue.text = context.getString(R.string.condicion_valor, item.condition.orEmpty().ifBlank { "-" })
+                tvBodegaValue.text = context.getString(R.string.bodega_valor, item.warehouse.orEmpty().ifBlank { "-" })
+                tvSedeValue.text = context.getString(R.string.sede_valor, headquarterLabelFromAny(item.headquarter).ifBlank { "-" })
+                tvIncrementValue.text = context.getString(R.string.incremento_texto, formatMoney(item.increment ?: 0L))
+                tvPaidSplit.text = context.getString(
+                    R.string.pagado_y_no_pagado,
+                    formatMoney(item.totalPaid ?: 0L), formatMoney(item.totalUnpaid ?: 0L)
+                )
+
+                val comment = item.comment.orEmpty().trim()
+                tvComment.isVisible = comment.isNotBlank()
+                tvComment.text = context.getString(R.string.comentario_valor, comment)
+
+                accessoriesAdapter.submit(item.accessories)
             }
-
-            accessoriesAdapter.submit(item.accessories)
-        }
-    }
-
-    private fun money(value: Long): String = "$ ${numberFormatter.format(value)}"
-
-    // -------------------- Retro helpers (NO crashea con HashMap) --------------------
-
-    @Suppress("UNCHECKED_CAST")
-    private fun Installation.vehicleLabel(): String {
-        val v = this.vehicle ?: return ""
-        return when (v) {
-            is String -> v.trim()
-            is Map<*, *> -> {
-                val make = (v["make"] as? String).orEmpty().trim()
-                val model = (v["model"] as? String).orEmpty().trim()
-                listOf(make, model).filter { it.isNotBlank() }.joinToString(" - ").trim()
-            }
-            else -> v.toString().trim()
-        }
-    }
-
-    @Suppress("UNCHECKED_CAST")
-    private fun Installation.headquarterLabel(): String {
-        val h = this.headquarter ?: return ""
-        return when (h) {
-            is String -> h.trim()
-            is Map<*, *> -> ((h["name"] as? String).orEmpty()).trim()
-            else -> h.toString().trim()
         }
     }
 
     companion object {
-        private const val VT_CLOSED = 0
-        private const val VT_OPEN = 1
-
         private val Diff = object : DiffUtil.ItemCallback<Installation>() {
             override fun areItemsTheSame(oldItem: Installation, newItem: Installation): Boolean =
                 oldItem.id == newItem.id
@@ -279,11 +166,5 @@ class InstallationAdapter(
 
         private val dateFormatter = DateTimeFormatter.ofPattern("dd/MM/yyyy")
 
-        private val numberFormatter = NumberFormat
-            .getNumberInstance(Locale("es", "CO"))
-            .apply {
-                maximumFractionDigits = 0
-                minimumFractionDigits = 0
-            }
     }
 }

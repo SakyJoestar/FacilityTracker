@@ -33,10 +33,10 @@ object QuickMenu {
     ): AlertDialog {
 
         val items = listOf(
-            ActionItem("Instalación", R.drawable.instalacion, 0xFF7E57C2.toInt()),
-            ActionItem("Accesorio", R.drawable.accesorio, 0xFF42A5F5.toInt()),
-            ActionItem("Vehiculo", R.drawable.car, 0xFF66BB6A.toInt()),
-            ActionItem("Sede", R.drawable.sede, 0xFF8D6E63.toInt())
+            ActionItem(activity.getString(R.string.instalacion), R.drawable.instalacion, 0xFF7E57C2.toInt()),
+            ActionItem(activity.getString(R.string.accesorio), R.drawable.accesorio, 0xFF42A5F5.toInt()),
+            ActionItem(activity.getString(R.string.vehiculo_2), R.drawable.car, 0xFF66BB6A.toInt()),
+            ActionItem(activity.getString(R.string.sede), R.drawable.sede, 0xFF8D6E63.toInt())
         )
 
         // 👇 Necesitamos el dialog visible dentro del adapter

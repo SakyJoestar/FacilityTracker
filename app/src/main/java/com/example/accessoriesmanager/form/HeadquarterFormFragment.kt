@@ -12,6 +12,7 @@ import androidx.lifecycle.repeatOnLifecycle
 import androidx.navigation.fragment.findNavController
 import com.example.accessoriesmanager.R
 import com.example.accessoriesmanager.databinding.FragmentFormBaseBinding
+import com.example.accessoriesmanager.ui.FormUiState
 import com.example.accessoriesmanager.ui.ThousandsSeparatorTextWatcher
 import com.example.accessoriesmanager.ui.showSnack
 import com.example.accessoriesmanager.viewmodel.HeadquarterFormViewModel
@@ -37,6 +38,8 @@ class HeadquarterFormFragment : Fragment(R.layout.fragment_form_base) {
         super.onViewCreated(view, savedInstanceState)
 
         _binding = FragmentFormBaseBinding.bind(view)
+        // Segundo getString(R.string.guardar), en la barra superior, por si el teclado tapa el de abajo
+        addToolbarSaveAction(binding.btnSave)
 
         // Inflar campos específicos
         layoutInflater.inflate(
@@ -61,7 +64,7 @@ class HeadquarterFormFragment : Fragment(R.layout.fragment_form_base) {
         val isEditMode = !editId.isNullOrBlank()
 
         setTitles(isEditMode)
-        binding.btnSave.text = if (isEditMode) "Actualizar" else "Guardar"
+        binding.btnSave.text = if (isEditMode) getString(R.string.actualizar) else getString(R.string.guardar)
 
         // Cargar si es edición (desde VM)
         if (isEditMode) {
@@ -94,35 +97,31 @@ class HeadquarterFormFragment : Fragment(R.layout.fragment_form_base) {
             viewLifecycleOwner.repeatOnLifecycle(Lifecycle.State.STARTED) {
                 viewModel.state.collect { state ->
                     when (state) {
-                        is HeadquarterFormViewModel.UiState.Idle -> {
+                        is FormUiState.Idle -> {
                             binding.btnSave.isEnabled = true
                             binding.btnSave.text = normalText
                         }
 
-                        is HeadquarterFormViewModel.UiState.Checking -> {
+                        is FormUiState.Checking -> {
                             binding.btnSave.isEnabled = false
-                            binding.btnSave.text = "Verificando..."
+                            binding.btnSave.text = getString(R.string.verificando)
                         }
 
-                        is HeadquarterFormViewModel.UiState.Saving -> {
+                        is FormUiState.Saving -> {
                             binding.btnSave.isEnabled = false
-                            binding.btnSave.text = if (isEditMode) "Actualizando..." else "Guardando..."
+                            binding.btnSave.text = if (isEditMode) getString(R.string.actualizando) else getString(R.string.guardando)
                         }
 
-                        is HeadquarterFormViewModel.UiState.NameError -> {
-                            etName.error = state.msg
+                        is FormUiState.FieldError -> {
+                            when (state.field) {
+                                "name" -> etName.error = state.msg
+                                "increment" -> etIncrement.error = state.msg
+                            }
                             binding.btnSave.isEnabled = true
                             binding.btnSave.text = normalText
                         }
 
-                        // ✅ Igual que en Accesorios: error específico del número
-                        is HeadquarterFormViewModel.UiState.IncrementError -> {
-                            etIncrement.error = state.msg
-                            binding.btnSave.isEnabled = true
-                            binding.btnSave.text = normalText
-                        }
-
-                        is HeadquarterFormViewModel.UiState.Success -> {
+                        is FormUiState.Success -> {
                             showSnack(state.msg)
                             hideKeyboard()
 
@@ -137,7 +136,7 @@ class HeadquarterFormFragment : Fragment(R.layout.fragment_form_base) {
                             binding.btnSave.text = normalText
                         }
 
-                        is HeadquarterFormViewModel.UiState.Error -> {
+                        is FormUiState.Error -> {
                             showSnack(state.msg)
                             binding.btnSave.isEnabled = true
                             binding.btnSave.text = normalText
@@ -170,9 +169,9 @@ class HeadquarterFormFragment : Fragment(R.layout.fragment_form_base) {
     }
 
     private fun setTitles(isEdit: Boolean) {
-        binding.tvFormTitle.text = if (isEdit) "Editar sede" else "Nueva sede"
+        binding.tvFormTitle.text = if (isEdit) getString(R.string.editar_sede) else getString(R.string.nueva_sede)
         (requireActivity() as? AppCompatActivity)?.supportActionBar?.title =
-            if (isEdit) "Editar sede" else "Nueva sede"
+            if (isEdit) getString(R.string.editar_sede) else getString(R.string.nueva_sede)
     }
 
     private fun hideKeyboard() {

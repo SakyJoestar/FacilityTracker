@@ -1,28 +1,13 @@
 <resources>
     <string name="app_name">Car Facility Tracker</string>
-    <string name="navigation_drawer_open">Open navigation drawer</string>
-    <string name="navigation_drawer_close">Close navigation drawer</string>
-    <string name="nav_header_title">Android Studio</string>
-    <string name="nav_header_subtitle">android.studio@android.com</string>
-    <string name="nav_header_desc">Navigation header</string>
-    <string name="action_settings">Settings</string>
 
-    <string name="menu_home">Home</string>
-    <string name="menu_gallery">Gallery</string>
-    <string name="menu_slideshow">Slideshow</string>
 <!-- TODO: Remove or change this placeholder text -->
-    <string name="hello_blank_fragment">Hello blank fragment</string>
     <string name="email">Email</string>
-    <string name="accessories_n_manager">Accesory \n Manager</string>
     <string name="password">Password</string>
     <string name="tema">Tema Oscuro</string>
     <string name="iniciar_sesion">Sign in</string>
-    <string name="registrar">Registrar</string>
-    <string name="image">image</string>
-    <string name="inicia_con_google">O inicia sesión con Google</string>
     <string name="instrucciones_login">Inicia sesión o registrate abajo para tener el control de tus instalaciones</string>
     <string name="registrarse">Registrarse</string>
-    <string name="o_continua_con_email">o registrate con Email</string>
     <string name="nombre">Nombre</string>
     <string name="confirma_tu_contrase_a">Confirma tu contraseña</string>
     <string name="google_login">Inicia sesión con Google</string>
@@ -35,11 +20,8 @@
     <string name="sede">Sede</string>
     <string name="vehiculos">Vehículos</string>
     <string name="accesorios">Accesorios</string>
-    <string name="toggle_theme">cambiar tema</string>
-    <string name="logout">salir</string>
     <string name="back">atras</string>
     <string name="menu_icon">menu icon</string>
-    <string name="menu_item_centered_icon">menu item centered icon</string>
     <string name="incremento">Incremento</string>
     <string name="modelo">Modelo</string>
     <string name="marca">Marca</string>
@@ -49,9 +31,291 @@
     <string name="eliminar_accesorio">Eliminar accesorio</string>
     <string name="nombre_del_accesorio">Nombre del accesorio</string>
     <string name="precio">Precio</string>
-    <string name="_50_000">$ 50.000</string>
-    <string name="alarma">Alarma</string>
     <string name="sedes">Sedes</string>
     <string name="agregar_accesorio">Agregar accesorio</string>
     <string name="total_instalaci_n">Total Trabajado</string>
+    <string name="close">Cerrar</string>
+    <string name="tools">Herramientas</string>
+    <string name="export_excel">Exportar a Excel</string>
+    <string name="settings">Configuración</string>
+    <string name="iniciando_sesion">Iniciando sesión…</string>
+    <string name="registrando">Registrando…</string>
+    <string name="manage_cutoffs">Gestionar cortes</string>
+
+    <!-- Textos de pantallas (antes escritos directo en los layouts) -->
+    <string name="no_puede_cruzarse_con_otro_corte">No puede cruzarse con otro corte.</string>
+    <string name="desde">Desde</string>
+    <string name="hasta">Hasta</string>
+    <string name="exportar_instalaciones_de">Exportar instalaciones de</string>
+    <string name="estado_de_pago">Estado de pago</string>
+    <string name="ver_instalaciones_de">Ver instalaciones de</string>
+    <string name="estado">Estado</string>
+    <string name="eliminar_foto">Eliminar foto</string>
+    <string name="agregar_foto">Agregar foto</string>
+    <string name="tomar_foto">Tomar foto</string>
+    <string name="elegir_de_galeria">Elegir de galería</string>
+    <string name="campo_1">Campo 1</string>
+    <string name="campo_2">Campo 2</string>
+    <string name="nombre_de_la_sede">Nombre de la sede</string>
+    <string name="asi_se_vera_en_la_lista">Así se verá en la lista</string>
+    <string name="total_instalacion_se_calcula_solo">Total instalación (se calcula solo)</string>
+    <string name="identificacion">Identificación</string>
+    <string name="llena_al_menos_uno">Llena al menos uno</string>
+    <string name="orden">Orden</string>
+    <string name="serie">Serie</string>
+    <string name="placa">Placa</string>
+    <string name="datos">Datos</string>
+    <string name="fecha">Fecha</string>
+    <string name="condicion">Condición</string>
+    <string name="bodega">Bodega</string>
+    <string name="sede_y_vehiculo">Sede y vehículo</string>
+    <string name="crear_sede">Crear sede</string>
+    <string name="vehiculo">Vehículo</string>
+    <string name="crear_vehiculo">Crear vehículo</string>
+    <string name="crear_accesorio_en_el_catalogo">Crear accesorio en el catálogo</string>
+    <string name="fotos">Fotos</string>
+    <string name="agregar_fotos">Agregar fotos</string>
+    <string name="toca_para_tomar_una_foto_o">Toca para tomar una foto o elegir desde galería</string>
+    <string name="agregar_otra_foto">Agregar otra foto</string>
+    <string name="comentario">Comentario</string>
+    <string name="opcional">Opcional</string>
+    <string name="pagado">Pagado</string>
+    <string name="si">Si</string>
+    <string name="no">No</string>
+    <string name="parcial">Parcial</string>
+    <string name="total_pagado">Total Pagado</string>
+    <string name="total_no_pagado">Total no Pagado</string>
+    <string name="el_corte_vigente_es_el_ultimo">El corte vigente es el último que ya empezó. Eliminar un corte no borra instalaciones.</string>
+    <string name="nuevo_corte">Nuevo corte</string>
+    <string name="todavia_no_hay_cortes_crea_el">Todavía no hay cortes. Crea el primero con «Nuevo corte».</string>
+    <string name="guardar">Guardar</string>
+    <string name="editar">Editar</string>
+    <string name="pagado_2">Pagado </string>
+    <string name="no_pagado">No pagado </string>
+    <string name="pagadas">pagadas</string>
+    <string name="incompletas">incompletas</string>
+    <string name="no_pagadas">no pagadas</string>
+    <string name="buscar">Buscar</string>
+    <string name="filtrar">Filtrar</string>
+    <string name="limpiar_filtro">Limpiar filtro</string>
+    <string name="selecciona_un_rango_de_corte_para">Selecciona un rango de corte para ver las instalaciones.</string>
+    <string name="bienvenido_a_cft">Bienvenido a CFT</string>
+    <string name="apariencia">Apariencia</string>
+    <string name="tema_oscuro">Tema oscuro</string>
+    <string name="sincronizacion">Sincronización</string>
+    <string name="cuenta">Cuenta</string>
+    <string name="cerrar_sesion">Cerrar sesión</string>
+    <string name="eliminar">Eliminar</string>
+    <string name="accesorio">Accesorio</string>
+    <string name="pagado_3">pagado</string>
+    <string name="polarizado">Polarizado</string>
+    <string name="si_2">Sí</string>
+    <string name="editar_corte">Editar corte</string>
+    <string name="eliminar_corte">Eliminar corte</string>
+    <string name="editar_sede">Editar sede</string>
+    <string name="eliminar_sede">Eliminar sede</string>
+    <string name="precio_base">Precio base</string>
+    <string name="foto_de_instalacion">Foto de instalación</string>
+    <string name="el_corte_vigente">El corte vigente</string>
+    <string name="un_corte_del_historial">Un corte del historial</string>
+    <string name="rango_personalizado">Rango personalizado</string>
+    <string name="mes_especifico">Mes específico</string>
+    <string name="ultimos_7_dias">Últimos 7 días</string>
+    <string name="ultimos_30_dias">Últimos 30 días</string>
+    <string name="hoy">Hoy</string>
+    <string name="todo_el_tiempo">Todo el tiempo</string>
+    <string name="corte">Corte</string>
+    <string name="mes">Mes</string>
+    <string name="anio">Año</string>
+
+    <!-- Textos de pantallas (antes escritos directo en el código Kotlin) -->
+    <string name="vigente">Vigente</string>
+    <string name="proximo">Próximo</string>
+    <string name="selecciona_un_accesorio">Selecciona un accesorio</string>
+    <string name="incompleto_debe">Incompleto · debe %1$s</string>
+    <string name="no_pagado_2">No pagado</string>
+    <string name="marcar_como_no_pagado">Marcar como no pagado</string>
+    <string name="marcar_pagado">Marcar pagado</string>
+    <string name="condicion_valor">Condición: %1$s</string>
+    <string name="bodega_valor">Bodega: %1$s</string>
+    <string name="sede_valor">Sede: %1$s</string>
+    <string name="incremento_texto">Incremento: %1$s</string>
+    <string name="pagado_y_no_pagado">Pagado %1$s · No pagado %2$s</string>
+    <string name="comentario_valor">Comentario: %1$s</string>
+    <string name="pagado_valor">Pagado %1$s</string>
+    <string name="no_pagado_valor">No pagado %1$s</string>
+    <string name="eliminar_corte_mensaje">Se eliminará el corte %1$s. Las instalaciones no se borran.</string>
+    <string name="eliminar_corte_siguiente">Es el corte vigente: pasará a ser vigente %1$s.</string>
+    <string name="eliminar_corte_sin_siguiente">Es el corte vigente: Instalaciones quedará sin corte hasta que crees otro.</string>
+    <string name="sesion_iniciada_como">Sesión iniciada como %1$s</string>
+    <string name="logout_cambios_perdidos">Si cierras sesión, los cambios que no se han sincronizado se perderán (%1$d). ¿Quieres cerrar sesión de todas formas?</string>
+    <string name="offline_filtro_bloqueado">No se pueden buscar instalaciones más antiguas que las últimas 10 guardadas localmente. Conéctate a internet para ver el historial completo.</string>
+    <string name="guardado_en">Guardado en %1$s/%2$s</string>
+    <string name="total_trabajado_de">Total trabajado · %1$s</string>
+    <string name="corte_rango">Corte: %1$s - %2$s</string>
+    <string name="viendo_filtros">Viendo: %1$s</string>
+    <string name="corte_rango_corto">Corte %1$s - %2$s</string>
+    <string name="corte_futuro_guardado">Corte guardado. Empieza el %1$s; mientras tanto sigue el vigente.</string>
+    <string name="todos">Todos</string>
+    <string name="pagadas_2">Pagadas</string>
+    <string name="incompletas_2">Incompletas</string>
+    <string name="no_pagadas_2">No pagadas</string>
+    <string name="actualizar">Actualizar</string>
+    <string name="verificando">Verificando…</string>
+    <string name="actualizando">Actualizando…</string>
+    <string name="guardando">Guardando…</string>
+    <string name="nuevo_accesorio">Nuevo accesorio</string>
+    <string name="nueva_sede">Nueva sede</string>
+    <string name="incremento_opcional">Incremento (opcional)</string>
+    <string name="cancelar">Cancelar</string>
+    <string name="requerido">Requerido</string>
+    <string name="debe_ser_numero">Debe ser número</string>
+    <string name="sede_creada">Sede creada</string>
+    <string name="vehiculo_creado">Vehículo creado</string>
+    <string name="accesorio_creado">Accesorio creado</string>
+    <string name="crear_accesorio">Crear accesorio</string>
+    <string name="editar_instalacion">Editar instalación</string>
+    <string name="nueva_instalacion">Nueva instalación</string>
+    <string name="incompleto">Incompleto</string>
+    <string name="se_necesita_permiso_de_camara_para">Se necesita permiso de cámara para tomar fotos</string>
+    <string name="nuevo_vehiculo">Nuevo vehículo</string>
+    <string name="selecciona_las_dos_fechas">Selecciona las dos fechas.</string>
+    <string name="no_hay_cortes_guardados_elige_otra">No hay cortes guardados. Elige otra opción.</string>
+    <string name="no_hay_cortes_guardados">No hay cortes guardados</string>
+    <string name="instalacion">Instalación</string>
+    <string name="vehiculo_2">Vehiculo</string>
+    <string name="nueva_sede_2">Nueva Sede</string>
+    <string name="nuevo_vehiculo_2">Nuevo Vehiculo</string>
+    <string name="nuevo_accesorio_2">Nuevo Accesorio</string>
+    <string name="nueva_instalacion_2">Nueva Instalación</string>
+    <string name="salir_de_la_aplicacion">Salir de la aplicación</string>
+    <string name="deseas_cerrar_la_app">¿Deseas cerrar la app?</string>
+    <string name="quieres_eliminar_el_accesorio">¿Quieres eliminar el accesorio?</string>
+    <string name="accesorio_eliminado">Accesorio eliminado ✅</string>
+    <string name="quieres_eliminar_la_sede">¿Quieres eliminar la sede?</string>
+    <string name="sede_eliminada">Sede eliminada ✅</string>
+    <string name="sin_conexion">Sin conexión</string>
+    <string name="entendido">Entendido</string>
+    <string name="compartir">Compartir</string>
+    <string name="sin_corte_vigente">Sin corte vigente</string>
+    <string name="filtrar_instalaciones">Filtrar instalaciones</string>
+    <string name="aplicar">Aplicar</string>
+    <string name="generar">Generar</string>
+    <string name="no_hay_un_corte_vigente_elige">No hay un corte vigente. Elige otra opción.</string>
+    <string name="generando_reporte">Generando reporte…</string>
+    <string name="eliminar_instalacion">Eliminar instalación</string>
+    <string name="quieres_eliminar_la_instalacion">¿Quieres eliminar la instalación?</string>
+    <string name="instalacion_eliminada">Instalación eliminada ✅</string>
+    <string name="marcar_como_pagados">Marcar como pagados</string>
+    <string name="marcar_como_no_pagados">Marcar como NO pagados</string>
+    <string name="compartir_reporte">Compartir reporte</string>
+    <string name="corte_vigente">Corte vigente</string>
+    <string name="total_trabajado">Total trabajado</string>
+    <string name="desea_marcar_como_pagados_todos_los">¿Desea marcar como pagados todos los accesorios de esta instalación?</string>
+    <string name="desea_marcar_como_no_pagados_todos">¿Desea marcar como NO pagados todos los accesorios de esta instalación?</string>
+    <string name="token_de_google_invalido">Token de Google inválido</string>
+    <string name="inicio_con_google_cancelado">Inicio con Google cancelado</string>
+    <string name="ingresa_correo_y_contrasena">Ingresa correo y contraseña</string>
+    <string name="completa_todos_los_campos">Completa todos los campos</string>
+    <string name="la_contrasena_debe_tener_al_menos">La contraseña debe tener al menos 6 caracteres</string>
+    <string name="las_contrasenas_no_coinciden">Las contraseñas no coinciden</string>
+    <string name="todo_esta_sincronizado">Todo está sincronizado</string>
+    <string name="sincronizando">Sincronizando…</string>
+    <string name="sin_conexion_los_cambios_se_guardan">Sin conexión. Los cambios se guardan en el teléfono y se enviarán al volver internet.</string>
+    <string name="ver_detalles">Ver detalles</string>
+    <string name="cambios_pendientes_por_sincronizar">Cambios pendientes por sincronizar</string>
+    <string name="reintentar">Reintentar</string>
+    <string name="hay_cambios_sin_sincronizar">Hay cambios sin sincronizar</string>
+    <string name="quieres_cerrar_sesion">¿Quieres cerrar sesión?</string>
+    <string name="sesion_iniciada">Sesión iniciada</string>
+    <string name="sin_detalles">Sin detalles</string>
+    <string name="quieres_eliminar_el_vehiculo">¿Quieres eliminar el vehículo?</string>
+    <string name="vehiculo_eliminado">Vehículo eliminado ✅</string>
+    <plurals name="cortes_count">
+        <item quantity="one">%d corte</item>
+        <item quantity="other">%d cortes</item>
+    </plurals>
+    <plurals name="cambios_sin_sincronizar">
+        <item quantity="one">%d cambio no se pudo sincronizar</item>
+        <item quantity="other">%d cambios no se pudieron sincronizar</item>
+    </plurals>
+    <string-array name="meses">
+        <item>Enero</item>
+        <item>Febrero</item>
+        <item>Marzo</item>
+        <item>Abril</item>
+        <item>Mayo</item>
+        <item>Junio</item>
+        <item>Julio</item>
+        <item>Agosto</item>
+        <item>Septiembre</item>
+        <item>Octubre</item>
+        <item>Noviembre</item>
+        <item>Diciembre</item>
+    </string-array>
+
+    <!-- Resumen bajo las fechas del diálogo de corte: "8 días · incluye hoy" -->
+    <string name="resumen_corte">%1$s · %2$s</string>
+    <string name="empieza_el">empieza el %1$s</string>
+    <string name="ya_termino">ya terminó</string>
+    <string name="incluye_hoy">incluye hoy</string>
+    <plurals name="maximo_fotos">
+        <item quantity="one">Máximo %d foto</item>
+        <item quantity="other">Máximo %d fotos</item>
+    </plurals>
+    <plurals name="dias">
+        <item quantity="one">%d día</item>
+        <item quantity="other">%d días</item>
+    </plurals>
+
+    <!-- Ícono de sincronización de la barra superior -->
+    <string name="sync_estado">Estado de sincronización</string>
+    <string name="sync_titulo">Sincronización</string>
+    <string name="sync_todo_sincronizado">¡Todos los cambios están sincronizados!</string>
+    <plurals name="sync_faltan_cambios">
+        <item quantity="one">Falta %d cambio por sincronizar. Conéctate a internet para enviarlo.</item>
+        <item quantity="other">Faltan %d cambios por sincronizar. Conéctate a internet para enviarlos.</item>
+    </plurals>
+
+    <!-- Tutorial (ui/TourOverlay.kt) -->
+    <string name="tour_siguiente">Siguiente</string>
+    <string name="tour_atras">Atrás</string>
+    <string name="tour_saltar">Saltar</string>
+    <string name="tour_progreso">Paso %1$d de %2$d</string>
+    <string name="ayuda">Ayuda</string>
+    <string name="ver_tutorial">Ver el tutorial de nuevo</string>
+
+    <string name="tour_bienvenida_titulo">Bienvenido a Car Facility Tracker</string>
+    <string name="tour_bienvenida_texto">Te mostramos en un minuto lo que puedes hacer. Puedes saltar el recorrido cuando quieras y volver a verlo desde Configuración.</string>
+    <string name="tour_secciones_titulo">Cuatro secciones</string>
+    <string name="tour_secciones_texto">Abajo cambias entre Instalaciones, Accesorios, Vehículos y Sedes. Accesorios, vehículos y sedes son los catálogos que eliges al llenar una instalación.</string>
+    <string name="tour_resumen_titulo">Resumen del corte</string>
+    <string name="tour_resumen_texto">Aquí ves cuánto se trabajó en el corte actual, cuánto está pagado y cuánto falta por pagar.</string>
+    <string name="tour_corte_titulo">El corte</string>
+    <string name="tour_corte_texto">Un corte es el periodo que se está cobrando. Con los botones de la derecha cambias sus fechas o empiezas uno nuevo.</string>
+    <string name="tour_buscar_titulo">Buscar y filtrar</string>
+    <string name="tour_buscar_texto">Escribe para buscar una instalación. Con Filtrar ves solo lo que te interesa, por ejemplo por fechas o por estado de pago.</string>
+    <string name="tour_tarjeta_titulo">Cada tarjeta es una instalación</string>
+    <string name="tour_tarjeta_texto">El color indica si está pagada, incompleta o sin pagar. Toca la flecha para ver accesorios y fotos, y usa los botones para marcarla como pagada, editarla o borrarla.</string>
+    <string name="tour_nube_titulo">Sincronización</string>
+    <string name="tour_nube_texto">La nube verde indica que todo está guardado en internet. Si ves la nube rota, hay cambios guardados solo en el teléfono: se envían solos cuando vuelve la conexión. Tócala para ver el detalle.</string>
+    <string name="tour_herramientas_titulo">Herramientas</string>
+    <string name="tour_herramientas_texto">Aquí están Exportar a Excel, Gestionar cortes y Configuración.</string>
+    <string name="tour_crear_titulo">Crea tu primera instalación</string>
+    <string name="tour_crear_texto">Toca + para crear algo en la pestaña donde estés. Mantenlo presionado para elegir qué crear. La primera vez que abras el formulario de instalaciones te lo explicamos.</string>
+
+    <string name="tour_form_vista_titulo">Vista previa</string>
+    <string name="tour_form_vista_texto">Mientras llenas el formulario, aquí ves cómo quedará la instalación en la lista. El total y el estado de pago (pagado, incompleto o no pagado) se calculan solos según los accesorios que marques como pagados.</string>
+    <string name="tour_form_identificacion_titulo">Identificación</string>
+    <string name="tour_form_identificacion_texto">Llena al menos uno: orden, serie o placa. El primero que tenga datos será el título de la tarjeta.</string>
+    <string name="tour_form_datos_titulo">Datos</string>
+    <string name="tour_form_datos_texto">La fecha de la instalación, la condición del vehículo y la bodega.</string>
+    <string name="tour_form_sede_titulo">Sede y vehículo</string>
+    <string name="tour_form_sede_texto">Elígelos de la lista. Si no existen, créalos con el botón de al lado sin salir del formulario. El incremento viene de la sede y se suma al total.</string>
+    <string name="tour_form_accesorios_titulo">Accesorios</string>
+    <string name="tour_form_accesorios_texto">Agrega cada accesorio instalado e indica si ya está pagado. El total de la instalación se calcula solo.</string>
+    <string name="tour_form_fotos_titulo">Fotos</string>
+    <string name="tour_form_fotos_texto">Toma fotos o elígelas de la galería como respaldo del trabajo.</string>
+    <string name="tour_form_guardar_titulo">Guardar</string>
+    <string name="tour_form_guardar_texto">Guarda con este botón o con Guardar en la barra de arriba, por si el teclado tapa este.</string>
 </resources>

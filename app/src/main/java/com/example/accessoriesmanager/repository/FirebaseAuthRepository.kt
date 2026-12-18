@@ -1,11 +1,13 @@
 package com.example.accessoriesmanager.repository
 
+import com.google.android.gms.tasks.Task
 import com.google.firebase.auth.FirebaseAuth
 import com.google.firebase.auth.GoogleAuthProvider
 import com.google.firebase.firestore.FieldValue
 import com.google.firebase.firestore.FirebaseFirestore
 import com.google.firebase.firestore.SetOptions
 import kotlinx.coroutines.tasks.await
+import kotlinx.coroutines.withTimeoutOrNull
 import javax.inject.Inject
 
 class FirebaseAuthRepository @Inject constructor(
@@ -29,10 +31,7 @@ class FirebaseAuthRepository @Inject constructor(
             "createdAt" to FieldValue.serverTimestamp()
         )
 
-        firestore.collection("users")
-            .document(uid)
-            .set(userData)
-            .await()
+        saveProfile(firestore.collection("users").document(uid).set(userData))
     }
 
     override suspend fun loginWithGoogle(idToken: String) {
@@ -49,9 +48,19 @@ class FirebaseAuthRepository @Inject constructor(
             "lastLogin" to FieldValue.serverTimestamp()
         )
 
-        firestore.collection("users")
-            .document(uid)
-            .set(userData, SetOptions.merge())
-            .await()
+        saveProfile(firestore.collection("users").document(uid).set(userData, SetOptions.merge()))
+    }
+
+    /**
+     * Espera el guardado del perfil, pero con límite: sin red, Firestore no falla sino que espera
+     * indefinidamente. En ese punto la sesión ya está iniciada y Firestore deja la escritura en su
+     * propia cola para enviarla al volver la conexión, así que es seguro continuar.
+     */
+    private suspend fun saveProfile(write: Task<Void>) {
+        withTimeoutOrNull(PROFILE_WRITE_TIMEOUT_MS) { write.await() }
+    }
+
+    private companion object {
+        const val PROFILE_WRITE_TIMEOUT_MS = 10_000L
     }
 }
