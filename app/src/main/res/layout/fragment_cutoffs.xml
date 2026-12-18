@@ -17,7 +17,7 @@
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:layout_marginTop="16dp"
-            android:text="El corte vigente es el último que ya empezó. Eliminar un corte no borra instalaciones."
+            android:text="@string/el_corte_vigente_es_el_ultimo"
             android:textColor="@color/text_secondary"
             android:textSize="13sp" />
 
@@ -42,7 +42,7 @@
                 android:id="@+id/btnNewCutoff"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
-                android:text="Nuevo corte"
+                android:text="@string/nuevo_corte"
                 app:cornerRadius="12dp"
                 app:icon="@drawable/ic_add_24" />
         </LinearLayout>
@@ -53,7 +53,7 @@
             android:layout_height="wrap_content"
             android:layout_marginTop="24dp"
             android:gravity="center"
-            android:text="Todavía no hay cortes. Crea el primero con «Nuevo corte»."
+            android:text="@string/todavia_no_hay_cortes_crea_el"
             android:textColor="@color/text_secondary"
             android:visibility="gone" />
 

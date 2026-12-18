@@ -20,7 +20,7 @@
             <!-- Apariencia -->
             <TextView
                 style="@style/SettingsSectionTitle"
-                android:text="Apariencia" />
+                android:text="@string/apariencia" />
 
             <com.google.android.material.card.MaterialCardView
                 style="@style/SettingsCard">
@@ -31,7 +31,7 @@
                     android:layout_height="wrap_content"
                     android:minHeight="56dp"
                     android:paddingHorizontal="16dp"
-                    android:text="Tema oscuro"
+                    android:text="@string/tema_oscuro"
                     android:textColor="@color/text_primary"
                     android:textSize="16sp" />
             </com.google.android.material.card.MaterialCardView>
@@ -39,7 +39,7 @@
             <!-- Sincronización -->
             <TextView
                 style="@style/SettingsSectionTitle"
-                android:text="Sincronización" />
+                android:text="@string/sincronizacion" />
 
             <com.google.android.material.card.MaterialCardView
                 style="@style/SettingsCard">
@@ -84,7 +84,7 @@
             <!-- Cuenta -->
             <TextView
                 style="@style/SettingsSectionTitle"
-                android:text="Cuenta" />
+                android:text="@string/cuenta" />
 
             <com.google.android.material.card.MaterialCardView
                 style="@style/SettingsCard">
@@ -109,7 +109,7 @@
                         android:layout_width="match_parent"
                         android:layout_height="wrap_content"
                         android:layout_marginTop="12dp"
-                        android:text="Cerrar sesión"
+                        android:text="@string/cerrar_sesion"
                         android:textColor="@color/error"
                         app:icon="@drawable/exit_to_app"
                         app:iconTint="@color/error"

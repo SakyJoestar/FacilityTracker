@@ -37,7 +37,7 @@ class HeadquartersFragment : Fragment() {
 
     override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
         super.onViewCreated(view, savedInstanceState)
-        binding.header.tvHeaderTitle.text = "Sedes"
+        binding.header.tvHeaderTitle.text = getString(R.string.sedes)
 
         adapter = HeadquarterAdapter(
             onView = { _ -> },
@@ -63,7 +63,7 @@ class HeadquartersFragment : Fragment() {
             viewModel.items.collect { list ->
                 adapter.submitList(list)
                 binding.header.tvCount.text = list.size.toString()
-                binding.header.tvCountLabel.text = if (list.size == 1) "sede en total" else "sedes en total"
+                binding.header.tvCountLabel.text = resources.getQuantityString(R.plurals.sedes_en_total, list.size)
             }
         }
 
@@ -82,20 +82,20 @@ class HeadquartersFragment : Fragment() {
 
     private fun showDeleteDialog(id: String) {
         androidx.appcompat.app.AlertDialog.Builder(requireContext())
-            .setTitle("Eliminar sede")
+            .setTitle(getString(R.string.eliminar_sede))
             .setIcon(requireContext().tintedIcon(R.drawable.ic_delete, R.color.error))
-            .setMessage("¿Quieres eliminar la sede?")
-            .setPositiveButton("Eliminar") { _, _ ->
+            .setMessage(getString(R.string.quieres_eliminar_la_sede))
+            .setPositiveButton(getString(R.string.eliminar)) { _, _ ->
                 viewModel.delete(id)
                 showDeletedMessage()
             }
-            .setNegativeButton("Cancelar", null)
+            .setNegativeButton(getString(R.string.cancelar), null)
             .show()
             .markDestructive()
     }
 
     private fun showDeletedMessage() {
-        showSnack("Sede eliminada ✅")
+        showSnack(getString(R.string.sede_eliminada))
     }
 
 }

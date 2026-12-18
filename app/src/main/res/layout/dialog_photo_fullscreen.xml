@@ -32,7 +32,7 @@
         android:layout_gravity="top|start"
         android:layout_margin="12dp"
         android:background="@drawable/bg_circle_photo_toolbar"
-        android:contentDescription="Cerrar"
+        android:contentDescription="@string/close"
         android:padding="10dp"
         android:src="@drawable/ic_close"
         app:tint="#FFFFFF" />
@@ -44,7 +44,7 @@
         android:layout_gravity="top|end"
         android:layout_margin="12dp"
         android:background="@drawable/bg_circle_photo_toolbar"
-        android:contentDescription="Eliminar foto"
+        android:contentDescription="@string/eliminar_foto"
         android:padding="10dp"
         android:src="@drawable/ic_delete"
         app:tint="#FFFFFF" />

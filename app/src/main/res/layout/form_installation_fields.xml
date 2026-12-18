@@ -31,7 +31,7 @@
                 <TextView
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
-                    android:text="Así se verá en la lista"
+                    android:text="@string/asi_se_vera_en_la_lista"
                     android:textColor="@color/hero_text_secondary"
                     android:textSize="12sp" />
 
@@ -83,7 +83,7 @@
                 <TextView
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
-                    android:text="Total instalación (se calcula solo)"
+                    android:text="@string/total_instalacion_se_calcula_solo"
                     android:textColor="@color/hero_text_secondary"
                     android:textSize="12sp" />
 
@@ -128,12 +128,12 @@
                         style="@style/FormSectionTitle"
                         android:layout_width="0dp"
                         android:layout_weight="1"
-                        android:text="Identificación" />
+                        android:text="@string/identificacion" />
 
                     <TextView
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
-                        android:text="Llena al menos uno"
+                        android:text="@string/llena_al_menos_uno"
                         android:textColor="@color/text_secondary"
                         android:textSize="12sp" />
                 </LinearLayout>
@@ -146,7 +146,7 @@
                         android:layout_width="0dp"
                         android:layout_height="wrap_content"
                         android:layout_weight="1"
-                        android:hint="Orden">
+                        android:hint="@string/orden">
 
                         <com.google.android.material.textfield.TextInputEditText
                             android:id="@+id/etOrder"
@@ -164,7 +164,7 @@
                         android:layout_height="wrap_content"
                         android:layout_marginStart="8dp"
                         android:layout_weight="1"
-                        android:hint="Serie">
+                        android:hint="@string/serie">
 
                         <com.google.android.material.textfield.TextInputEditText
                             android:id="@+id/etSerie"
@@ -182,7 +182,7 @@
                         android:layout_height="wrap_content"
                         android:layout_marginStart="8dp"
                         android:layout_weight="1"
-                        android:hint="Placa">
+                        android:hint="@string/placa">
 
                         <com.google.android.material.textfield.TextInputEditText
                             android:id="@+id/etPlate"
@@ -204,7 +204,7 @@
                 <TextView
                     style="@style/FormSectionTitle"
                     android:layout_width="wrap_content"
-                    android:text="Datos" />
+                    android:text="@string/datos" />
 
                 <LinearLayout style="@style/FormRow">
 
@@ -214,7 +214,7 @@
                         android:layout_width="0dp"
                         android:layout_height="wrap_content"
                         android:layout_weight="1"
-                        android:hint="Fecha"
+                        android:hint="@string/fecha"
                         app:endIconDrawable="@drawable/ic_calendar">
 
                         <com.google.android.material.textfield.TextInputEditText
@@ -234,7 +234,7 @@
                         android:layout_height="wrap_content"
                         android:layout_marginStart="8dp"
                         android:layout_weight="1"
-                        android:hint="Condición"
+                        android:hint="@string/condicion"
                         app:endIconMode="dropdown_menu">
 
                         <com.google.android.material.textfield.MaterialAutoCompleteTextView
@@ -252,7 +252,7 @@
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
                     android:layout_marginTop="10dp"
-                    android:hint="Bodega">
+                    android:hint="@string/bodega">
 
                     <com.google.android.material.textfield.TextInputEditText
                         android:id="@+id/etWarehouse"
@@ -273,7 +273,7 @@
                 <TextView
                     style="@style/FormSectionTitle"
                     android:layout_width="wrap_content"
-                    android:text="Sede y vehículo" />
+                    android:text="@string/sede_y_vehiculo" />
 
                 <LinearLayout
                     android:id="@+id/rowHeadquarter"
@@ -285,7 +285,7 @@
                         android:layout_width="0dp"
                         android:layout_height="wrap_content"
                         android:layout_weight="1"
-                        android:hint="Sede"
+                        android:hint="@string/sede"
                         app:endIconMode="dropdown_menu">
 
                         <com.google.android.material.textfield.MaterialAutoCompleteTextView
@@ -299,7 +299,7 @@
                     <com.google.android.material.button.MaterialButton
                         android:id="@+id/btnAddHeadquarter"
                         style="@style/FormAddButton"
-                        android:contentDescription="Crear sede" />
+                        android:contentDescription="@string/crear_sede" />
                 </LinearLayout>
 
                 <com.google.android.material.textfield.TextInputLayout
@@ -308,7 +308,7 @@
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
                     android:layout_marginTop="10dp"
-                    android:hint="Incremento">
+                    android:hint="@string/incremento">
 
                     <com.google.android.material.textfield.TextInputEditText
                         android:id="@+id/etIncrement"
@@ -328,7 +328,7 @@
                         android:layout_width="0dp"
                         android:layout_height="wrap_content"
                         android:layout_weight="1"
-                        android:hint="Vehículo"
+                        android:hint="@string/vehiculo"
                         app:endIconMode="dropdown_menu">
 
                         <com.google.android.material.textfield.MaterialAutoCompleteTextView
@@ -342,7 +342,7 @@
                     <com.google.android.material.button.MaterialButton
                         android:id="@+id/btnAddVehicle"
                         style="@style/FormAddButton"
-                        android:contentDescription="Crear vehículo" />
+                        android:contentDescription="@string/crear_vehiculo" />
                 </LinearLayout>
             </LinearLayout>
         </com.google.android.material.card.MaterialCardView>
@@ -364,7 +364,7 @@
                         style="@style/FormSectionTitle"
                         android:layout_width="0dp"
                         android:layout_weight="1"
-                        android:text="Accesorios" />
+                        android:text="@string/accesorios" />
 
                     <!-- Crea un accesorio nuevo en el catálogo (igual que el + de sede y vehículo) -->
                     <com.google.android.material.button.MaterialButton
@@ -372,7 +372,7 @@
                         style="@style/FormAddButton"
                         android:layout_width="40dp"
                         android:layout_height="40dp"
-                        android:contentDescription="Crear accesorio en el catálogo" />
+                        android:contentDescription="@string/crear_accesorio_en_el_catalogo" />
                 </LinearLayout>
 
                 <androidx.recyclerview.widget.RecyclerView
@@ -414,7 +414,7 @@
                         style="@style/FormSectionTitle"
                         android:layout_width="0dp"
                         android:layout_weight="1"
-                        android:text="Fotos" />
+                        android:text="@string/fotos" />
 
                     <TextView
                         android:id="@+id/tvPhotosCounter"
@@ -451,7 +451,7 @@
                             android:id="@+id/ivAddPhoto"
                             android:layout_width="28dp"
                             android:layout_height="28dp"
-                            android:contentDescription="Agregar foto"
+                            android:contentDescription="@string/agregar_foto"
                             android:src="@drawable/ic_add_24"
                             app:tint="@color/primary" />
 
@@ -460,7 +460,7 @@
                             android:layout_width="wrap_content"
                             android:layout_height="wrap_content"
                             android:layout_marginTop="6dp"
-                            android:text="Agregar fotos"
+                            android:text="@string/agregar_fotos"
                             android:textColor="@color/text_primary"
                             android:textSize="15sp"
                             android:textStyle="bold" />
@@ -471,7 +471,7 @@
                             android:layout_height="wrap_content"
                             android:layout_marginTop="2dp"
                             android:gravity="center"
-                            android:text="Toca para tomar una foto o elegir desde galería"
+                            android:text="@string/toca_para_tomar_una_foto_o"
                             android:textAlignment="center"
                             android:textColor="@color/text_secondary"
                             android:textSize="12sp" />
@@ -496,7 +496,7 @@
                         android:layout_height="wrap_content"
                         android:layout_gravity="bottom|end"
                         android:layout_margin="16dp"
-                        android:contentDescription="Agregar otra foto"
+                        android:contentDescription="@string/agregar_otra_foto"
                         app:backgroundTint="@color/primary"
                         app:fabSize="mini"
                         app:maxImageSize="24dp"
@@ -530,7 +530,7 @@
                 <TextView
                     style="@style/FormSectionTitle"
                     android:layout_width="wrap_content"
-                    android:text="Comentario" />
+                    android:text="@string/comentario" />
 
                 <com.google.android.material.textfield.TextInputLayout
                     android:id="@+id/tilComment"
@@ -538,7 +538,7 @@
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
                     android:layout_marginTop="8dp"
-                    android:hint="Opcional">
+                    android:hint="@string/opcional">
 
                     <com.google.android.material.textfield.TextInputEditText
                         android:id="@+id/etComment"
@@ -569,7 +569,7 @@
                 android:id="@+id/tvPaymentTitle"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
-                android:text="Pagado" />
+                android:text="@string/pagado" />
 
             <com.google.android.material.button.MaterialButtonToggleGroup
                 android:id="@+id/tgPaymentStatus"
@@ -584,7 +584,7 @@
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
                     android:clickable="false"
-                    android:text="Si" />
+                    android:text="@string/si" />
 
                 <com.google.android.material.button.MaterialButton
                     android:id="@+id/btnNotPaid"
@@ -592,7 +592,7 @@
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
                     android:clickable="false"
-                    android:text="No" />
+                    android:text="@string/no" />
 
                 <com.google.android.material.button.MaterialButton
                     android:id="@+id/btnPartiallyPaid"
@@ -600,7 +600,7 @@
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
                     android:clickable="false"
-                    android:text="Parcial" />
+                    android:text="@string/parcial" />
             </com.google.android.material.button.MaterialButtonToggleGroup>
 
             <com.google.android.material.textfield.TextInputLayout
@@ -623,7 +623,7 @@
                 style="@style/AppInputLayout"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:hint="Total Pagado">
+                android:hint="@string/total_pagado">
 
                 <com.google.android.material.textfield.TextInputEditText
                     android:id="@+id/etPaid"
@@ -638,7 +638,7 @@
                 style="@style/AppInputLayout"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:hint="Total no Pagado">
+                android:hint="@string/total_no_pagado">
 
                 <com.google.android.material.textfield.TextInputEditText
                     android:id="@+id/etUnpaid"

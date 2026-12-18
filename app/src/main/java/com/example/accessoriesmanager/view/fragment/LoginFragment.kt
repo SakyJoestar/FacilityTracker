@@ -65,7 +65,7 @@ class LoginFragment : Fragment() {
                     // ✅ Se lo pasamos al ViewModel
                     authViewModel.loginWithGoogleToken(idToken)
                 } else {
-                    Toast.makeText(requireContext(), "Token de Google inválido", Toast.LENGTH_SHORT).show()
+                    Toast.makeText(requireContext(), getString(R.string.token_de_google_invalido), Toast.LENGTH_SHORT).show()
                 }
             } catch (e: ApiException) {
                 Log.w(TAG, "Google sign in failed", e)
@@ -77,7 +77,7 @@ class LoginFragment : Fragment() {
         }
 
     private fun showGoogleCancelled() {
-        Toast.makeText(requireContext(), "Inicio con Google cancelado", Toast.LENGTH_SHORT).show()
+        Toast.makeText(requireContext(), getString(R.string.inicio_con_google_cancelado), Toast.LENGTH_SHORT).show()
     }
 
     override fun onCreateView(
@@ -264,7 +264,7 @@ class LoginFragment : Fragment() {
             val password = binding.passwordEditText.text?.toString()?.trim().orEmpty()
 
             if (email.isBlank() || password.isBlank()) {
-                Toast.makeText(requireContext(), "Ingresa correo y contraseña", Toast.LENGTH_SHORT).show()
+                Toast.makeText(requireContext(), getString(R.string.ingresa_correo_y_contrasena), Toast.LENGTH_SHORT).show()
             } else {
                 authViewModel.login(email, password)
             }
@@ -277,17 +277,17 @@ class LoginFragment : Fragment() {
             val confirm = binding.confirmPasswordEditText.text?.toString()?.trim().orEmpty()
 
             if (name.isBlank() || email.isBlank() || password.isBlank() || confirm.isBlank()) {
-                Toast.makeText(requireContext(), "Completa todos los campos", Toast.LENGTH_SHORT).show()
+                Toast.makeText(requireContext(), getString(R.string.completa_todos_los_campos), Toast.LENGTH_SHORT).show()
                 return@setOnClickListener
             }
 
             if (password.length < 6) {
-                Toast.makeText(requireContext(), "La contraseña debe tener al menos 6 caracteres", Toast.LENGTH_SHORT).show()
+                Toast.makeText(requireContext(), getString(R.string.la_contrasena_debe_tener_al_menos), Toast.LENGTH_SHORT).show()
                 return@setOnClickListener
             }
 
             if (password != confirm) {
-                Toast.makeText(requireContext(), "Las contraseñas no coinciden", Toast.LENGTH_SHORT).show()
+                Toast.makeText(requireContext(), getString(R.string.las_contrasenas_no_coinciden), Toast.LENGTH_SHORT).show()
                 return@setOnClickListener
             }
 

@@ -1,5 +1,6 @@
 package com.example.accessoriesmanager.adapter
 
+import com.example.accessoriesmanager.R
 import android.text.Editable
 import android.text.TextWatcher
 import android.view.LayoutInflater
@@ -99,7 +100,7 @@ class InstalledAccessoryAdapter(
         binding.tilAccessory?.let { til ->
             val showError = (position == 0) && showAccessoryRequiredErrorOnFirstRow && !isAccessorySelected
             til.isErrorEnabled = showError
-            til.error = if (showError) "Selecciona un accesorio" else null
+            til.error = if (showError) til.context.getString(R.string.selecciona_un_accesorio) else null
         }
 
         // ---------- Remove ----------

@@ -162,7 +162,7 @@
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
                         android:layout_marginTop="10dp"
-                        android:text="Accesorios"
+                        android:text="@string/accesorios"
                         android:textColor="@color/text_primary"
                         android:textSize="14sp"
                         android:textStyle="bold" />
@@ -182,17 +182,17 @@
 
                         <TextView
                             style="@style/InstallationTableHeader"
-                            android:text="Nombre"
+                            android:text="@string/nombre"
                             app:layout_columnWeight="1.6" />
 
                         <TextView
                             style="@style/InstallationTableHeader"
-                            android:text="Precio base"
+                            android:text="@string/precio_base"
                             app:layout_columnWeight="1" />
 
                         <TextView
                             style="@style/InstallationTableHeader"
-                            android:text="Pagado"
+                            android:text="@string/pagado"
                             app:layout_columnWeight="1" />
                     </androidx.gridlayout.widget.GridLayout>
 
@@ -245,7 +245,7 @@
                         android:id="@+id/btnEdit"
                         style="@style/InstallationActionButton"
                         android:layout_marginStart="6dp"
-                        android:text="Editar"
+                        android:text="@string/editar"
                         app:icon="@drawable/ic_edit" />
 
                     <Space
@@ -258,7 +258,7 @@
                         android:layout_width="40dp"
                         android:layout_height="40dp"
                         android:background="?attr/selectableItemBackgroundBorderless"
-                        android:contentDescription="Eliminar"
+                        android:contentDescription="@string/eliminar"
                         android:src="@drawable/ic_delete"
                         app:tint="@color/error" />
                 </LinearLayout>

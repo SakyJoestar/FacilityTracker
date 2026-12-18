@@ -38,9 +38,10 @@ class HeadquarterAdapter(
 
         fun bind(item: Headquarter) {
             tvName.text = item.name
-            tvInc.text = "Incremento: $ ${
+            tvInc.text = itemView.context.getString(
+                R.string.incremento_valor,
                 NumberFormat.getInstance(Locale("es", "CO")).format(item.increment)
-            }"
+            )
             itemView.setOnClickListener { onEdit(item) }
 //          btnView.setOnClickListener { onView(item) }
             btnEdit.setOnClickListener { onEdit(item) }

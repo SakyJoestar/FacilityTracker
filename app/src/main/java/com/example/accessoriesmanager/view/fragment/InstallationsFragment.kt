@@ -57,11 +57,11 @@ class InstallationsFragment : Fragment() {
     private val statusOptions = listOf("Todos", "Pagado", "No Pagado", "Parcial")
 
     /** Lo que se ve en los botones de estado → el valor que entiende el ViewModel. */
-    private val statusChoices = listOf(
-        "Todos" to "Todos",
-        "Pagadas" to "Pagado",
-        "Incompletas" to "Parcial",
-        "No pagadas" to "No Pagado"
+    private fun statusChoices() = listOf(
+        getString(R.string.todos) to "Todos",
+        getString(R.string.pagadas_2) to "Pagado",
+        getString(R.string.incompletas_2) to "Parcial",
+        getString(R.string.no_pagadas_2) to "No Pagado"
     )
 
     private val moneyFmt = NumberFormat.getNumberInstance(Locale("es", "CO")).apply {
@@ -210,12 +210,9 @@ class InstallationsFragment : Fragment() {
             viewLifecycleOwner.repeatOnLifecycle(Lifecycle.State.STARTED) {
                 viewModel.offlineFilterBlocked.collect {
                     androidx.appcompat.app.AlertDialog.Builder(requireContext())
-                        .setTitle("Sin conexión")
-                        .setMessage(
-                            "No se pueden buscar instalaciones más antiguas que las últimas 10 " +
-                                "guardadas localmente. Conéctate a internet para ver el historial completo."
-                        )
-                        .setPositiveButton("Entendido", null)
+                        .setTitle(getString(R.string.sin_conexion))
+                        .setMessage(getString(R.string.offline_filtro_bloqueado))
+                        .setPositiveButton(getString(R.string.entendido), null)
                         .show()
                 }
             }
@@ -227,9 +224,9 @@ class InstallationsFragment : Fragment() {
                 viewModel.exportResult.collect { result ->
                     Snackbar.make(
                         binding.root,
-                        "Guardado en ${result.folder}/${result.fileName}",
+                        getString(R.string.guardado_en, result.folder, result.fileName),
                         Snackbar.LENGTH_LONG
-                    ).setAction("Compartir") {
+                    ).setAction(getString(R.string.compartir)) {
                         shareExcelFile(result.uri, result.mimeType)
                     }.show()
                 }
@@ -242,8 +239,8 @@ class InstallationsFragment : Fragment() {
                 viewModel.summary.collect { s ->
                     // El corte ya se ve arriba; solo se aclara cuando el filtro muestra otra cosa
                     summary.tvSummaryTitle.text =
-                        if (viewModel.dateFilter.value is DateFilterUi.UseCutoff) "Total trabajado"
-                        else "Total trabajado · ${s.title}"
+                        if (viewModel.dateFilter.value is DateFilterUi.UseCutoff) getString(R.string.total_trabajado)
+                        else getString(R.string.total_trabajado_de, s.title)
                     summary.tvTotalTrabajadoValue.text = money(s.totalWorked)
                     summary.tvPagadoValue.text = money(s.totalPaid)
                     summary.tvNoPagadoValue.text = money(s.totalUnpaid)
@@ -278,14 +275,14 @@ class InstallationsFragment : Fragment() {
         when (state) {
             is CutoffUi.Active -> {
                 binding.tvCutoffStatus.text =
-                    "Corte: ${state.from.formatUi()} - ${state.to.formatUi()}"
-                binding.btnCutoffAction.text = "Nuevo corte"
+                    getString(R.string.corte_rango, state.from.formatUi(), state.to.formatUi())
+                binding.btnCutoffAction.text = getString(R.string.nuevo_corte)
                 binding.btnCutoffEdit.isVisible = true
             }
 
             CutoffUi.NoCutoff -> {
-                binding.tvCutoffStatus.text = "Sin corte vigente"
-                binding.btnCutoffAction.text = "Nuevo corte"
+                binding.tvCutoffStatus.text = getString(R.string.sin_corte_vigente)
+                binding.btnCutoffAction.text = getString(R.string.nuevo_corte)
                 binding.btnCutoffEdit.isVisible = false
             }
         }
@@ -307,7 +304,7 @@ class InstallationsFragment : Fragment() {
             status.takeIf { it != statusOptions.first() }
         )
         binding.rowActiveFilter.isVisible = activeFilters.isNotEmpty()
-        binding.tvActiveFilter.text = "Viendo: ${activeFilters.joinToString(" · ")}"
+        binding.tvActiveFilter.text = getString(R.string.viendo_filtros, activeFilters.joinToString(" · "))
 
         if (needsCutoff && !cutoffAutoShown) {
             cutoffAutoShown = true
@@ -316,14 +313,14 @@ class InstallationsFragment : Fragment() {
     }
 
     private fun filterLabel(filter: DateFilterUi): String = when (filter) {
-        DateFilterUi.UseCutoff -> "Corte vigente"
-        is DateFilterUi.SpecificCutoff -> "Corte ${filter.from.formatUi()} - ${filter.to.formatUi()}"
+        DateFilterUi.UseCutoff -> getString(R.string.corte_vigente)
+        is DateFilterUi.SpecificCutoff -> getString(R.string.corte_rango_corto, filter.from.formatUi(), filter.to.formatUi())
         is DateFilterUi.Custom -> "${filter.from.formatUi()} - ${filter.to.formatUi()}"
         is DateFilterUi.Month -> "%02d/%04d".format(filter.month, filter.year)
-        DateFilterUi.Last7Days -> "Últimos 7 días"
-        DateFilterUi.Last30Days -> "Últimos 30 días"
-        DateFilterUi.Today -> "Hoy"
-        DateFilterUi.AllTime -> "Todo el tiempo"
+        DateFilterUi.Last7Days -> getString(R.string.ultimos_7_dias)
+        DateFilterUi.Last30Days -> getString(R.string.ultimos_30_dias)
+        DateFilterUi.Today -> getString(R.string.hoy)
+        DateFilterUi.AllTime -> getString(R.string.todo_el_tiempo)
     }
 
     private fun newDateFilterPicker(view: View, showMonth: Boolean) = DateFilterPicker(
@@ -340,15 +337,15 @@ class InstallationsFragment : Fragment() {
         picker.select(viewModel.dateFilter.value)
 
         val statusGroup = view.findViewById<ChipGroup>(R.id.cgFilterStatus)
-        statusGroup.setSingleChoice(statusChoices, viewModel.statusFilter.value)
+        statusGroup.setSingleChoice(statusChoices(), viewModel.statusFilter.value)
 
         val dialog = androidx.appcompat.app.AlertDialog.Builder(requireContext())
-            .setTitle("Filtrar instalaciones")
+            .setTitle(getString(R.string.filtrar_instalaciones))
             .setIcon(requireContext().tintedIcon(R.drawable.ic_filter, R.color.primary))
             .setView(view)
-            .setPositiveButton("Aplicar", null)
-            .setNeutralButton("Limpiar filtro") { _, _ -> viewModel.clearDateFilter() }
-            .setNegativeButton("Cancelar", null)
+            .setPositiveButton(getString(R.string.aplicar), null)
+            .setNeutralButton(getString(R.string.limpiar_filtro)) { _, _ -> viewModel.clearDateFilter() }
+            .setNegativeButton(getString(R.string.cancelar), null)
             .create()
 
         dialog.setOnPositiveClick {
@@ -387,7 +384,7 @@ class InstallationsFragment : Fragment() {
     }
 
     private fun showCutoffDialog(mode: CutoffDialogMode, prefill: Pair<LocalDate, LocalDate>?) {
-        val title = if (mode == CutoffDialogMode.NEW) "Nuevo corte" else "Editar corte"
+        val title = if (mode == CutoffDialogMode.NEW) getString(R.string.nuevo_corte) else getString(R.string.editar_corte)
         showCutoffRangeDialog(title, prefill) { from, to ->
             val error = when (mode) {
                 CutoffDialogMode.EDIT -> viewModel.editCutoff(from, to)
@@ -395,7 +392,7 @@ class InstallationsFragment : Fragment() {
             }
             // Un corte futuro no reemplaza al vigente: se avisa para que no parezca que no pasó nada
             if (error == null && mode == CutoffDialogMode.NEW && minOf(from, to).isAfter(LocalDate.now())) {
-                showSnack("Corte guardado. Empieza el ${minOf(from, to).formatUi()}; mientras tanto sigue el vigente.")
+                showSnack(getString(R.string.corte_futuro_guardado, minOf(from, to).formatUi()))
             }
             error
         }
@@ -409,25 +406,25 @@ class InstallationsFragment : Fragment() {
         val picker = newDateFilterPicker(view, showMonth = true)
 
         val statusGroup = view.findViewById<ChipGroup>(R.id.cgExportStatus)
-        statusGroup.setSingleChoice(statusChoices, statusOptions.first())
+        statusGroup.setSingleChoice(statusChoices(), statusOptions.first())
 
         val dialog = androidx.appcompat.app.AlertDialog.Builder(requireContext())
-            .setTitle("Exportar a Excel")
+            .setTitle(getString(R.string.export_excel))
             .setIcon(requireContext().tintedIcon(R.drawable.ic_excel, R.color.success))
             .setView(view)
-            .setPositiveButton("Generar", null)
-            .setNegativeButton("Cancelar", null)
+            .setPositiveButton(getString(R.string.generar), null)
+            .setNegativeButton(getString(R.string.cancelar), null)
             .create()
 
         dialog.setOnPositiveClick {
             val selection = picker.selectionOrShowError() ?: return@setOnPositiveClick
             val range = viewModel.reportRange(selection)
             if (range == null) {
-                picker.showError("No hay un corte vigente. Elige otra opción.")
+                picker.showError(getString(R.string.no_hay_un_corte_vigente_elige))
                 return@setOnPositiveClick
             }
             viewModel.exportReport(ReportFilter(range, statusGroup.selectedValue() ?: statusOptions.first()))
-            showSnack("Generando reporte…")
+            showSnack(getString(R.string.generando_reporte))
             dialog.dismiss()
         }
         dialog.show()
@@ -439,21 +436,21 @@ class InstallationsFragment : Fragment() {
             putExtra(Intent.EXTRA_STREAM, uri)
             addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION)
         }
-        startActivity(Intent.createChooser(intent, "Compartir reporte"))
+        startActivity(Intent.createChooser(intent, getString(R.string.compartir_reporte)))
     }
 
     // -------------------- Dialogs --------------------
 
     private fun showDeleteDialog(id: String) {
         androidx.appcompat.app.AlertDialog.Builder(requireContext())
-            .setTitle("Eliminar instalación")
+            .setTitle(getString(R.string.eliminar_instalacion))
             .setIcon(requireContext().tintedIcon(R.drawable.ic_delete, R.color.error))
-            .setMessage("¿Quieres eliminar la instalación?")
-            .setPositiveButton("Eliminar") { _, _ ->
+            .setMessage(getString(R.string.quieres_eliminar_la_instalacion))
+            .setPositiveButton(getString(R.string.eliminar)) { _, _ ->
                 viewModel.delete(id)
-                showSnack("Instalación eliminada ✅")
+                showSnack(getString(R.string.instalacion_eliminada))
             }
-            .setNegativeButton("Cancelar", null)
+            .setNegativeButton(getString(R.string.cancelar), null)
             .show()
             .markDestructive()
     }
@@ -465,20 +462,20 @@ class InstallationsFragment : Fragment() {
         val isPaid = (installation.totalUnpaid ?: 0L) == 0L
         val targetPaid = !isPaid
 
-        val title = if (targetPaid) "Marcar como pagados" else "Marcar como NO pagados"
+        val title = if (targetPaid) getString(R.string.marcar_como_pagados) else getString(R.string.marcar_como_no_pagados)
         val message = if (targetPaid) {
-            "¿Desea marcar como pagados todos los accesorios de esta instalación?"
+            getString(R.string.desea_marcar_como_pagados_todos_los)
         } else {
-            "¿Desea marcar como NO pagados todos los accesorios de esta instalación?"
+            getString(R.string.desea_marcar_como_no_pagados_todos)
         }
 
         androidx.appcompat.app.AlertDialog.Builder(requireContext())
             .setTitle(title)
             .setMessage(message)
-            .setPositiveButton("Sí") { _, _ ->
+            .setPositiveButton(getString(R.string.si_2)) { _, _ ->
                 viewModel.markAllAccessoriesPaid(id, targetPaid)
             }
-            .setNegativeButton("No", null)
+            .setNegativeButton(getString(R.string.no), null)
             .show()
     }
 }

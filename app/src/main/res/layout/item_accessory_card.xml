@@ -51,8 +51,8 @@
         <com.google.android.material.button.MaterialButton
             android:id="@+id/btnEdit"
             style="@style/InstallationActionButton"
-            android:contentDescription="Editar accesorio"
-            android:text="Editar"
+            android:contentDescription="@string/editar_accesorio"
+            android:text="@string/editar"
             app:icon="@drawable/ic_edit" />
 
         <ImageButton
@@ -61,7 +61,7 @@
             android:layout_height="44dp"
             android:layout_marginStart="2dp"
             android:background="?attr/selectableItemBackgroundBorderless"
-            android:contentDescription="Eliminar accesorio"
+            android:contentDescription="@string/eliminar_accesorio"
             android:src="@drawable/ic_delete"
             app:tint="@color/error" />
     </LinearLayout>

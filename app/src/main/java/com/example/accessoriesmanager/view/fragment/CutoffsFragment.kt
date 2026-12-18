@@ -45,7 +45,7 @@ class CutoffsFragment : Fragment() {
 
         val adapter = CutoffAdapter(
             onEdit = { row ->
-                showCutoffRangeDialog("Editar corte", row.cutoff.from to row.cutoff.to) { from, to ->
+                showCutoffRangeDialog(getString(R.string.editar_corte), row.cutoff.from to row.cutoff.to) { from, to ->
                     viewModel.update(row.cutoff, from, to)
                 }
             },
@@ -55,17 +55,15 @@ class CutoffsFragment : Fragment() {
         binding.rvCutoffs.adapter = adapter
 
         binding.btnNewCutoff.setOnClickListener {
-            showCutoffRangeDialog("Nuevo corte", prefill = null) { from, to -> viewModel.create(from, to) }
+            showCutoffRangeDialog(getString(R.string.nuevo_corte), prefill = null) { from, to -> viewModel.create(from, to) }
         }
 
         viewLifecycleOwner.lifecycleScope.launch {
             viewLifecycleOwner.repeatOnLifecycle(Lifecycle.State.STARTED) {
                 viewModel.rows.collect { rows ->
                     adapter.submitList(rows)
-                    binding.tvCutoffCount.text = when (rows.size) {
-                        1 -> "1 corte"
-                        else -> "${rows.size} cortes"
-                    }
+                    binding.tvCutoffCount.text =
+                        resources.getQuantityString(R.plurals.cortes_count, rows.size, rows.size)
                     binding.tvEmptyCutoffs.isVisible = rows.isEmpty()
                 }
             }
@@ -75,22 +73,22 @@ class CutoffsFragment : Fragment() {
     private fun confirmDelete(row: CutoffsViewModel.Row) {
         val range = row.cutoff.label()
         val message = buildString {
-            append("Se eliminará el corte $range. Las instalaciones no se borran.")
+            append(getString(R.string.eliminar_corte_mensaje, range))
             if (row.status == CutoffStatus.CURRENT) {
                 val next = viewModel.currentAfterDeleting(row.cutoff)
                 append("\n\n")
                 append(
-                    if (next != null) "Es el corte vigente: pasará a ser vigente ${next.label()}."
-                    else "Es el corte vigente: Instalaciones quedará sin corte hasta que crees otro."
+                    if (next != null) getString(R.string.eliminar_corte_siguiente, next.label())
+                    else getString(R.string.eliminar_corte_sin_siguiente)
                 )
             }
         }
         AlertDialog.Builder(requireContext())
-            .setTitle("Eliminar corte")
+            .setTitle(getString(R.string.eliminar_corte))
             .setIcon(requireContext().tintedIcon(R.drawable.ic_delete, R.color.error))
             .setMessage(message)
-            .setPositiveButton("Eliminar") { _, _ -> viewModel.delete(row.cutoff) }
-            .setNegativeButton("Cancelar", null)
+            .setPositiveButton(getString(R.string.eliminar)) { _, _ -> viewModel.delete(row.cutoff) }
+            .setNegativeButton(getString(R.string.cancelar), null)
             .show()
             .markDestructive()
     }

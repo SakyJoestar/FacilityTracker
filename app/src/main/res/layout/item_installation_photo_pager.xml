@@ -10,7 +10,7 @@
         android:layout_height="match_parent"
         android:scaleType="fitCenter"
         android:background="@color/surface"
-        android:contentDescription="Foto de instalación" />
+        android:contentDescription="@string/foto_de_instalacion" />
 
     <ImageButton
         android:id="@+id/btnRemovePhotoPager"
@@ -19,7 +19,7 @@
         android:layout_gravity="top|end"
         android:layout_margin="12dp"
         android:background="@drawable/bg_circle_delete_photo"
-        android:contentDescription="Eliminar foto"
+        android:contentDescription="@string/eliminar_foto"
         android:padding="8dp"
         android:src="@android:drawable/ic_menu_close_clear_cancel"
         app:tint="@color/surface" />

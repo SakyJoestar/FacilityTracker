@@ -123,21 +123,21 @@ class MainActivity : AppCompatActivity() {
                 R.id.headquarterFormFragment -> {
                     hideMainUi()
                     binding.appBar.visibility = View.VISIBLE
-                    supportActionBar?.title = "Nueva Sede"
+                    supportActionBar?.title = getString(R.string.nueva_sede_2)
                     supportActionBar?.setDisplayHomeAsUpEnabled(true)
                 }
 
                 R.id.vehicleFormFragment -> {
                     hideMainUi()
                     binding.appBar.visibility = View.VISIBLE
-                    supportActionBar?.title = "Nuevo Vehiculo"
+                    supportActionBar?.title = getString(R.string.nuevo_vehiculo_2)
                     supportActionBar?.setDisplayHomeAsUpEnabled(true)
                 }
 
                 R.id.accessoryFormFragment -> {
                     hideMainUi()
                     binding.appBar.visibility = View.VISIBLE
-                    supportActionBar?.title = "Nuevo Accesorio"
+                    supportActionBar?.title = getString(R.string.nuevo_accesorio_2)
                     supportActionBar?.setDisplayHomeAsUpEnabled(true)
                 }
 
@@ -158,7 +158,7 @@ class MainActivity : AppCompatActivity() {
                 R.id.installationFormFragment -> {
                     hideMainUi()
                     binding.appBar.visibility = View.VISIBLE
-                    supportActionBar?.title = "Nueva Instalación"
+                    supportActionBar?.title = getString(R.string.nueva_instalacion_2)
                     supportActionBar?.setDisplayHomeAsUpEnabled(true)
                 }
 
@@ -170,7 +170,7 @@ class MainActivity : AppCompatActivity() {
                     content.fabAdd.visibility = View.VISIBLE
                     content.toolsMenu.visibility = View.VISIBLE
 
-                    supportActionBar?.title = "Car Facility Tracker"
+                    supportActionBar?.title = getString(R.string.app_name)
                     supportActionBar?.setDisplayHomeAsUpEnabled(
                         destination.id !in rootDestinations
                     )
@@ -270,10 +270,10 @@ class MainActivity : AppCompatActivity() {
 
     private fun showExitDialog() {
         AlertDialog.Builder(this)
-            .setTitle("Salir de la aplicación")
-            .setMessage("¿Deseas cerrar la app?")
-            .setPositiveButton("Sí") { _, _ -> finish() }
-            .setNegativeButton("Cancelar", null)
+            .setTitle(getString(R.string.salir_de_la_aplicacion))
+            .setMessage(getString(R.string.deseas_cerrar_la_app))
+            .setPositiveButton(getString(R.string.si_2)) { _, _ -> finish() }
+            .setNegativeButton(getString(R.string.cancelar), null)
             .show()
     }
 

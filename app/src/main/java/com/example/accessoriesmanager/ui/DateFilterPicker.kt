@@ -29,6 +29,7 @@ class DateFilterPicker(
     private val formatDate: (LocalDate) -> String,
     private val pickDate: (title: String, onSelected: (LocalDate) -> Unit) -> Unit
 ) {
+    private val context = root.context
     private val cgDate = root.findViewById<ChipGroup>(R.id.cgFilterDate)
     private val tilCutoffHistory = root.findViewById<View>(R.id.tilFilterCutoffHistory)
     private val spinnerCutoffHistory = root.findViewById<Spinner>(R.id.spinnerFilterCutoffHistory)
@@ -50,23 +51,23 @@ class DateFilterPicker(
 
         spinnerCutoffHistory.setOptions(
             cutoffRanges.map { "${formatDate(it.first)} - ${formatDate(it.second)}" }
-                .ifEmpty { listOf("No hay cortes guardados") }
+                .ifEmpty { listOf(context.getString(R.string.no_hay_cortes_guardados)) }
         )
-        spinnerMonth.setOptions(MONTH_NAMES)
+        spinnerMonth.setOptions(context.resources.getStringArray(R.array.meses).toList())
         spinnerMonth.setSelection(today.monthValue - 1)
         spinnerYear.setOptions(years.map { it.toString() })
         root.findViewById<View>(R.id.chipFilterMonth).isVisible = showMonth
 
         cgDate.setOnCheckedStateChangeListener { _, _ -> refresh() }
         etFrom.setOnClickListener {
-            pickDate("Desde") { date ->
+            pickDate(context.getString(R.string.desde)) { date ->
                 customFrom = date
                 etFrom.setText(formatDate(date))
                 tvError.isVisible = false
             }
         }
         etTo.setOnClickListener {
-            pickDate("Hasta") { date ->
+            pickDate(context.getString(R.string.hasta)) { date ->
                 customTo = date
                 etTo.setText(formatDate(date))
                 tvError.isVisible = false
@@ -109,12 +110,12 @@ class DateFilterPicker(
     fun selectionOrShowError(): DateFilterUi? = when (cgDate.checkedChipId) {
         R.id.chipFilterCutoffHistory -> cutoffRanges.getOrNull(spinnerCutoffHistory.selectedItemPosition)
             ?.let { DateFilterUi.SpecificCutoff(it.first, it.second) }
-            ?: fail("No hay cortes guardados. Elige otra opción.")
+            ?: fail(context.getString(R.string.no_hay_cortes_guardados_elige_otra))
         R.id.chipFilterCustom -> {
             val from = customFrom
             val to = customTo
             if (from != null && to != null) DateFilterUi.Custom(from, to)
-            else fail("Selecciona las dos fechas.")
+            else fail(context.getString(R.string.selecciona_las_dos_fechas))
         }
         R.id.chipFilterMonth -> DateFilterUi.Month(
             year = years[spinnerYear.selectedItemPosition],
@@ -143,13 +144,6 @@ class DateFilterPicker(
         containerCustom.isVisible = checkedId == R.id.chipFilterCustom
         containerMonth.isVisible = checkedId == R.id.chipFilterMonth
         tvError.isVisible = false
-    }
-
-    private companion object {
-        val MONTH_NAMES = listOf(
-            "Enero", "Febrero", "Marzo", "Abril", "Mayo", "Junio",
-            "Julio", "Agosto", "Septiembre", "Octubre", "Noviembre", "Diciembre"
-        )
     }
 }
 

@@ -14,14 +14,14 @@
 
         <TextView
             style="@style/DialogSectionLabel"
-            android:text="Exportar instalaciones de" />
+            android:text="@string/exportar_instalaciones_de" />
 
         <include layout="@layout/view_date_filter_options" />
 
         <TextView
             style="@style/DialogSectionLabel"
             android:layout_marginTop="14dp"
-            android:text="Estado de pago" />
+            android:text="@string/estado_de_pago" />
 
         <!-- Opciones de estado: las pone InstallationsFragment (setSingleChoice) -->
         <com.google.android.material.chip.ChipGroup
