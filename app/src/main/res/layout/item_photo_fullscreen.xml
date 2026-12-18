@@ -10,6 +10,6 @@
         android:layout_height="match_parent"
         android:layout_gravity="center"
         android:scaleType="fitCenter"
-        android:contentDescription="Foto de instalación" />
+        android:contentDescription="@string/foto_de_instalacion" />
 
 </FrameLayout>

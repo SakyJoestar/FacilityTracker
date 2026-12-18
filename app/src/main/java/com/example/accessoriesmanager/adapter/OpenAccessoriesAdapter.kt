@@ -1,5 +1,6 @@
 package com.example.accessoriesmanager.adapter
 
+import com.example.accessoriesmanager.R
 import android.view.LayoutInflater
 import android.view.ViewGroup
 import androidx.recyclerview.widget.DiffUtil
@@ -40,7 +41,7 @@ class OpenAccessoriesAdapter :
             tvIndex.text = index.toString()
             tvName.text = item.name.orEmpty().ifBlank { "-" }
             tvPrice.text = money(item.price)
-            tvPaid.text = if (item.isPaid) "Sí" else "No"
+            tvPaid.setText(if (item.isPaid) R.string.si_2 else R.string.no)
         }
     }
 

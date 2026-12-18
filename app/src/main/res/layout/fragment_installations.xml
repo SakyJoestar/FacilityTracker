@@ -61,7 +61,7 @@
                             android:id="@+id/btnCutoffEdit"
                             style="@style/HeroButton"
                             android:layout_marginEnd="6dp"
-                            android:text="Editar"
+                            android:text="@string/editar"
                             android:visibility="gone"
                             tools:visibility="visible" />
 
@@ -100,7 +100,7 @@
                         <TextView
                             android:layout_width="wrap_content"
                             android:layout_height="wrap_content"
-                            android:text="Pagado "
+                            android:text="@string/pagado_2"
                             android:textColor="@color/hero_paid"
                             android:textSize="14sp" />
 
@@ -117,7 +117,7 @@
                         <TextView
                             android:layout_width="wrap_content"
                             android:layout_height="wrap_content"
-                            android:text="No pagado "
+                            android:text="@string/no_pagado"
                             android:textColor="@color/hero_unpaid"
                             android:textSize="14sp" />
 
@@ -159,7 +159,7 @@
                             android:layout_height="wrap_content"
                             android:layout_marginStart="3dp"
                             android:layout_marginEnd="14dp"
-                            android:text="pagadas"
+                            android:text="@string/pagadas"
                             android:textColor="@color/hero_text_secondary"
                             android:textSize="12sp" />
 
@@ -183,7 +183,7 @@
                             android:layout_height="wrap_content"
                             android:layout_marginStart="3dp"
                             android:layout_marginEnd="14dp"
-                            android:text="incompletas"
+                            android:text="@string/incompletas"
                             android:textColor="@color/hero_text_secondary"
                             android:textSize="12sp" />
 
@@ -207,7 +207,7 @@
                             android:layout_height="wrap_content"
                             android:layout_marginStart="3dp"
                             android:layout_marginEnd="14dp"
-                            android:text="no pagadas"
+                            android:text="@string/no_pagadas"
                             android:textColor="@color/hero_text_secondary"
                             android:textSize="12sp" />
 
@@ -239,7 +239,7 @@
                             android:layout_width="match_parent"
                             android:layout_height="match_parent"
                             android:layout_gravity="center_vertical"
-                            android:hint="Buscar"
+                            android:hint="@string/buscar"
                             android:inputType="text" />
                     </com.google.android.material.textfield.TextInputLayout>
 
@@ -250,7 +250,7 @@
                         android:layout_height="wrap_content"
                         android:background="?attr/selectableItemBackground"
                         android:clickable="true"
-                        android:contentDescription="Filtrar"
+                        android:contentDescription="@string/filtrar"
                         android:focusable="true"
                         android:gravity="center_horizontal"
                         android:minWidth="48dp"
@@ -268,7 +268,7 @@
                             android:layout_width="wrap_content"
                             android:layout_height="wrap_content"
                             android:importantForAccessibility="no"
-                            android:text="Filtrar"
+                            android:text="@string/filtrar"
                             android:textColor="@color/text_primary"
                             android:textSize="11sp" />
                     </LinearLayout>
@@ -301,7 +301,7 @@
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
                         android:minHeight="36dp"
-                        android:text="Limpiar filtro"
+                        android:text="@string/limpiar_filtro"
                         android:textAllCaps="false"
                         android:textSize="13sp" />
                 </LinearLayout>
@@ -314,7 +314,7 @@
                     android:layout_marginTop="24dp"
                     android:gravity="center"
                     android:paddingHorizontal="24dp"
-                    android:text="Selecciona un rango de corte para ver las instalaciones."
+                    android:text="@string/selecciona_un_rango_de_corte_para"
                     android:textColor="@color/text_secondary"
                     android:textSize="14sp"
                     android:visibility="gone"

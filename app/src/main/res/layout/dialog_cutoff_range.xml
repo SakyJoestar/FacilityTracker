@@ -12,7 +12,7 @@
     <TextView
         android:layout_width="wrap_content"
         android:layout_height="wrap_content"
-        android:text="No puede cruzarse con otro corte."
+        android:text="@string/no_puede_cruzarse_con_otro_corte"
         android:textColor="@color/text_secondary"
         android:textSize="13sp"
         android:layout_marginBottom="12dp" />
@@ -28,7 +28,7 @@
             android:layout_width="0dp"
             android:layout_weight="1"
             android:layout_height="wrap_content"
-            android:hint="Desde">
+            android:hint="@string/desde">
 
             <com.google.android.material.textfield.TextInputEditText
                 android:id="@+id/etCutoffFrom"
@@ -52,7 +52,7 @@
             android:layout_width="0dp"
             android:layout_weight="1"
             android:layout_height="wrap_content"
-            android:hint="Hasta">
+            android:hint="@string/hasta">
 
             <com.google.android.material.textfield.TextInputEditText
                 android:id="@+id/etCutoffTo"

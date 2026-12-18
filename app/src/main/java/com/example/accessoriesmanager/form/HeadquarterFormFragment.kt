@@ -38,7 +38,7 @@ class HeadquarterFormFragment : Fragment(R.layout.fragment_form_base) {
         super.onViewCreated(view, savedInstanceState)
 
         _binding = FragmentFormBaseBinding.bind(view)
-        // Segundo "Guardar", en la barra superior, por si el teclado tapa el de abajo
+        // Segundo getString(R.string.guardar), en la barra superior, por si el teclado tapa el de abajo
         addToolbarSaveAction(binding.btnSave)
 
         // Inflar campos específicos
@@ -64,7 +64,7 @@ class HeadquarterFormFragment : Fragment(R.layout.fragment_form_base) {
         val isEditMode = !editId.isNullOrBlank()
 
         setTitles(isEditMode)
-        binding.btnSave.text = if (isEditMode) "Actualizar" else "Guardar"
+        binding.btnSave.text = if (isEditMode) getString(R.string.actualizar) else getString(R.string.guardar)
 
         // Cargar si es edición (desde VM)
         if (isEditMode) {
@@ -104,12 +104,12 @@ class HeadquarterFormFragment : Fragment(R.layout.fragment_form_base) {
 
                         is FormUiState.Checking -> {
                             binding.btnSave.isEnabled = false
-                            binding.btnSave.text = "Verificando..."
+                            binding.btnSave.text = getString(R.string.verificando)
                         }
 
                         is FormUiState.Saving -> {
                             binding.btnSave.isEnabled = false
-                            binding.btnSave.text = if (isEditMode) "Actualizando..." else "Guardando..."
+                            binding.btnSave.text = if (isEditMode) getString(R.string.actualizando) else getString(R.string.guardando)
                         }
 
                         is FormUiState.FieldError -> {
@@ -169,9 +169,9 @@ class HeadquarterFormFragment : Fragment(R.layout.fragment_form_base) {
     }
 
     private fun setTitles(isEdit: Boolean) {
-        binding.tvFormTitle.text = if (isEdit) "Editar sede" else "Nueva sede"
+        binding.tvFormTitle.text = if (isEdit) getString(R.string.editar_sede) else getString(R.string.nueva_sede)
         (requireActivity() as? AppCompatActivity)?.supportActionBar?.title =
-            if (isEdit) "Editar sede" else "Nueva sede"
+            if (isEdit) getString(R.string.editar_sede) else getString(R.string.nueva_sede)
     }
 
     private fun hideKeyboard() {

@@ -1,5 +1,6 @@
 package com.example.accessoriesmanager.form
 
+import com.example.accessoriesmanager.R
 import android.view.Menu
 import android.view.MenuInflater
 import android.view.MenuItem
@@ -18,7 +19,7 @@ import com.google.android.material.button.MaterialButton
 fun Fragment.addToolbarSaveAction(saveButton: MaterialButton) {
     requireActivity().addMenuProvider(object : MenuProvider {
         override fun onCreateMenu(menu: Menu, menuInflater: MenuInflater) {
-            menu.add(Menu.NONE, MENU_SAVE_ID, Menu.NONE, "Guardar")
+            menu.add(Menu.NONE, MENU_SAVE_ID, Menu.NONE, R.string.guardar)
                 .setShowAsAction(MenuItem.SHOW_AS_ACTION_ALWAYS)
         }
 

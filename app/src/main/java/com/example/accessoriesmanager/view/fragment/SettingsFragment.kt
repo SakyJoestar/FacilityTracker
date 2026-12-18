@@ -53,7 +53,7 @@ class SettingsFragment : Fragment() {
         }
 
         binding.tvAccount.text = auth.currentUser?.email
-            ?.let { "Sesión iniciada como $it" } ?: "Sesión iniciada"
+            ?.let { getString(R.string.sesion_iniciada_como, it) } ?: getString(R.string.sesion_iniciada)
         binding.btnLogout.setOnClickListener { showLogoutDialog() }
 
         viewLifecycleOwner.lifecycleScope.launch {
@@ -72,19 +72,19 @@ class SettingsFragment : Fragment() {
 
     private fun renderSync(status: SyncStatus) {
         val (icon, text) = when (status) {
-            SyncStatus.Synced -> R.drawable.ic_sync_done to "Todo está sincronizado"
-            SyncStatus.Syncing -> R.drawable.ic_sync_syncing to "Sincronizando…"
+            SyncStatus.Synced -> R.drawable.ic_sync_done to getString(R.string.todo_esta_sincronizado)
+            SyncStatus.Syncing -> R.drawable.ic_sync_syncing to getString(R.string.sincronizando)
             SyncStatus.Offline -> R.drawable.ic_sync_offline to
-                "Sin conexión. Los cambios se guardan en el teléfono y se enviarán al volver internet."
+                getString(R.string.sin_conexion_los_cambios_se_guardan)
             is SyncStatus.Error -> R.drawable.ic_sync_error to
-                "${status.failedCount} cambio(s) no se pudieron sincronizar"
+                resources.getQuantityString(R.plurals.cambios_sin_sincronizar, status.failedCount, status.failedCount)
         }
         binding.ivSyncStatus.setImageResource(icon)
         binding.tvSyncStatus.text = text
 
         // Mismo comportamiento que tenía el icono de la barra: con errores muestra el detalle
         binding.btnSyncAction.isVisible = status is SyncStatus.Error
-        binding.btnSyncAction.text = "Ver detalles"
+        binding.btnSyncAction.text = getString(R.string.ver_detalles)
         binding.btnSyncAction.setOnClickListener { showSyncErrorsDialog() }
     }
 
@@ -92,16 +92,16 @@ class SettingsFragment : Fragment() {
         viewLifecycleOwner.lifecycleScope.launch {
             val lines = syncManager.failedOperations().map { it.toDisplayLine() }.toTypedArray()
             AlertDialog.Builder(requireContext())
-                .setTitle("Cambios pendientes por sincronizar")
+                .setTitle(getString(R.string.cambios_pendientes_por_sincronizar))
                 .setItems(lines) { _, _ -> }
-                .setPositiveButton("Reintentar") { _, _ -> syncManager.syncNow() }
-                .setNegativeButton("Cerrar", null)
+                .setPositiveButton(getString(R.string.reintentar)) { _, _ -> syncManager.syncNow() }
+                .setNegativeButton(getString(R.string.close), null)
                 .show()
         }
     }
 
     private fun PendingOperationEntity.toDisplayLine(): String =
-        "$entityType · $operationType\n${lastError ?: "Sin detalles"}"
+        "$entityType · $operationType\n${lastError ?: getString(R.string.sin_detalles)}"
 
     // -------------------- Cerrar sesión --------------------
 
@@ -111,19 +111,16 @@ class SettingsFragment : Fragment() {
             val builder = AlertDialog.Builder(requireContext())
             if (unsynced > 0) {
                 builder
-                    .setTitle("Hay cambios sin sincronizar")
-                    .setMessage(
-                        "Si cierras sesión, los cambios que no se han sincronizado se perderán " +
-                            "($unsynced). ¿Quieres cerrar sesión de todas formas?"
-                    )
-                    .setPositiveButton("Cerrar sesión") { _, _ -> logout() }
-                    .setNegativeButton("Cancelar", null)
+                    .setTitle(getString(R.string.hay_cambios_sin_sincronizar))
+                    .setMessage(getString(R.string.logout_cambios_perdidos, unsynced))
+                    .setPositiveButton(getString(R.string.cerrar_sesion)) { _, _ -> logout() }
+                    .setNegativeButton(getString(R.string.cancelar), null)
             } else {
                 builder
-                    .setTitle("Cerrar sesión")
-                    .setMessage("¿Quieres cerrar sesión?")
-                    .setPositiveButton("Sí") { _, _ -> logout() }
-                    .setNegativeButton("No", null)
+                    .setTitle(getString(R.string.cerrar_sesion))
+                    .setMessage(getString(R.string.quieres_cerrar_sesion))
+                    .setPositiveButton(getString(R.string.si_2)) { _, _ -> logout() }
+                    .setNegativeButton(getString(R.string.no), null)
             }
             builder.show()
         }

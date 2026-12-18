@@ -37,7 +37,7 @@ class VehiclesFragment : Fragment() {
 
     override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
         super.onViewCreated(view, savedInstanceState)
-        binding.header.tvHeaderTitle.text = "Vehículos"
+        binding.header.tvHeaderTitle.text = getString(R.string.vehiculos)
 
         adapter = VehicleAdapter(
             onView = { _ -> },
@@ -66,7 +66,7 @@ class VehiclesFragment : Fragment() {
             viewModel.items.collect { list ->
                 adapter.submitList(list)
                 binding.header.tvCount.text = list.size.toString()
-                binding.header.tvCountLabel.text = if (list.size == 1) "vehículo en total" else "vehículos en total"
+                binding.header.tvCountLabel.text = resources.getQuantityString(R.plurals.vehiculos_en_total, list.size)
             }
         }
 
@@ -85,19 +85,19 @@ class VehiclesFragment : Fragment() {
 
     private fun showDeleteDialog(id: String) {
         androidx.appcompat.app.AlertDialog.Builder(requireContext())
-            .setTitle("Eliminar vehículo")
+            .setTitle(getString(R.string.eliminar_vehiculo))
             .setIcon(requireContext().tintedIcon(R.drawable.ic_delete, R.color.error))
-            .setMessage("¿Quieres eliminar el vehículo?")
-            .setPositiveButton("Eliminar") { _, _ ->
+            .setMessage(getString(R.string.quieres_eliminar_el_vehiculo))
+            .setPositiveButton(getString(R.string.eliminar)) { _, _ ->
                 viewModel.delete(id)
                 showDeletedMessage()
             }
-            .setNegativeButton("Cancelar", null)
+            .setNegativeButton(getString(R.string.cancelar), null)
             .show()
             .markDestructive()
     }
 
     private fun showDeletedMessage() {
-        showSnack("Vehículo eliminado ✅")
+        showSnack(getString(R.string.vehiculo_eliminado))
     }
 }

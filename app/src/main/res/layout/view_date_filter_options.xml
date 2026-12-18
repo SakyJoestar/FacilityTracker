@@ -23,56 +23,56 @@
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
             android:checked="true"
-            android:text="El corte vigente" />
+            android:text="@string/el_corte_vigente" />
 
         <com.google.android.material.chip.Chip
             android:id="@+id/chipFilterCutoffHistory"
             style="@style/ChoiceChip"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
-            android:text="Un corte del historial" />
+            android:text="@string/un_corte_del_historial" />
 
         <com.google.android.material.chip.Chip
             android:id="@+id/chipFilterCustom"
             style="@style/ChoiceChip"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
-            android:text="Rango personalizado" />
+            android:text="@string/rango_personalizado" />
 
         <com.google.android.material.chip.Chip
             android:id="@+id/chipFilterMonth"
             style="@style/ChoiceChip"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
-            android:text="Mes específico" />
+            android:text="@string/mes_especifico" />
 
         <com.google.android.material.chip.Chip
             android:id="@+id/chipFilterLast7"
             style="@style/ChoiceChip"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
-            android:text="Últimos 7 días" />
+            android:text="@string/ultimos_7_dias" />
 
         <com.google.android.material.chip.Chip
             android:id="@+id/chipFilterLast30"
             style="@style/ChoiceChip"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
-            android:text="Últimos 30 días" />
+            android:text="@string/ultimos_30_dias" />
 
         <com.google.android.material.chip.Chip
             android:id="@+id/chipFilterToday"
             style="@style/ChoiceChip"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
-            android:text="Hoy" />
+            android:text="@string/hoy" />
 
         <com.google.android.material.chip.Chip
             android:id="@+id/chipFilterAllTime"
             style="@style/ChoiceChip"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
-            android:text="Todo el tiempo" />
+            android:text="@string/todo_el_tiempo" />
 
     </com.google.android.material.chip.ChipGroup>
 
@@ -81,7 +81,7 @@
         android:layout_width="match_parent"
         android:layout_height="48dp"
         android:layout_marginTop="8dp"
-        android:hint="Corte"
+        android:hint="@string/corte"
         android:visibility="gone">
 
         <Spinner
@@ -105,7 +105,7 @@
             android:layout_width="0dp"
             android:layout_height="wrap_content"
             android:layout_weight="1"
-            android:hint="Desde">
+            android:hint="@string/desde">
 
             <com.google.android.material.textfield.TextInputEditText
                 android:id="@+id/etFilterFrom"
@@ -128,7 +128,7 @@
             android:layout_width="0dp"
             android:layout_height="wrap_content"
             android:layout_weight="1"
-            android:hint="Hasta">
+            android:hint="@string/hasta">
 
             <com.google.android.material.textfield.TextInputEditText
                 android:id="@+id/etFilterTo"
@@ -156,7 +156,7 @@
             android:layout_width="0dp"
             android:layout_height="48dp"
             android:layout_weight="1"
-            android:hint="Mes">
+            android:hint="@string/mes">
 
             <Spinner
                 android:id="@+id/spinnerFilterMonth"
@@ -171,7 +171,7 @@
             android:layout_height="48dp"
             android:layout_weight="1"
             android:layout_marginStart="8dp"
-            android:hint="Año">
+            android:hint="@string/anio">
 
             <Spinner
                 android:id="@+id/spinnerFilterYear"

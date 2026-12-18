@@ -10,7 +10,7 @@
         style="@style/Widget.MaterialComponents.TextInputLayout.FilledBox"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:hint="Nombre de la sede"
+        android:hint="@string/nombre_de_la_sede"
         app:boxBackgroundMode="filled"
         app:boxBackgroundColor="@android:color/transparent"
         >
@@ -32,7 +32,7 @@
         style="@style/Widget.MaterialComponents.TextInputLayout.FilledBox"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:hint="Incremento"
+        android:hint="@string/incremento"
         android:layout_marginTop="20dp"
         app:boxBackgroundMode="filled"
         app:boxBackgroundColor="@android:color/transparent">

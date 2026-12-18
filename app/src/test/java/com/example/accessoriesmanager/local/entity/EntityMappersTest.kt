@@ -1,0 +1,70 @@
+package com.example.accessoriesmanager.local.entity
+
+import com.example.accessoriesmanager.model.Accessory
+import com.example.accessoriesmanager.model.Headquarter
+import com.example.accessoriesmanager.model.Installation
+import com.example.accessoriesmanager.model.InstalledAccessory
+import com.example.accessoriesmanager.model.Vehicle
+import com.google.firebase.Timestamp
+import org.junit.Assert.assertEquals
+import org.junit.Assert.assertNull
+import org.junit.Test
+import java.util.Date
+
+/** Lo que se guarda en Room (modo sin conexión) debe volver igual al leerlo. */
+class EntityMappersTest {
+
+    // Room guarda milisegundos: se usa una fecha sin fracción por debajo del milisegundo
+    private val created = Timestamp(Date(1_765_000_000_000))
+    private val updated = Timestamp(Date(1_765_900_000_000))
+
+    @Test
+    fun `una instalacion vuelve igual despues de pasar por Room`() {
+        val original = Installation(
+            id = "abc", order = 324314, serie = "S1", plate = "P1", warehouse = "1",
+            condition = "Nuevo", date = created, headquarter = "Palmira", headquarterId = "h1",
+            increment = 10_000, vehicle = "Toyota - Corolla", vehicleId = "v1",
+            accessories = listOf(InstalledAccessory(accessoryId = "a1", name = "Pernos", price = 10_000)),
+            photos = listOf("https://foto"), state = "NO_PAGADO", totalWorked = 45_000,
+            totalPaid = 0, totalUnpaid = 45_000, comment = "ok", createdAt = created, updatedAt = updated
+        )
+        assertEquals(original, original.toEntity().toModel())
+    }
+
+    @Test
+    fun `sede y vehiculo viejos guardados como mapa se guardan como texto`() {
+        val legacy = Installation(
+            id = "x",
+            headquarter = mapOf("name" to " Cali "),
+            vehicle = mapOf("make" to "Mazda", "model" to "3")
+        )
+        val entity = legacy.toEntity()
+        assertEquals("Cali", entity.headquarterLabel)
+        assertEquals("Mazda - 3", entity.vehicleLabel)
+    }
+
+    @Test
+    fun `sede y vehiculo vacios quedan nulos, no como texto vacio`() {
+        val entity = Installation(id = "x", headquarter = " ", vehicle = null).toEntity()
+        assertNull(entity.headquarterLabel)
+        assertNull(entity.vehicleLabel)
+        assertNull(entity.date)
+    }
+
+    @Test
+    fun `accesorio, vehiculo y sede vuelven iguales`() {
+        val accessory = Accessory(id = "a1", name = "Pernos", price = 10_000, createdAt = created, updatedAt = updated)
+        val vehicle = Vehicle(id = "v1", make = "Toyota", model = "Corolla", createdAt = created, updatedAt = null)
+        val headquarter = Headquarter(id = "h1", name = "Palmira", increment = 10_000, createdAt = null, updatedAt = updated)
+
+        assertEquals(accessory, accessory.toEntity().toModel())
+        assertEquals(vehicle, vehicle.toEntity().toModel())
+        assertEquals(headquarter, headquarter.toEntity().toModel())
+    }
+
+    @Test
+    fun `sin id se guarda con id vacio`() {
+        assertEquals("", Vehicle(make = "Kia").toEntity().id)
+        assertEquals("", Headquarter(name = "Cali").toEntity().id)
+    }
+}

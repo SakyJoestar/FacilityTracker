@@ -14,14 +14,14 @@
 
         <TextView
             style="@style/DialogSectionLabel"
-            android:text="Ver instalaciones de" />
+            android:text="@string/ver_instalaciones_de" />
 
         <include layout="@layout/view_date_filter_options" />
 
         <TextView
             style="@style/DialogSectionLabel"
             android:layout_marginTop="14dp"
-            android:text="Estado" />
+            android:text="@string/estado" />
 
         <!-- Opciones de estado: las pone InstallationsFragment (setSingleChoice) -->
         <com.google.android.material.chip.ChipGroup

@@ -49,13 +49,13 @@ internal fun bindInstallationPreview(container: View) {
         tvSubtitle.isVisible = subtitle.isNotEmpty()
 
         tvTotal.text = money(etTotal)
-        tvPaid.text = "Pagado ${money(etPaid)}"
-        tvUnpaid.text = "No pagado ${money(etUnpaid)}"
+        tvPaid.text = container.context.getString(R.string.pagado_valor, money(etPaid))
+        tvUnpaid.text = container.context.getString(R.string.no_pagado_valor, money(etUnpaid))
 
         val (label, color) = when (tgPayment.checkedButtonId) {
-            R.id.btnPaid -> "Pagado" to R.color.hero_paid
-            R.id.btnPartiallyPaid -> "Incompleto" to R.color.hero_partial
-            else -> "No pagado" to R.color.hero_unpaid
+            R.id.btnPaid -> container.context.getString(R.string.pagado) to R.color.hero_paid
+            R.id.btnPartiallyPaid -> container.context.getString(R.string.incompleto) to R.color.hero_partial
+            else -> container.context.getString(R.string.no_pagado_2) to R.color.hero_unpaid
         }
         tvStatus.text = label
         tvStatus.setTextColor(ContextCompat.getColor(container.context, color))

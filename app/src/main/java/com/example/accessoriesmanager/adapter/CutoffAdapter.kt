@@ -24,13 +24,13 @@ class CutoffAdapter(
 
             // Solo se etiquetan el vigente y los próximos; los pasados no llevan etiqueta
             val (label, bg, fg) = when (row.status) {
-                CutoffStatus.CURRENT -> Triple("Vigente", R.color.status_paid_bg, R.color.status_paid_text)
-                CutoffStatus.UPCOMING -> Triple("Próximo", R.color.status_info_bg, R.color.status_info_text)
+                CutoffStatus.CURRENT -> Triple(R.string.vigente, R.color.status_paid_bg, R.color.status_paid_text)
+                CutoffStatus.UPCOMING -> Triple(R.string.proximo, R.color.status_info_bg, R.color.status_info_text)
                 CutoffStatus.PAST -> Triple(null, 0, 0)
             }
             tvCutoffStatus.isVisible = label != null
             if (label != null) {
-                tvCutoffStatus.text = label
+                tvCutoffStatus.setText(label)
                 tvCutoffStatus.background.mutate().setTint(ContextCompat.getColor(root.context, bg))
                 tvCutoffStatus.setTextColor(ContextCompat.getColor(root.context, fg))
             }

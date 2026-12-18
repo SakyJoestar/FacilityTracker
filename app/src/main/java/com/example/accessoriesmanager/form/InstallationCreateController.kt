@@ -46,20 +46,20 @@ class InstallationCreateController(
 
         when (type) {
             CreateType.ACCESSORY -> {
-                til1.hint = "Nombre"
-                til2.hint = "Precio"
+                til1.hint = fragment.getString(R.string.nombre)
+                til2.hint = fragment.getString(R.string.precio)
                 et2.inputType = android.text.InputType.TYPE_CLASS_NUMBER
             }
 
             CreateType.HEADQUARTER -> {
-                til1.hint = "Nombre"
-                til2.hint = "Incremento (opcional)"
+                til1.hint = fragment.getString(R.string.nombre)
+                til2.hint = fragment.getString(R.string.incremento_opcional)
                 et2.inputType = android.text.InputType.TYPE_CLASS_NUMBER
             }
 
             CreateType.VEHICLE -> {
-                til1.hint = "Marca"
-                til2.hint = "Modelo"
+                til1.hint = fragment.getString(R.string.marca)
+                til2.hint = fragment.getString(R.string.modelo)
                 et2.inputType = android.text.InputType.TYPE_CLASS_TEXT
             }
         }
@@ -72,9 +72,9 @@ class InstallationCreateController(
         }
 
         val title = when (type) {
-            CreateType.ACCESSORY -> "Crear accesorio"
-            CreateType.HEADQUARTER -> "Crear sede"
-            CreateType.VEHICLE -> "Crear vehículo"
+            CreateType.ACCESSORY -> fragment.getString(R.string.crear_accesorio)
+            CreateType.HEADQUARTER -> fragment.getString(R.string.crear_sede)
+            CreateType.VEHICLE -> fragment.getString(R.string.crear_vehiculo)
         }
 
         dialogType = type
@@ -82,8 +82,8 @@ class InstallationCreateController(
         val newDialog = MaterialAlertDialogBuilder(fragment.requireContext())
             .setTitle(title)
             .setView(dialogView)
-            .setNegativeButton("Cancelar", null)
-            .setPositiveButton("Guardar", null)
+            .setNegativeButton(fragment.getString(R.string.cancelar), null)
+            .setPositiveButton(fragment.getString(R.string.guardar), null)
             .create()
 
         dialog = newDialog
@@ -101,13 +101,13 @@ class InstallationCreateController(
 
                 if (v1.isBlank()) {
                     til1.isErrorEnabled = true
-                    til1.error = "Requerido"
+                    til1.error = fragment.getString(R.string.requerido)
                     return@setOnClickListener
                 }
 
                 if (type != CreateType.HEADQUARTER && v2.isBlank()) {
                     til2.isErrorEnabled = true
-                    til2.error = "Requerido"
+                    til2.error = fragment.getString(R.string.requerido)
                     return@setOnClickListener
                 }
 
@@ -116,7 +116,7 @@ class InstallationCreateController(
                         val price = v2.replace(".", "").toLongOrNull()
                         if (price == null) {
                             til2.isErrorEnabled = true
-                            til2.error = "Debe ser número"
+                            til2.error = fragment.getString(R.string.debe_ser_numero)
                             return@setOnClickListener
                         }
                         accessoryViewModel.createAccessory(name = v1, price = price)
@@ -146,7 +146,7 @@ class InstallationCreateController(
                 when (ev) {
                     is HeadquarterViewModel.CreateEvent.Success -> {
                         onHeadquarterCreated(ev.headquarter)
-                        fragment.showSnack("Sede creada")
+                        fragment.showSnack(fragment.getString(R.string.sede_creada))
                         if (dialogType == CreateType.HEADQUARTER) dialog?.dismiss()
                     }
 
@@ -160,7 +160,7 @@ class InstallationCreateController(
                 when (ev) {
                     is VehicleViewModel.CreateEvent.Success -> {
                         onVehicleCreated(ev.vehicle)
-                        fragment.showSnack("Vehículo creado")
+                        fragment.showSnack(fragment.getString(R.string.vehiculo_creado))
                         if (dialogType == CreateType.VEHICLE) dialog?.dismiss()
                     }
 
@@ -173,7 +173,7 @@ class InstallationCreateController(
             accessoryViewModel.createEvents.collect { ev ->
                 when (ev) {
                     is AccessoryViewModel.CreateEvent.Success -> {
-                        fragment.showSnack("Accesorio creado")
+                        fragment.showSnack(fragment.getString(R.string.accesorio_creado))
                         if (dialogType == CreateType.ACCESSORY) dialog?.dismiss()
                     }
 

@@ -1,5 +1,8 @@
 package com.example.accessoriesmanager.adapter
 
+import com.example.accessoriesmanager.model.PayState
+import com.example.accessoriesmanager.model.payStateOf
+import android.content.Context
 import android.view.LayoutInflater
 import android.view.ViewGroup
 import androidx.core.content.ContextCompat
@@ -62,40 +65,6 @@ class InstallationAdapter(
 
     // -------------------- Estado / Color --------------------
 
-    private enum class PayState { PAID, INCOMPLETE, UNPAID }
-
-    private fun normalizePayState(item: Installation): PayState {
-        val s = item.state?.trim()?.lowercase().orEmpty()
-
-        return when (s) {
-            "paid", "pagado", "pago", "pagada", "pagado_total", "pagado_ok",
-            "pagado✅", "pagado_okay", "pagado " -> PayState.PAID
-
-            "incomplete", "incompleto", "abonado", "abono", "partial", "parcial",
-            "parcialmente_pagado", "abonado " -> PayState.INCOMPLETE
-
-            "unpaid", "no_pagado", "nopagado", "no pagado", "pendiente", "no_pagada" -> PayState.UNPAID
-
-            // Compatibilidad con tus toggles
-            "pagado" -> PayState.PAID
-            "no_pagado" -> PayState.UNPAID
-            "parcial" -> PayState.INCOMPLETE
-
-            else -> {
-                val total = item.totalWorked ?: 0L
-                val unpaid = item.totalUnpaid ?: 0L
-                val paid = item.totalPaid ?: 0L
-
-                when {
-                    total <= 0L -> PayState.UNPAID
-                    unpaid == 0L -> PayState.PAID
-                    paid == 0L -> PayState.UNPAID
-                    else -> PayState.INCOMPLETE
-                }
-            }
-        }
-    }
-
     /** Color de la franja superior y del texto de estado. */
     private fun stripColorRes(ps: PayState): Int = when (ps) {
         PayState.PAID -> R.color.inst_paid_bg
@@ -109,10 +78,10 @@ class InstallationAdapter(
         PayState.UNPAID -> R.color.status_unpaid_fg
     }
 
-    private fun statusLabel(ps: PayState, item: Installation): String = when (ps) {
-        PayState.PAID -> "Pagado"
-        PayState.INCOMPLETE -> "Incompleto · debe ${money(item.totalUnpaid ?: 0L)}"
-        PayState.UNPAID -> "No pagado"
+    private fun statusLabel(context: Context, ps: PayState, item: Installation): String = when (ps) {
+        PayState.PAID -> context.getString(R.string.pagado)
+        PayState.INCOMPLETE -> context.getString(R.string.incompleto_debe, money(item.totalUnpaid ?: 0L))
+        PayState.UNPAID -> context.getString(R.string.no_pagado_2)
     }
 
     // -------------------- Tarjeta --------------------
@@ -141,12 +110,12 @@ class InstallationAdapter(
             // Mismo criterio que el diálogo de marcar (InstallationsFragment.showMarkAllDialog):
             // si no debe nada, el botón la desmarca
             val fullyPaid = (item.totalUnpaid ?: 0L) == 0L
-            btnCheck.text = if (fullyPaid) "Marcar como no pagado" else "Marcar pagado"
+            btnCheck.setText(if (fullyPaid) R.string.marcar_como_no_pagado else R.string.marcar_pagado)
 
             // Estado + color
-            val ps = normalizePayState(item)
+            val ps = payStateOf(item)
             viewStatusBar.setBackgroundColor(ContextCompat.getColor(context, stripColorRes(ps)))
-            tvPagadoValue.text = "· ${statusLabel(ps, item)}"
+            tvPagadoValue.text = "· ${statusLabel(context, ps, item)}"
             tvPagadoValue.setTextColor(ContextCompat.getColor(context, statusTextColorRes(ps)))
 
             // Título Orden → Serie → Placa; lo que no es título va debajo junto al vehículo
@@ -169,16 +138,18 @@ class InstallationAdapter(
             layoutDetails.isVisible = expanded
             ivExpand.rotation = if (expanded) 180f else 0f
             if (expanded) {
-                tvCondicionValue.text = "Condición: ${item.condition.orEmpty().ifBlank { "-" }}"
-                tvBodegaValue.text = "Bodega: ${item.warehouse.orEmpty().ifBlank { "-" }}"
-                tvSedeValue.text = "Sede: ${headquarterLabelFromAny(item.headquarter).ifBlank { "-" }}"
-                tvIncrementValue.text = "Incremento: ${money(item.increment ?: 0L)}"
-                tvPaidSplit.text =
-                    "Pagado ${money(item.totalPaid ?: 0L)} · No pagado ${money(item.totalUnpaid ?: 0L)}"
+                tvCondicionValue.text = context.getString(R.string.condicion_valor, item.condition.orEmpty().ifBlank { "-" })
+                tvBodegaValue.text = context.getString(R.string.bodega_valor, item.warehouse.orEmpty().ifBlank { "-" })
+                tvSedeValue.text = context.getString(R.string.sede_valor, headquarterLabelFromAny(item.headquarter).ifBlank { "-" })
+                tvIncrementValue.text = context.getString(R.string.incremento_texto, money(item.increment ?: 0L))
+                tvPaidSplit.text = context.getString(
+                    R.string.pagado_y_no_pagado,
+                    money(item.totalPaid ?: 0L), money(item.totalUnpaid ?: 0L)
+                )
 
                 val comment = item.comment.orEmpty().trim()
                 tvComment.isVisible = comment.isNotBlank()
-                tvComment.text = "Comentario: $comment"
+                tvComment.text = context.getString(R.string.comentario_valor, comment)
 
                 accessoriesAdapter.submit(item.accessories)
             }

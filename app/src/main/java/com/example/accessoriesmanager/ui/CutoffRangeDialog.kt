@@ -41,7 +41,17 @@ fun Fragment.showCutoffRangeDialog(
         val to = selectedTo
         tvSummary.isVisible = from != null && to != null
         if (from == null || to == null) return
-        tvSummary.text = cutoffSummary(minOf(from, to), maxOf(from, to), LocalDate.now())
+        val start = minOf(from, to)
+        val end = maxOf(from, to)
+        val days = cutoffDays(start, end)
+        val timing = when (cutoffTiming(start, end, LocalDate.now())) {
+            CutoffTiming.STARTS_LATER -> getString(R.string.empieza_el, start.format(uiDate))
+            CutoffTiming.ENDED -> getString(R.string.ya_termino)
+            CutoffTiming.INCLUDES_TODAY -> getString(R.string.incluye_hoy)
+        }
+        tvSummary.text = getString(
+            R.string.resumen_corte, resources.getQuantityString(R.plurals.dias, days, days), timing
+        )
     }
     refreshSummary()
 
@@ -56,18 +66,18 @@ fun Fragment.showCutoffRangeDialog(
     }
 
     etFrom.setOnClickListener {
-        pickDate("Desde", selectedFrom) { selectedFrom = it; etFrom.setText(it.format(uiDate)); refreshSummary() }
+        pickDate(getString(R.string.desde), selectedFrom) { selectedFrom = it; etFrom.setText(it.format(uiDate)); refreshSummary() }
     }
     etTo.setOnClickListener {
-        pickDate("Hasta", selectedTo ?: selectedFrom) { selectedTo = it; etTo.setText(it.format(uiDate)); refreshSummary() }
+        pickDate(getString(R.string.hasta), selectedTo ?: selectedFrom) { selectedTo = it; etTo.setText(it.format(uiDate)); refreshSummary() }
     }
 
     val dialog = AlertDialog.Builder(requireContext())
         .setTitle(title)
         .setIcon(requireContext().tintedIcon(R.drawable.ic_calendar, R.color.primary))
         .setView(view)
-        .setPositiveButton("Guardar", null)
-        .setNegativeButton("Cancelar", null)
+        .setPositiveButton(getString(R.string.guardar), null)
+        .setNegativeButton(getString(R.string.cancelar), null)
         .create()
 
     // El botón positivo se reemplaza para que un error no cierre el modal
@@ -75,7 +85,7 @@ fun Fragment.showCutoffRangeDialog(
         dialog.getButton(AlertDialog.BUTTON_POSITIVE).setOnClickListener {
             val from = selectedFrom
             val to = selectedTo
-            val error = if (from == null || to == null) "Selecciona las dos fechas." else onConfirm(from, to)
+            val error = if (from == null || to == null) getString(R.string.selecciona_las_dos_fechas) else onConfirm(from, to)
             if (error != null) {
                 tvError.text = error
                 tvError.isVisible = true
@@ -87,14 +97,15 @@ fun Fragment.showCutoffRangeDialog(
     dialog.show()
 }
 
-/** Texto bajo las fechas, ej. "8 días · incluye hoy" o "14 días · empieza el 18/12/2026". */
-internal fun cutoffSummary(from: LocalDate, to: LocalDate, today: LocalDate): String {
-    val days = ChronoUnit.DAYS.between(from, to) + 1
-    val length = if (days == 1L) "1 día" else "$days días"
-    val whenText = when {
-        from.isAfter(today) -> "empieza el ${from.format(uiDate)}"
-        to.isBefore(today) -> "ya terminó"
-        else -> "incluye hoy"
-    }
-    return "$length · $whenText"
+/** Cuántos días tiene el corte, contando el primero y el último (10/12 a 17/12 = 8). */
+internal fun cutoffDays(from: LocalDate, to: LocalDate): Int =
+    (ChronoUnit.DAYS.between(from, to) + 1).toInt()
+
+/** Dónde queda el corte respecto a hoy; el texto sale de strings.xml en el diálogo. */
+internal enum class CutoffTiming { STARTS_LATER, ENDED, INCLUDES_TODAY }
+
+internal fun cutoffTiming(from: LocalDate, to: LocalDate, today: LocalDate): CutoffTiming = when {
+    from.isAfter(today) -> CutoffTiming.STARTS_LATER
+    to.isBefore(today) -> CutoffTiming.ENDED
+    else -> CutoffTiming.INCLUDES_TODAY
 }
