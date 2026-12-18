@@ -18,6 +18,7 @@ import com.example.accessoriesmanager.local.AppDatabase
 import com.example.accessoriesmanager.local.entity.PendingOperationEntity
 import com.example.accessoriesmanager.sync.SyncManager
 import com.example.accessoriesmanager.sync.SyncStatus
+import com.example.accessoriesmanager.ui.OnboardingPrefs
 import com.example.accessoriesmanager.ui.ThemePreference
 import com.google.firebase.auth.FirebaseAuth
 import dagger.hilt.android.AndroidEntryPoint
@@ -56,6 +57,14 @@ class SettingsFragment : Fragment() {
             ?.let { getString(R.string.sesion_iniciada_como, it) } ?: getString(R.string.sesion_iniciada)
         binding.btnLogout.setOnClickListener { showLogoutDialog() }
 
+        // Borra la marca de "ya visto" y vuelve a Instalaciones, donde arranca el recorrido.
+        // El del formulario sale la próxima vez que se cree una instalación.
+        binding.rowTutorial.setOnClickListener {
+            OnboardingPrefs.reset(requireContext())
+            val nav = findNavController()
+            if (!nav.popBackStack(R.id.installationsFragment, false)) nav.navigate(R.id.installationsFragment)
+        }
+
         viewLifecycleOwner.lifecycleScope.launch {
             viewLifecycleOwner.repeatOnLifecycle(Lifecycle.State.STARTED) {
                 syncManager.status.collect { renderSync(it) }
@@ -72,11 +81,11 @@ class SettingsFragment : Fragment() {
 
     private fun renderSync(status: SyncStatus) {
         val (icon, text) = when (status) {
-            SyncStatus.Synced -> R.drawable.ic_sync_done to getString(R.string.todo_esta_sincronizado)
-            SyncStatus.Syncing -> R.drawable.ic_sync_syncing to getString(R.string.sincronizando)
-            SyncStatus.Offline -> R.drawable.ic_sync_offline to
+            SyncStatus.Synced -> R.drawable.ic_cloud_done to getString(R.string.todo_esta_sincronizado)
+            SyncStatus.Syncing -> R.drawable.ic_cloud_upload to getString(R.string.sincronizando)
+            SyncStatus.Offline -> R.drawable.ic_cloud_off to
                 getString(R.string.sin_conexion_los_cambios_se_guardan)
-            is SyncStatus.Error -> R.drawable.ic_sync_error to
+            is SyncStatus.Error -> R.drawable.ic_cloud_off to
                 resources.getQuantityString(R.plurals.cambios_sin_sincronizar, status.failedCount, status.failedCount)
         }
         binding.ivSyncStatus.setImageResource(icon)

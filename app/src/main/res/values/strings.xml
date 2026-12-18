@@ -276,4 +276,46 @@
         <item quantity="one">Falta %d cambio por sincronizar. Conéctate a internet para enviarlo.</item>
         <item quantity="other">Faltan %d cambios por sincronizar. Conéctate a internet para enviarlos.</item>
     </plurals>
+
+    <!-- Tutorial (ui/TourOverlay.kt) -->
+    <string name="tour_siguiente">Siguiente</string>
+    <string name="tour_atras">Atrás</string>
+    <string name="tour_saltar">Saltar</string>
+    <string name="tour_progreso">Paso %1$d de %2$d</string>
+    <string name="ayuda">Ayuda</string>
+    <string name="ver_tutorial">Ver el tutorial de nuevo</string>
+
+    <string name="tour_bienvenida_titulo">Bienvenido a Car Facility Tracker</string>
+    <string name="tour_bienvenida_texto">Te mostramos en un minuto lo que puedes hacer. Puedes saltar el recorrido cuando quieras y volver a verlo desde Configuración.</string>
+    <string name="tour_secciones_titulo">Cuatro secciones</string>
+    <string name="tour_secciones_texto">Abajo cambias entre Instalaciones, Accesorios, Vehículos y Sedes. Accesorios, vehículos y sedes son los catálogos que eliges al llenar una instalación.</string>
+    <string name="tour_resumen_titulo">Resumen del corte</string>
+    <string name="tour_resumen_texto">Aquí ves cuánto se trabajó en el corte actual, cuánto está pagado y cuánto falta por pagar.</string>
+    <string name="tour_corte_titulo">El corte</string>
+    <string name="tour_corte_texto">Un corte es el periodo que se está cobrando. Con los botones de la derecha cambias sus fechas o empiezas uno nuevo.</string>
+    <string name="tour_buscar_titulo">Buscar y filtrar</string>
+    <string name="tour_buscar_texto">Escribe para buscar una instalación. Con Filtrar ves solo lo que te interesa, por ejemplo por fechas o por estado de pago.</string>
+    <string name="tour_tarjeta_titulo">Cada tarjeta es una instalación</string>
+    <string name="tour_tarjeta_texto">El color indica si está pagada, incompleta o sin pagar. Toca la flecha para ver accesorios y fotos, y usa los botones para marcarla como pagada, editarla o borrarla.</string>
+    <string name="tour_nube_titulo">Sincronización</string>
+    <string name="tour_nube_texto">La nube verde indica que todo está guardado en internet. Si ves la nube rota, hay cambios guardados solo en el teléfono: se envían solos cuando vuelve la conexión. Tócala para ver el detalle.</string>
+    <string name="tour_herramientas_titulo">Herramientas</string>
+    <string name="tour_herramientas_texto">Aquí están Exportar a Excel, Gestionar cortes y Configuración.</string>
+    <string name="tour_crear_titulo">Crea tu primera instalación</string>
+    <string name="tour_crear_texto">Toca + para crear algo en la pestaña donde estés. Mantenlo presionado para elegir qué crear. La primera vez que abras el formulario de instalaciones te lo explicamos.</string>
+
+    <string name="tour_form_vista_titulo">Vista previa</string>
+    <string name="tour_form_vista_texto">Mientras llenas el formulario, aquí ves cómo quedará la instalación en la lista. El total y el estado de pago (pagado, incompleto o no pagado) se calculan solos según los accesorios que marques como pagados.</string>
+    <string name="tour_form_identificacion_titulo">Identificación</string>
+    <string name="tour_form_identificacion_texto">Llena al menos uno: orden, serie o placa. El primero que tenga datos será el título de la tarjeta.</string>
+    <string name="tour_form_datos_titulo">Datos</string>
+    <string name="tour_form_datos_texto">La fecha de la instalación, la condición del vehículo y la bodega.</string>
+    <string name="tour_form_sede_titulo">Sede y vehículo</string>
+    <string name="tour_form_sede_texto">Elígelos de la lista. Si no existen, créalos con el botón de al lado sin salir del formulario. El incremento viene de la sede y se suma al total.</string>
+    <string name="tour_form_accesorios_titulo">Accesorios</string>
+    <string name="tour_form_accesorios_texto">Agrega cada accesorio instalado e indica si ya está pagado. El total de la instalación se calcula solo.</string>
+    <string name="tour_form_fotos_titulo">Fotos</string>
+    <string name="tour_form_fotos_texto">Toma fotos o elígelas de la galería como respaldo del trabajo.</string>
+    <string name="tour_form_guardar_titulo">Guardar</string>
+    <string name="tour_form_guardar_texto">Guarda con este botón o con Guardar en la barra de arriba, por si el teclado tapa este.</string>
 </resources>

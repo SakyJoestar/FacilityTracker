@@ -22,6 +22,8 @@ import com.example.accessoriesmanager.repository.FirebaseVehicleRepository
 import com.google.gson.Gson
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.launch
@@ -54,6 +56,10 @@ class SyncManager @Inject constructor(
 ) {
     private val _status = MutableStateFlow<SyncStatus>(SyncStatus.Offline)
     val status: StateFlow<SyncStatus> = _status.asStateFlow()
+
+    /** Cambios en espera de subir (en cola o fallidos); se actualiza solo cuando cambia la cola. */
+    val pendingCount: Flow<Int> = pendingOperationDao.observeAll()
+        .map { ops -> ops.count { it.status == "PENDING" || it.status == "FAILED" } }
 
     private val mutex = Mutex()
 
