@@ -251,4 +251,10 @@
         <item name="android:textColor">@color/text_secondary</item>
         <item name="android:textSize">13sp</item>
     </style>
+
+    <!-- Barra superior oscura: flecha atrás clara y la acción "Guardar" en naranja -->
+    <style name="ThemeOverlay.FacilityTracker.Toolbar" parent="ThemeOverlay.MaterialComponents.Dark.ActionBar">
+        <item name="colorControlNormal">@color/hero_text</item>
+        <item name="actionMenuTextColor">@color/primary</item>
+    </style>
 </resources>

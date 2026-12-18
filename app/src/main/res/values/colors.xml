@@ -2,11 +2,9 @@
 <resources>
     <!-- PRIMARIO (botones, acciones) -->
     <color name="primary">#F59E0B</color>          <!-- Anaranjado cálido -->
-    <color name="primary_light">#FDBA74</color>    <!-- Hover / estados suaves -->
     <color name="primary_dark">#D97706</color>     <!-- Variante más fuerte -->
 
     <!-- COMPLEMENTARIO SUAVE (resaltados suaves, chips, badges) -->
-    <color name="accent_soft">#FDE68A</color>      <!-- Amarillo suave -->
 
     <!-- FONDOS -->
     <color name="background">#FFFFFF</color>       <!-- Fondo principal -->
@@ -20,22 +18,16 @@
 
     <!-- ESTADOS -->
     <color name="success">#22C55E</color>
-    <color name="warning">#F59E0B</color>          <!-- Reutiliza el primario -->
     <color name="error">#EF4444</color>
     <color name="info">#0284C7</color>
 
     <!-- Container -->
-    <color name="edit_text">#FFFFFF</color>
 
-    <color name="red">#C60303</color>
-    <color name="summary_blue">#0D47A1</color>
 
     <color name="inst_paid_bg">#1B5E20</color>
     <color name="inst_incomplete_bg">#F9A825</color>
     <color name="inst_unpaid_bg">#8E2424</color>
-    <color name="buttons_installation_cards">#E0E0E0</color>
 
-    <color name="card_bg">#A2A0A0</color>
 
     <color name="splash_background">#FFFFFF</color>
 

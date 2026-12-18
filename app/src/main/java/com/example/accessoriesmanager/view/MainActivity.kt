@@ -170,7 +170,13 @@ class MainActivity : AppCompatActivity() {
                     content.fabAdd.visibility = View.VISIBLE
                     content.toolsMenu.visibility = View.VISIBLE
 
-                    supportActionBar?.title = getString(R.string.app_name)
+                    // La barra ya muestra el nombre de la app arriba; abajo va la sección.
+                    // Accesorios, Vehículos y Sedes no la repiten: su bloque la muestra grande.
+                    supportActionBar?.title = when (destination.id) {
+                        R.id.installationsFragment -> getString(R.string.instalaciones)
+                        in rootDestinations -> null
+                        else -> destination.label
+                    }
                     supportActionBar?.setDisplayHomeAsUpEnabled(
                         destination.id !in rootDestinations
                     )

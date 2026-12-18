@@ -25,7 +25,7 @@ fun Fragment.addToolbarSaveAction(saveButton: MaterialButton) {
 
         override fun onPrepareMenu(menu: Menu) {
             // Mismo texto que el de abajo: "Guardar" al crear, "Actualizar" al editar
-            menu.findItem(MENU_SAVE_ID)?.title = saveButton.text.takeIf { saveButton.isEnabled } ?: "Guardar"
+            menu.findItem(MENU_SAVE_ID)?.title = saveButton.text.takeIf { saveButton.isEnabled } ?: saveButton.context.getString(R.string.guardar)
         }
 
         override fun onMenuItemSelected(menuItem: MenuItem): Boolean {
