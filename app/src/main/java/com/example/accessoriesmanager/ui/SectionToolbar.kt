@@ -11,7 +11,7 @@ import com.google.android.material.appbar.MaterialToolbar
  * Barra superior en dos líneas: el nombre de la app arriba (fijo, en el layout) y la sección
  * abajo. El título llega por el camino normal (`supportActionBar.title`, la navegación o los
  * formularios) y aquí se pasa al TextView propio, así ninguna pantalla tiene que saber del diseño.
- * Sin título (Accesorios, Vehículos, Sedes: su bloque ya lo muestra grande) queda solo el nombre.
+ * Sin título queda solo el nombre de la app.
  */
 class SectionToolbar @JvmOverloads constructor(
     context: Context,

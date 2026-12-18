@@ -56,4 +56,6 @@
     <color name="chip_selected_bg">#FEF3E2</color>
     <color name="chip_selected_text">#854F0B</color>
     <color name="chip_stroke">#D1D5DB</color>
+    <!-- Línea bajo la barra superior -->
+    <color name="toolbar_divider">#374151</color>
 </resources>

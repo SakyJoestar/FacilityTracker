@@ -16,10 +16,18 @@ import com.example.accessoriesmanager.databinding.AppBarMainBinding
 import com.example.accessoriesmanager.databinding.ActivityMainBinding
 import com.example.accessoriesmanager.ui.QuickMenu
 import com.example.accessoriesmanager.ui.ThemePreference
+import com.example.accessoriesmanager.ui.tintedIcon
 import com.example.accessoriesmanager.viewmodel.MainUiViewModel
 import com.google.firebase.auth.FirebaseAuth
 import dagger.hilt.android.AndroidEntryPoint
 import androidx.core.splashscreen.SplashScreen.Companion.installSplashScreen
+import androidx.lifecycle.Lifecycle
+import androidx.lifecycle.lifecycleScope
+import androidx.lifecycle.repeatOnLifecycle
+import com.example.accessoriesmanager.sync.SyncManager
+import com.example.accessoriesmanager.sync.SyncStatus
+import kotlinx.coroutines.launch
+import javax.inject.Inject
 
 @AndroidEntryPoint
 class MainActivity : AppCompatActivity() {
@@ -33,6 +41,8 @@ class MainActivity : AppCompatActivity() {
     private var toolsMenuOpen = false
 
     private val mainUi: MainUiViewModel by viewModels()
+
+    @Inject lateinit var syncManager: SyncManager
 
     private val rootDestinations = setOf(
         R.id.installationsFragment,
@@ -74,6 +84,14 @@ class MainActivity : AppCompatActivity() {
 
         setupActionBarWithNavController(navController)
         content.bottomNav.setupWithNavController(navController)
+
+        // ---------- SINCRONIZACIÓN (ícono de la barra) ----------
+        lifecycleScope.launch {
+            repeatOnLifecycle(Lifecycle.State.STARTED) {
+                syncManager.status.collect { renderSyncIcon(it) }
+            }
+        }
+        binding.btnSync.setOnClickListener { showSyncMessage() }
 
         // ---------- HERRAMIENTAS ----------
         content.fabTools.setOnClickListener { setToolsMenuOpen(!toolsMenuOpen) }
@@ -171,10 +189,11 @@ class MainActivity : AppCompatActivity() {
                     content.toolsMenu.visibility = View.VISIBLE
 
                     // La barra ya muestra el nombre de la app arriba; abajo va la sección.
-                    // Accesorios, Vehículos y Sedes no la repiten: su bloque la muestra grande.
                     supportActionBar?.title = when (destination.id) {
                         R.id.installationsFragment -> getString(R.string.instalaciones)
-                        in rootDestinations -> null
+                        R.id.accessoriesFragment -> getString(R.string.accesorios)
+                        R.id.vehiclesFragment -> getString(R.string.vehiculos)
+                        R.id.headquartersFragment -> getString(R.string.sedes)
                         else -> destination.label
                     }
                     supportActionBar?.setDisplayHomeAsUpEnabled(
@@ -209,6 +228,39 @@ class MainActivity : AppCompatActivity() {
                 true
             }
             else -> super.onOptionsItemSelected(item)
+        }
+    }
+
+    /** Ícono según el estado: verde sincronizado, naranja sin conexión, rojo con errores. */
+    private fun renderSyncIcon(status: SyncStatus) {
+        val (icon, color) = when (status) {
+            SyncStatus.Synced -> R.drawable.ic_sync_done to R.color.hero_paid
+            SyncStatus.Syncing -> R.drawable.ic_sync_syncing to R.color.hero_text
+            SyncStatus.Offline -> R.drawable.ic_sync_offline to R.color.hero_partial
+            is SyncStatus.Error -> R.drawable.ic_sync_error to R.color.hero_unpaid
+        }
+        binding.btnSync.setImageResource(icon)
+        binding.btnSync.imageTintList = getColorStateList(color)
+    }
+
+    /**
+     * El mensaje sale de los cambios que siguen en la cola, no del estado: sin internet el estado
+     * es siempre "sin conexión", haya o no cambios pendientes.
+     */
+    private fun showSyncMessage() {
+        lifecycleScope.launch {
+            val pending = syncManager.unsyncedCount()
+            val message = if (pending == 0) getString(R.string.sync_todo_sincronizado)
+            else resources.getQuantityString(R.plurals.sync_faltan_cambios, pending, pending)
+            AlertDialog.Builder(this@MainActivity)
+                .setTitle(R.string.sync_titulo)
+                .setIcon(
+                    if (pending == 0) tintedIcon(R.drawable.ic_sync_done, R.color.success)
+                    else tintedIcon(R.drawable.ic_sync_offline, R.color.primary)
+                )
+                .setMessage(message)
+                .setPositiveButton(R.string.entendido, null)
+                .show()
         }
     }
 

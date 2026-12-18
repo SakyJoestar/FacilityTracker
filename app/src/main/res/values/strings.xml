@@ -231,18 +231,6 @@
     <string name="sin_detalles">Sin detalles</string>
     <string name="quieres_eliminar_el_vehiculo">¿Quieres eliminar el vehículo?</string>
     <string name="vehiculo_eliminado">Vehículo eliminado ✅</string>
-    <plurals name="accesorios_en_total">
-        <item quantity="one">accesorio en total</item>
-        <item quantity="other">accesorios en total</item>
-    </plurals>
-    <plurals name="vehiculos_en_total">
-        <item quantity="one">vehículo en total</item>
-        <item quantity="other">vehículos en total</item>
-    </plurals>
-    <plurals name="sedes_en_total">
-        <item quantity="one">sede en total</item>
-        <item quantity="other">sedes en total</item>
-    </plurals>
     <plurals name="cortes_count">
         <item quantity="one">%d corte</item>
         <item quantity="other">%d cortes</item>
@@ -278,5 +266,14 @@
     <plurals name="dias">
         <item quantity="one">%d día</item>
         <item quantity="other">%d días</item>
+    </plurals>
+
+    <!-- Ícono de sincronización de la barra superior -->
+    <string name="sync_estado">Estado de sincronización</string>
+    <string name="sync_titulo">Sincronización</string>
+    <string name="sync_todo_sincronizado">¡Todos los cambios están sincronizados!</string>
+    <plurals name="sync_faltan_cambios">
+        <item quantity="one">Falta %d cambio por sincronizar. Conéctate a internet para enviarlo.</item>
+        <item quantity="other">Faltan %d cambios por sincronizar. Conéctate a internet para enviarlos.</item>
     </plurals>
 </resources>

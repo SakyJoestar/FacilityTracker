@@ -64,6 +64,19 @@
                         tools:visibility="visible" />
                 </LinearLayout>
 
+                <!-- Estado de sincronización: el ícono cambia con el estado y al tocarlo explica -->
+                <ImageButton
+                    android:id="@+id/btnSync"
+                    android:layout_width="44dp"
+                    android:layout_height="44dp"
+                    android:layout_gravity="end|center_vertical"
+                    android:background="?attr/selectableItemBackgroundBorderless"
+                    android:contentDescription="@string/sync_estado"
+                    android:padding="10dp"
+                    android:scaleType="fitCenter"
+                    android:src="@drawable/ic_sync_done"
+                    app:tint="@color/hero_paid" />
+
                 <!-- BACK custom (centrado verticalmente sí o sí) -->
                 <ImageButton
                     android:id="@+id/btnBack"
@@ -77,6 +90,12 @@
                     android:visibility="gone"
                     app:tint="@color/on_primary" />
             </com.example.accessoriesmanager.ui.SectionToolbar>
+
+            <!-- Línea divisora bajo la barra -->
+            <View
+                android:layout_width="match_parent"
+                android:layout_height="1dp"
+                android:background="@color/toolbar_divider" />
 
 
         </com.google.android.material.appbar.AppBarLayout>

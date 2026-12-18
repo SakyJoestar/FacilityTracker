@@ -37,7 +37,6 @@ class AccessoriesFragment : Fragment() {
 
     override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
         super.onViewCreated(view, savedInstanceState)
-        binding.header.tvHeaderTitle.text = getString(R.string.accesorios)
 
         adapter = AccessoryAdapter(
             onView = { _ -> },
@@ -65,8 +64,6 @@ class AccessoriesFragment : Fragment() {
         viewLifecycleOwner.lifecycleScope.launchWhenStarted {
             viewModel.items.collect { list ->
                 adapter.submitList(list)
-                binding.header.tvCount.text = list.size.toString()
-                binding.header.tvCountLabel.text = resources.getQuantityString(R.plurals.accesorios_en_total, list.size)
             }
         }
 

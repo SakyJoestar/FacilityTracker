@@ -37,7 +37,6 @@ class HeadquartersFragment : Fragment() {
 
     override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
         super.onViewCreated(view, savedInstanceState)
-        binding.header.tvHeaderTitle.text = getString(R.string.sedes)
 
         adapter = HeadquarterAdapter(
             onView = { _ -> },
@@ -62,8 +61,6 @@ class HeadquartersFragment : Fragment() {
         viewLifecycleOwner.lifecycleScope.launchWhenStarted {
             viewModel.items.collect { list ->
                 adapter.submitList(list)
-                binding.header.tvCount.text = list.size.toString()
-                binding.header.tvCountLabel.text = resources.getQuantityString(R.plurals.sedes_en_total, list.size)
             }
         }
 
