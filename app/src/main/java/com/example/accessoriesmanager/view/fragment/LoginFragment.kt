@@ -1,12 +1,12 @@
 package com.example.accessoriesmanager.view.fragment
 
-import android.app.Activity
 import android.content.Context
 import android.os.Bundle
 import android.util.Log
 import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
+import android.view.inputmethod.InputMethodManager
 import android.widget.Toast
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.appcompat.app.AppCompatDelegate
@@ -18,11 +18,15 @@ import androidx.navigation.fragment.findNavController
 import com.example.accessoriesmanager.R
 import com.example.accessoriesmanager.databinding.FragmentLoginBinding
 import com.example.accessoriesmanager.model.AuthStatus
+import com.example.accessoriesmanager.ui.showSnack
 import com.example.accessoriesmanager.viewmodel.AuthViewModel
 import com.google.android.gms.auth.api.signin.GoogleSignIn
 import com.google.android.gms.auth.api.signin.GoogleSignInClient
 import com.google.android.gms.auth.api.signin.GoogleSignInOptions
+import com.google.android.gms.auth.api.signin.GoogleSignInStatusCodes
 import com.google.android.gms.common.api.ApiException
+import com.google.android.gms.common.api.CommonStatusCodes
+import com.google.android.material.snackbar.Snackbar
 import dagger.hilt.android.AndroidEntryPoint
 import kotlinx.coroutines.flow.collectLatest
 import androidx.core.content.edit
@@ -45,27 +49,36 @@ class LoginFragment : Fragment() {
 
     private val googleSignInLauncher =
         registerForActivityResult(ActivityResultContracts.StartActivityForResult()) { result ->
-            if (result.resultCode == Activity.RESULT_OK) {
-                val task = GoogleSignIn.getSignedInAccountFromIntent(result.data)
-                try {
-                    val account = task.getResult(ApiException::class.java)
-                    val idToken = account.idToken
+            // Google entrega el motivo del fallo dentro de `data`, aunque resultCode no sea OK
+            val data = result.data
+            if (data == null) {
+                showGoogleCancelled()
+                return@registerForActivityResult
+            }
 
-                    if (idToken != null) {
-                        // ✅ Se lo pasamos al ViewModel
-                        authViewModel.loginWithGoogleToken(idToken)
-                    } else {
-                        Toast.makeText(requireContext(), "Token de Google inválido", Toast.LENGTH_SHORT).show()
-                    }
+            try {
+                val idToken = GoogleSignIn.getSignedInAccountFromIntent(data)
+                    .getResult(ApiException::class.java)
+                    .idToken
 
-                } catch (e: ApiException) {
-                    Log.w(TAG, "Google sign in failed", e)
-                    Toast.makeText(requireContext(), "Error al iniciar con Google", Toast.LENGTH_SHORT).show()
+                if (idToken != null) {
+                    // ✅ Se lo pasamos al ViewModel
+                    authViewModel.loginWithGoogleToken(idToken)
+                } else {
+                    Toast.makeText(requireContext(), getString(R.string.token_de_google_invalido), Toast.LENGTH_SHORT).show()
                 }
-            } else {
-                Toast.makeText(requireContext(), "Inicio con Google cancelado", Toast.LENGTH_SHORT).show()
+            } catch (e: ApiException) {
+                Log.w(TAG, "Google sign in failed", e)
+                if (e.statusCode == GoogleSignInStatusCodes.SIGN_IN_CANCELLED) showGoogleCancelled()
+                else authViewModel.onGoogleSignInFailed(
+                    isNetworkError = e.statusCode == CommonStatusCodes.NETWORK_ERROR
+                )
             }
         }
+
+    private fun showGoogleCancelled() {
+        Toast.makeText(requireContext(), getString(R.string.inicio_con_google_cancelado), Toast.LENGTH_SHORT).show()
+    }
 
     override fun onCreateView(
         inflater: LayoutInflater,
@@ -118,15 +131,10 @@ class LoginFragment : Fragment() {
     private fun observeAuthState() {
         viewLifecycleOwner.lifecycleScope.launchWhenStarted {
             authViewModel.status.collectLatest { status ->
-                when (status) {
-                    is AuthStatus.Idle -> Unit
+                setLoading(status is AuthStatus.Loading)
 
-                    is AuthStatus.Loading -> {
-                        // opcional: mostrar loading (progress, deshabilitar botones, etc.)
-                        // Ejemplo:
-                        // binding.loginButton.isEnabled = false
-                        // binding.signupButton.isEnabled = false
-                    }
+                when (status) {
+                    is AuthStatus.Idle, is AuthStatus.Loading -> Unit
 
                     is AuthStatus.Success -> {
                         Toast.makeText(requireContext(), status.message, Toast.LENGTH_SHORT).show()
@@ -135,13 +143,29 @@ class LoginFragment : Fragment() {
                     }
 
                     is AuthStatus.Error -> {
-                        Toast.makeText(requireContext(), status.message, Toast.LENGTH_LONG).show()
-                        // binding.loginButton.isEnabled = true
-                        // binding.signupButton.isEnabled = true
+                        hideKeyboard() // si no, taparía el Snackbar
+                        showSnack(status.message, Snackbar.LENGTH_LONG)
+                        // StateFlow no reemite un valor igual: sin volver a Idle, repetir el mismo
+                        // error (ej. seguir sin internet) no mostraría nada la segunda vez.
+                        authViewModel.resetStatus()
                     }
                 }
             }
         }
+    }
+
+    /** Evita toques repetidos y deja ver que el intento está en curso. */
+    private fun setLoading(loading: Boolean) {
+        binding.loginButton.isEnabled = !loading
+        binding.signupButton.isEnabled = !loading
+        binding.googleSignInButtonId.isEnabled = !loading
+        binding.loginButton.setText(if (loading) R.string.iniciando_sesion else R.string.iniciar_sesion)
+        binding.signupButton.setText(if (loading) R.string.registrando else R.string.registrarse)
+    }
+
+    private fun hideKeyboard() {
+        val imm = requireContext().getSystemService(Context.INPUT_METHOD_SERVICE) as InputMethodManager
+        imm.hideSoftInputFromWindow(binding.root.windowToken, 0)
     }
 
     /* ------------ MODO OSCURO (SE QUEDA EN FRAGMENT) ------------ */
@@ -223,6 +247,7 @@ class LoginFragment : Fragment() {
     /* ------------ LISTENERS (LLAMAN AL VIEWMODEL) ------------ */
 
     private fun signInWithGoogle() {
+        if (!authViewModel.checkConnection()) return
         googleSignInClient.signOut().addOnCompleteListener {
             googleSignInLauncher.launch(googleSignInClient.signInIntent)
         }
@@ -239,7 +264,7 @@ class LoginFragment : Fragment() {
             val password = binding.passwordEditText.text?.toString()?.trim().orEmpty()
 
             if (email.isBlank() || password.isBlank()) {
-                Toast.makeText(requireContext(), "Ingresa correo y contraseña", Toast.LENGTH_SHORT).show()
+                Toast.makeText(requireContext(), getString(R.string.ingresa_correo_y_contrasena), Toast.LENGTH_SHORT).show()
             } else {
                 authViewModel.login(email, password)
             }
@@ -252,17 +277,17 @@ class LoginFragment : Fragment() {
             val confirm = binding.confirmPasswordEditText.text?.toString()?.trim().orEmpty()
 
             if (name.isBlank() || email.isBlank() || password.isBlank() || confirm.isBlank()) {
-                Toast.makeText(requireContext(), "Completa todos los campos", Toast.LENGTH_SHORT).show()
+                Toast.makeText(requireContext(), getString(R.string.completa_todos_los_campos), Toast.LENGTH_SHORT).show()
                 return@setOnClickListener
             }
 
             if (password.length < 6) {
-                Toast.makeText(requireContext(), "La contraseña debe tener al menos 6 caracteres", Toast.LENGTH_SHORT).show()
+                Toast.makeText(requireContext(), getString(R.string.la_contrasena_debe_tener_al_menos), Toast.LENGTH_SHORT).show()
                 return@setOnClickListener
             }
 
             if (password != confirm) {
-                Toast.makeText(requireContext(), "Las contraseñas no coinciden", Toast.LENGTH_SHORT).show()
+                Toast.makeText(requireContext(), getString(R.string.las_contrasenas_no_coinciden), Toast.LENGTH_SHORT).show()
                 return@setOnClickListener
             }
 

@@ -1,5 +1,6 @@
 package com.example.accessoriesmanager.adapter
 
+import com.example.accessoriesmanager.utils.formatMoney
 import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
@@ -10,8 +11,6 @@ import androidx.recyclerview.widget.ListAdapter
 import androidx.recyclerview.widget.RecyclerView
 import com.example.accessoriesmanager.R
 import com.example.accessoriesmanager.model.Headquarter
-import java.text.NumberFormat
-import java.util.Locale
 
 class HeadquarterAdapter(
     private val onView: (Headquarter) -> Unit,
@@ -33,14 +32,15 @@ class HeadquarterAdapter(
         private val tvName = itemView.findViewById<TextView>(R.id.tvHeadquarterName)
         private val tvInc = itemView.findViewById<TextView>(R.id.tvIncrement)
 //        private val btnView = itemView.findViewById<ImageButton>(R.id.btnView)
-        private val btnEdit = itemView.findViewById<ImageButton>(R.id.btnEdit)
+        private val btnEdit = itemView.findViewById<View>(R.id.btnEdit)
         private val btnDelete = itemView.findViewById<ImageButton>(R.id.btnDelete)
 
         fun bind(item: Headquarter) {
             tvName.text = item.name
-            tvInc.text = "Incremento: $ ${
-                NumberFormat.getInstance(Locale("es", "CO")).format(item.increment)
-            }"
+            tvInc.text = itemView.context.getString(
+                R.string.incremento_texto,
+                formatMoney(item.increment.toLong())
+            )
             itemView.setOnClickListener { onEdit(item) }
 //          btnView.setOnClickListener { onView(item) }
             btnEdit.setOnClickListener { onEdit(item) }

@@ -1,5 +1,7 @@
 package com.example.accessoriesmanager.adapter
 
+import com.example.accessoriesmanager.utils.formatMoney
+import com.example.accessoriesmanager.R
 import android.view.LayoutInflater
 import android.view.ViewGroup
 import androidx.recyclerview.widget.DiffUtil
@@ -7,8 +9,6 @@ import androidx.recyclerview.widget.ListAdapter
 import androidx.recyclerview.widget.RecyclerView
 import com.example.accessoriesmanager.databinding.ItemAccessoryRowOpenBinding
 import com.example.accessoriesmanager.model.InstalledAccessory
-import java.text.NumberFormat
-import java.util.Locale
 
 class OpenAccessoriesAdapter :
     ListAdapter<InstalledAccessory, OpenAccessoriesAdapter.VH>(Diff) {
@@ -39,12 +39,10 @@ class OpenAccessoriesAdapter :
         fun bind(item: InstalledAccessory, index: Int) = with(binding) {
             tvIndex.text = index.toString()
             tvName.text = item.name.orEmpty().ifBlank { "-" }
-            tvPrice.text = money(item.price)
-            tvPaid.text = if (item.isPaid) "Sí" else "No"
+            tvPrice.text = formatMoney(item.price)
+            tvPaid.setText(if (item.isPaid) R.string.si_2 else R.string.no)
         }
     }
-
-    private fun money(value: Long): String = "$ ${numberFormatter.format(value)}"
 
     companion object {
         private val Diff = object : DiffUtil.ItemCallback<InstalledAccessory>() {
@@ -55,11 +53,5 @@ class OpenAccessoriesAdapter :
                 old == new
         }
 
-        private val numberFormatter = NumberFormat
-            .getNumberInstance(Locale("es", "CO"))
-            .apply {
-                maximumFractionDigits = 0
-                minimumFractionDigits = 0
-            }
     }
 }

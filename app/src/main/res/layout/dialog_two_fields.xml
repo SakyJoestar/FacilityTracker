@@ -17,7 +17,7 @@
             style="@style/AppInputLayout"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:hint="Campo 1">
+            android:hint="@string/campo_1">
 
             <com.google.android.material.textfield.TextInputEditText
                 android:id="@+id/etField1"
@@ -32,7 +32,7 @@
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:layout_marginTop="12dp"
-            android:hint="Campo 2">
+            android:hint="@string/campo_2">
 
             <com.google.android.material.textfield.TextInputEditText
                 android:id="@+id/etField2"

@@ -13,6 +13,8 @@ import com.example.accessoriesmanager.R
 import com.example.accessoriesmanager.databinding.FragmentHeadquartersBinding
 import com.example.accessoriesmanager.adapter.HeadquarterAdapter
 import com.example.accessoriesmanager.ui.showSnack
+import com.example.accessoriesmanager.ui.markDestructive
+import com.example.accessoriesmanager.ui.tintedIcon
 import dagger.hilt.android.AndroidEntryPoint
 
 @AndroidEntryPoint
@@ -61,6 +63,12 @@ class HeadquartersFragment : Fragment() {
                 adapter.submitList(list)
             }
         }
+
+        viewLifecycleOwner.lifecycleScope.launchWhenStarted {
+            viewModel.error.collect { msg ->
+                msg?.let { showSnack(it) }
+            }
+        }
     }
 
     override fun onDestroyView() {
@@ -71,18 +79,20 @@ class HeadquartersFragment : Fragment() {
 
     private fun showDeleteDialog(id: String) {
         androidx.appcompat.app.AlertDialog.Builder(requireContext())
-            .setTitle("Eliminar sede")
-            .setMessage("¿Quieres eliminar la sede?")
-            .setPositiveButton("Sí") { _, _ ->
+            .setTitle(getString(R.string.eliminar_sede))
+            .setIcon(requireContext().tintedIcon(R.drawable.ic_delete, R.color.error))
+            .setMessage(getString(R.string.quieres_eliminar_la_sede))
+            .setPositiveButton(getString(R.string.eliminar)) { _, _ ->
                 viewModel.delete(id)
                 showDeletedMessage()
             }
-            .setNegativeButton("No", null)
+            .setNegativeButton(getString(R.string.cancelar), null)
             .show()
+            .markDestructive()
     }
 
     private fun showDeletedMessage() {
-        showSnack("Sede eliminada ✅")
+        showSnack(getString(R.string.sede_eliminada))
     }
 
 }

@@ -2,11 +2,9 @@
 <resources>
     <!-- PRIMARIO (botones, acciones) -->
     <color name="primary">#F59E0B</color>          <!-- Anaranjado cálido -->
-    <color name="primary_light">#FDBA74</color>    <!-- Hover / estados suaves -->
     <color name="primary_dark">#D97706</color>     <!-- Variante más fuerte -->
 
     <!-- COMPLEMENTARIO SUAVE (resaltados suaves, chips, badges) -->
-    <color name="accent_soft">#FDE68A</color>      <!-- Amarillo suave -->
 
     <!-- FONDOS -->
     <color name="background">#FFFFFF</color>       <!-- Fondo principal -->
@@ -20,20 +18,44 @@
 
     <!-- ESTADOS -->
     <color name="success">#22C55E</color>
-    <color name="warning">#F59E0B</color>          <!-- Reutiliza el primario -->
     <color name="error">#EF4444</color>
     <color name="info">#0284C7</color>
 
     <!-- Container -->
-    <color name="edit_text">#FFFFFF</color>
 
-    <color name="red">#C60303</color>
-    <color name="summary_blue">#0D47A1</color>
 
     <color name="inst_paid_bg">#1B5E20</color>
     <color name="inst_incomplete_bg">#F9A825</color>
     <color name="inst_unpaid_bg">#8E2424</color>
-    <color name="buttons_installation_cards">#E0E0E0</color>
 
-    <color name="card_bg">#A2A0A0</color>
+
+    <color name="splash_background">#FFFFFF</color>
+
+    <!-- Etiquetas de estado (fondo suave + texto oscuro del mismo tono) -->
+    <color name="status_paid_bg">#EAF3DE</color>
+    <color name="status_paid_text">#27500A</color>
+    <color name="status_info_bg">#E6F1FB</color>
+    <color name="status_info_text">#0C447C</color>
+
+    <!-- Texto de estado sobre la tarjeta (franja y "· No pagado") -->
+    <color name="status_paid_fg">#3B6D11</color>
+    <color name="status_partial_fg">#854F0B</color>
+    <color name="status_unpaid_fg">#A32D2D</color>
+    <color name="divider">#E2E2E2</color>
+
+    <!-- Bloque superior de Instalaciones (estilo C): siempre oscuro, en claro y en oscuro -->
+    <color name="hero_bg">#1F2937</color>
+    <color name="hero_text">#F9FAFB</color>
+    <color name="hero_text_secondary">#D1D5DB</color>
+    <color name="hero_paid">#97C459</color>
+    <color name="hero_partial">#FAC775</color>
+    <color name="hero_unpaid">#F09595</color>
+
+    <!-- Modales -->
+    <color name="dialog_bg">#FFFFFF</color>
+    <color name="chip_selected_bg">#FEF3E2</color>
+    <color name="chip_selected_text">#854F0B</color>
+    <color name="chip_stroke">#D1D5DB</color>
+    <!-- Línea bajo la barra superior -->
+    <color name="toolbar_divider">#374151</color>
 </resources>

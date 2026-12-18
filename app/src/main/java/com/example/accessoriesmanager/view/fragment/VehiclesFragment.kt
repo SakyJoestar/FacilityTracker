@@ -12,6 +12,8 @@ import com.example.accessoriesmanager.R
 import com.example.accessoriesmanager.databinding.FragmentVehiclesBinding
 import com.example.accessoriesmanager.adapter.VehicleAdapter
 import com.example.accessoriesmanager.ui.showSnack
+import com.example.accessoriesmanager.ui.markDestructive
+import com.example.accessoriesmanager.ui.tintedIcon
 import com.example.accessoriesmanager.viewmodel.VehicleViewModel
 import dagger.hilt.android.AndroidEntryPoint
 
@@ -64,6 +66,12 @@ class VehiclesFragment : Fragment() {
                 adapter.submitList(list)
             }
         }
+
+        viewLifecycleOwner.lifecycleScope.launchWhenStarted {
+            viewModel.error.collect { msg ->
+                msg?.let { showSnack(it) }
+            }
+        }
     }
 
     override fun onDestroyView() {
@@ -74,17 +82,19 @@ class VehiclesFragment : Fragment() {
 
     private fun showDeleteDialog(id: String) {
         androidx.appcompat.app.AlertDialog.Builder(requireContext())
-            .setTitle("Eliminar vehículo")
-            .setMessage("¿Quieres eliminar el vehículo?")
-            .setPositiveButton("Sí") { _, _ ->
+            .setTitle(getString(R.string.eliminar_vehiculo))
+            .setIcon(requireContext().tintedIcon(R.drawable.ic_delete, R.color.error))
+            .setMessage(getString(R.string.quieres_eliminar_el_vehiculo))
+            .setPositiveButton(getString(R.string.eliminar)) { _, _ ->
                 viewModel.delete(id)
                 showDeletedMessage()
             }
-            .setNegativeButton("No", null)
+            .setNegativeButton(getString(R.string.cancelar), null)
             .show()
+            .markDestructive()
     }
 
     private fun showDeletedMessage() {
-        showSnack("Vehículo eliminado ✅")
+        showSnack(getString(R.string.vehiculo_eliminado))
     }
 }

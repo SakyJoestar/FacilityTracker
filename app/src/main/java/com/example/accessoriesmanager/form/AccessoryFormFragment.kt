@@ -12,6 +12,7 @@ import androidx.lifecycle.repeatOnLifecycle
 import androidx.navigation.fragment.findNavController
 import com.example.accessoriesmanager.R
 import com.example.accessoriesmanager.databinding.FragmentFormBaseBinding
+import com.example.accessoriesmanager.ui.FormUiState
 import com.example.accessoriesmanager.ui.ThousandsSeparatorTextWatcher
 import com.example.accessoriesmanager.ui.showSnack
 import com.example.accessoriesmanager.viewmodel.AccessoryFormViewModel
@@ -37,6 +38,8 @@ class AccessoryFormFragment : Fragment(R.layout.fragment_form_base) {
         super.onViewCreated(view, savedInstanceState)
 
         _binding = FragmentFormBaseBinding.bind(view)
+        // Segundo getString(R.string.guardar), en la barra superior, por si el teclado tapa el de abajo
+        addToolbarSaveAction(binding.btnSave)
 
         // Inflar campos específicos
         layoutInflater.inflate(
@@ -61,7 +64,7 @@ class AccessoryFormFragment : Fragment(R.layout.fragment_form_base) {
         val isEditMode = !editId.isNullOrBlank()
 
         setTitles(isEditMode)
-        binding.btnSave.text = if (isEditMode) "Actualizar" else "Guardar"
+        binding.btnSave.text = if (isEditMode) getString(R.string.actualizar) else getString(R.string.guardar)
 
         // Cargar si es edición (desde VM)
         if (isEditMode) {
@@ -94,35 +97,32 @@ class AccessoryFormFragment : Fragment(R.layout.fragment_form_base) {
             viewLifecycleOwner.repeatOnLifecycle(Lifecycle.State.STARTED) {
                 viewModel.state.collect { state ->
                     when (state) {
-                        is AccessoryFormViewModel.UiState.Idle -> {
+                        is FormUiState.Idle -> {
                             binding.btnSave.isEnabled = true
                             binding.btnSave.text = normalText
                         }
 
-                        is AccessoryFormViewModel.UiState.Checking -> {
+                        is FormUiState.Checking -> {
                             binding.btnSave.isEnabled = false
-                            binding.btnSave.text = "Verificando..."
+                            binding.btnSave.text = getString(R.string.verificando)
                         }
 
-                        is AccessoryFormViewModel.UiState.Saving -> {
+                        is FormUiState.Saving -> {
                             binding.btnSave.isEnabled = false
                             binding.btnSave.text =
-                                if (isEditMode) "Actualizando..." else "Guardando..."
+                                if (isEditMode) getString(R.string.actualizando) else getString(R.string.guardando)
                         }
 
-                        is AccessoryFormViewModel.UiState.NameError -> {
-                            etName.error = state.msg
+                        is FormUiState.FieldError -> {
+                            when (state.field) {
+                                "name" -> etName.error = state.msg
+                                "price" -> etPrice.error = state.msg
+                            }
                             binding.btnSave.isEnabled = true
                             binding.btnSave.text = normalText
                         }
 
-                        is AccessoryFormViewModel.UiState.PriceError -> {
-                            etPrice.error = state.msg
-                            binding.btnSave.isEnabled = true
-                            binding.btnSave.text = normalText
-                        }
-
-                        is AccessoryFormViewModel.UiState.Success -> {
+                        is FormUiState.Success -> {
                             showSnack(state.msg)
                             hideKeyboard()
 
@@ -137,7 +137,7 @@ class AccessoryFormFragment : Fragment(R.layout.fragment_form_base) {
                             binding.btnSave.text = normalText
                         }
 
-                        is AccessoryFormViewModel.UiState.Error -> {
+                        is FormUiState.Error -> {
                             showSnack(state.msg)
                             binding.btnSave.isEnabled = true
                             binding.btnSave.text = normalText
@@ -170,9 +170,9 @@ class AccessoryFormFragment : Fragment(R.layout.fragment_form_base) {
     }
 
     private fun setTitles(isEdit: Boolean) {
-        binding.tvFormTitle.text = if (isEdit) "Editar accesorio" else "Nuevo accesorio"
+        binding.tvFormTitle.text = if (isEdit) getString(R.string.editar_accesorio) else getString(R.string.nuevo_accesorio)
         (requireActivity() as? AppCompatActivity)?.supportActionBar?.title =
-            if (isEdit) "Editar accesorio" else "Nuevo accesorio"
+            if (isEdit) getString(R.string.editar_accesorio) else getString(R.string.nuevo_accesorio)
     }
 
     private fun hideKeyboard() {
