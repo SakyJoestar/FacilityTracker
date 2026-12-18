@@ -16,7 +16,11 @@ import com.example.accessoriesmanager.databinding.AppBarMainBinding
 import com.example.accessoriesmanager.databinding.ActivityMainBinding
 import com.example.accessoriesmanager.ui.QuickMenu
 import com.example.accessoriesmanager.ui.ThemePreference
-import com.example.accessoriesmanager.ui.tintedIcon
+import com.example.accessoriesmanager.ui.OnboardingPrefs
+import com.example.accessoriesmanager.ui.TourOverlay
+import com.example.accessoriesmanager.ui.TourStep
+import com.example.accessoriesmanager.ui.showTooltip
+import androidx.recyclerview.widget.RecyclerView
 import com.example.accessoriesmanager.viewmodel.MainUiViewModel
 import com.google.firebase.auth.FirebaseAuth
 import dagger.hilt.android.AndroidEntryPoint
@@ -26,6 +30,7 @@ import androidx.lifecycle.lifecycleScope
 import androidx.lifecycle.repeatOnLifecycle
 import com.example.accessoriesmanager.sync.SyncManager
 import com.example.accessoriesmanager.sync.SyncStatus
+import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.launch
 import javax.inject.Inject
 
@@ -39,6 +44,7 @@ class MainActivity : AppCompatActivity() {
 
     private var quickMenuDialog: AlertDialog? = null
     private var toolsMenuOpen = false
+    private var tour: TourOverlay? = null
 
     private val mainUi: MainUiViewModel by viewModels()
 
@@ -88,7 +94,8 @@ class MainActivity : AppCompatActivity() {
         // ---------- SINCRONIZACIÓN (ícono de la barra) ----------
         lifecycleScope.launch {
             repeatOnLifecycle(Lifecycle.State.STARTED) {
-                syncManager.status.collect { renderSyncIcon(it) }
+                combine(syncManager.status, syncManager.pendingCount) { status, pending -> status to pending }
+                    .collect { (status, pending) -> renderSyncIcon(status, pending) }
             }
         }
         binding.btnSync.setOnClickListener { showSyncMessage() }
@@ -199,6 +206,8 @@ class MainActivity : AppCompatActivity() {
                     supportActionBar?.setDisplayHomeAsUpEnabled(
                         destination.id !in rootDestinations
                     )
+
+                    if (destination.id == R.id.installationsFragment) startMainTourIfNeeded()
                 }
             }
         }
@@ -231,13 +240,16 @@ class MainActivity : AppCompatActivity() {
         }
     }
 
-    /** Ícono según el estado: verde sincronizado, naranja sin conexión, rojo con errores. */
-    private fun renderSyncIcon(status: SyncStatus) {
-        val (icon, color) = when (status) {
-            SyncStatus.Synced -> R.drawable.ic_sync_done to R.color.hero_paid
-            SyncStatus.Syncing -> R.drawable.ic_sync_syncing to R.color.hero_text
-            SyncStatus.Offline -> R.drawable.ic_sync_offline to R.color.hero_partial
-            is SyncStatus.Error -> R.drawable.ic_sync_error to R.color.hero_unpaid
+    /**
+     * Nube verde si no queda nada por subir; nube rota si hay cambios pendientes (naranja sin
+     * internet, roja si fallaron al enviarse); nube con flecha mientras sincroniza.
+     */
+    private fun renderSyncIcon(status: SyncStatus, pending: Int) {
+        val (icon, color) = when {
+            status is SyncStatus.Syncing -> R.drawable.ic_cloud_upload to R.color.hero_text
+            pending == 0 -> R.drawable.ic_cloud_done to R.color.hero_paid
+            status is SyncStatus.Error -> R.drawable.ic_cloud_off to R.color.hero_unpaid
+            else -> R.drawable.ic_cloud_off to R.color.hero_partial
         }
         binding.btnSync.setImageResource(icon)
         binding.btnSync.imageTintList = getColorStateList(color)
@@ -252,15 +264,12 @@ class MainActivity : AppCompatActivity() {
             val pending = syncManager.unsyncedCount()
             val message = if (pending == 0) getString(R.string.sync_todo_sincronizado)
             else resources.getQuantityString(R.plurals.sync_faltan_cambios, pending, pending)
-            AlertDialog.Builder(this@MainActivity)
-                .setTitle(R.string.sync_titulo)
-                .setIcon(
-                    if (pending == 0) tintedIcon(R.drawable.ic_sync_done, R.color.success)
-                    else tintedIcon(R.drawable.ic_sync_offline, R.color.primary)
-                )
-                .setMessage(message)
-                .setPositiveButton(R.string.entendido, null)
-                .show()
+            // Cuadrito bajo el ícono que se va solo, para no interrumpir (pedido del usuario)
+            binding.btnSync.showTooltip(
+                message,
+                icon = if (pending == 0) R.drawable.ic_cloud_done else R.drawable.ic_cloud_off,
+                iconColor = if (pending == 0) R.color.success else R.color.primary
+            )
         }
     }
 
@@ -303,6 +312,40 @@ class MainActivity : AppCompatActivity() {
         }
     }
 
+    // ---------- TUTORIAL ----------
+    /**
+     * La primera vez que se llega a Instalaciones (o después de "Ver el tutorial de nuevo" en
+     * Configuración) recorre la pantalla principal. Espera un momento para que la pantalla termine
+     * de dibujarse; si en ese tiempo el usuario se fue a otra, no se muestra.
+     */
+    private fun startMainTourIfNeeded() {
+        if (tour != null || OnboardingPrefs.isSeen(this, OnboardingPrefs.MAIN)) return
+        binding.root.postDelayed({
+            if (tour != null || isFinishing) return@postDelayed
+            if (navController.currentDestination?.id != R.id.installationsFragment) return@postDelayed
+            if (OnboardingPrefs.isSeen(this, OnboardingPrefs.MAIN)) return@postDelayed
+            tour = TourOverlay.start(this, mainTourSteps()) {
+                tour = null
+                OnboardingPrefs.markSeen(this, OnboardingPrefs.MAIN)
+            }
+        }, TOUR_DELAY_MS)
+    }
+
+    private fun mainTourSteps(): List<TourStep> = listOf(
+        TourStep(R.string.tour_bienvenida_titulo, R.string.tour_bienvenida_texto),
+        TourStep(R.string.tour_secciones_titulo, R.string.tour_secciones_texto) { content.bottomNav },
+        TourStep(R.string.tour_resumen_titulo, R.string.tour_resumen_texto) { findViewById(R.id.cardSummary) },
+        TourStep(R.string.tour_corte_titulo, R.string.tour_corte_texto) { findViewById(R.id.rowCutoff) },
+        TourStep(R.string.tour_buscar_titulo, R.string.tour_buscar_texto) { findViewById(R.id.rowSearchFilter) },
+        // Solo si hay al menos una instalación en la lista
+        TourStep(R.string.tour_tarjeta_titulo, R.string.tour_tarjeta_texto) {
+            findViewById<RecyclerView>(R.id.rvInstallations)?.getChildAt(0)
+        },
+        TourStep(R.string.tour_nube_titulo, R.string.tour_nube_texto) { binding.btnSync },
+        TourStep(R.string.tour_herramientas_titulo, R.string.tour_herramientas_texto) { content.fabTools },
+        TourStep(R.string.tour_crear_titulo, R.string.tour_crear_texto) { content.fabAdd }
+    )
+
     // ---------- UI HELPERS ----------
     private fun toggleFabToClose(isOpen: Boolean) {
         content.fabAdd.setImageResource(
@@ -324,6 +367,10 @@ class MainActivity : AppCompatActivity() {
         content.fabCutoffs.visibility = if (open) View.VISIBLE else View.GONE
         content.fabTools.setImageResource(if (open) R.drawable.ic_close else R.drawable.ic_tools)
         content.fabTools.contentDescription = getString(if (open) R.string.close else R.string.tools)
+    }
+
+    private companion object {
+        const val TOUR_DELAY_MS = 900L
     }
 
     private fun showExitDialog() {
