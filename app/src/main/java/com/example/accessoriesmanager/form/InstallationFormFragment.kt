@@ -40,7 +40,12 @@ import com.google.android.material.textfield.TextInputEditText
 import com.google.android.material.textfield.TextInputLayout
 import com.google.firebase.Timestamp
 import dagger.hilt.android.AndroidEntryPoint
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.combine
+import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.launch
+import com.example.accessoriesmanager.model.filterByPrefixes
+import com.example.accessoriesmanager.model.matchesVehiclePrefixes
 import java.util.Calendar
 import com.example.accessoriesmanager.ui.OnboardingPrefs
 import com.example.accessoriesmanager.ui.TourOverlay
@@ -64,7 +69,14 @@ class InstallationFormFragment : Fragment(R.layout.fragment_form_base) {
     private var currentAccessories: List<InstalledAccessory> = emptyList()
 
     // ✅ ids opcionales (solo si selecciona del catálogo)
-    private var selectedHqId: String? = null
+    // Como flujo, para que la lista de vehículos se vuelva a filtrar al cambiar de sede
+    private val selectedHqIdFlow = MutableStateFlow<String?>(null)
+    private var selectedHqId: String?
+        get() = selectedHqIdFlow.value
+        set(value) { selectedHqIdFlow.value = value }
+
+    /** Última sede elegida o cargada: volver a elegir la misma no debe quitar el vehículo. */
+    private var lastHqId: String? = null
     private var selectedVehicleId: String? = null
 
     private lateinit var etIncrement: TextInputEditText
@@ -173,10 +185,12 @@ class InstallationFormFragment : Fragment(R.layout.fragment_form_base) {
             accessoryViewModel = accessoryViewModel,
             headquarterViewModel = headquarterViewModel,
             vehicleViewModel = vehicleViewModel,
+            // Primero el texto y después el id: al cambiar el texto, el campo borra el id (lo toma
+            // como escrito a mano) y la instalación quedaría sin enlace al catálogo.
             onHeadquarterCreated = { hq ->
+                actHeadquarter.setText(hq.name.orEmpty(), false)
                 selectedHqId = hq.id
                 viewModel.setHeadquarterSelection(hq.id, hq.name.orEmpty())
-                actHeadquarter.setText(hq.name.orEmpty(), false)
 
                 val inc = (hq.increment ?: 0).toLong()
                 setTextSafely(etIncrement, InstallationTotalsCalculator.formatMoneyDots(inc))
@@ -184,10 +198,10 @@ class InstallationFormFragment : Fragment(R.layout.fragment_form_base) {
                 totalsController.update(currentAccessories)
             },
             onVehicleCreated = { v ->
-                selectedVehicleId = v.id
                 val label = "${v.make} - ${v.model}"
-                viewModel.setVehicleSelection(v.id, label)
                 actVehicle.setText(label, false)
+                selectedVehicleId = v.id
+                viewModel.setVehicleSelection(v.id, label)
             }
         )
 
@@ -203,6 +217,14 @@ class InstallationFormFragment : Fragment(R.layout.fragment_form_base) {
                 setTextSafely(etIncrement, InstallationTotalsCalculator.formatMoneyDots(inc))
 
                 totalsController.update(currentAccessories)
+
+                // El vehículo ya elegido no es de los que usa la sede nueva: se quita
+                val vehicle = actVehicle.text?.toString().orEmpty()
+                if (hq.id != lastHqId && vehicle.isNotBlank() && !matchesVehiclePrefixes(vehicle, hq.vehiclePrefixes)) {
+                    actVehicle.setText("", false)
+                    showSnack(getString(R.string.vehiculo_quitado))
+                }
+                lastHqId = hq.id
             }
         )
 
@@ -525,6 +547,7 @@ class InstallationFormFragment : Fragment(R.layout.fragment_form_base) {
                     actHeadquarter.setText(hqLabel, false)
 
                     selectedHqId = installation.headquarterId
+                    lastHqId = installation.headquarterId
                     viewModel.setHeadquarterId(selectedHqId)
                     viewModel.setHeadquarterLabel(hqLabel.ifBlank { null })
 
@@ -553,7 +576,22 @@ class InstallationFormFragment : Fragment(R.layout.fragment_form_base) {
 
                 createController.observeCreateEvents(this)
                 headquarterDropdown.observe(this, headquarterViewModel.items)
-                vehicleDropdown.observe(this, vehicleViewModel.items)
+
+                // Solo los vehículos que usa la sede elegida; sin sede o sin filtro, todos
+                val vehiclePrefixes = combine(headquarterViewModel.items, selectedHqIdFlow) { hqs, hqId ->
+                    hqs.firstOrNull { hqId != null && it.id == hqId }?.vehiclePrefixes.orEmpty()
+                }.distinctUntilChanged()
+                vehicleDropdown.observe(
+                    this,
+                    combine(vehicleViewModel.items, vehiclePrefixes) { all, prefixes -> all.filterByPrefixes(prefixes) }
+                )
+                launch {
+                    vehiclePrefixes.collect { prefixes ->
+                        tilVehicle.helperText =
+                            if (prefixes.isEmpty()) null
+                            else getString(R.string.mostrando_solo, prefixes.joinToString(", "))
+                    }
+                }
 
                 launch {
                     accessoryViewModel.items.collect { list ->

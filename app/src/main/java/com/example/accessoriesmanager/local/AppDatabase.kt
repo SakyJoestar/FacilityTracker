@@ -3,6 +3,8 @@ package com.example.accessoriesmanager.local
 import androidx.room.Database
 import androidx.room.RoomDatabase
 import androidx.room.TypeConverters
+import androidx.room.migration.Migration
+import androidx.sqlite.db.SupportSQLiteDatabase
 import com.example.accessoriesmanager.local.converter.Converters
 import com.example.accessoriesmanager.local.dao.AccessoryDao
 import com.example.accessoriesmanager.local.dao.HeadquarterDao
@@ -23,7 +25,7 @@ import com.example.accessoriesmanager.local.entity.VehicleEntity
         InstallationEntity::class,
         PendingOperationEntity::class
     ],
-    version = 1,
+    version = 2,
     exportSchema = false
 )
 @TypeConverters(Converters::class)
@@ -33,4 +35,16 @@ abstract class AppDatabase : RoomDatabase() {
     abstract fun headquarterDao(): HeadquarterDao
     abstract fun installationDao(): InstallationDao
     abstract fun pendingOperationDao(): PendingOperationDao
+
+    companion object {
+        /**
+         * Agrega el filtro de vehículos de cada sede. Es una migración y no un borrado de la base
+         * porque ahí están los cambios que todavía no se han subido (pending_operations).
+         */
+        val MIGRATION_1_2 = object : Migration(1, 2) {
+            override fun migrate(db: SupportSQLiteDatabase) {
+                db.execSQL("ALTER TABLE headquarters ADD COLUMN vehiclePrefixes TEXT")
+            }
+        }
+    }
 }
