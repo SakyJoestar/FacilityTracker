@@ -12,7 +12,9 @@ data class HeadquarterEntity(
     val name: String?,
     val increment: Int,
     val createdAt: Long?,
-    val updatedAt: Long?
+    val updatedAt: Long?,
+    /** Desde la versión 2 de la base; null en las sedes guardadas antes. */
+    val vehiclePrefixes: List<String>? = null
 )
 
 fun Headquarter.toEntity(): HeadquarterEntity = HeadquarterEntity(
@@ -20,7 +22,8 @@ fun Headquarter.toEntity(): HeadquarterEntity = HeadquarterEntity(
     name = name,
     increment = increment,
     createdAt = createdAt?.toDate()?.time,
-    updatedAt = updatedAt?.toDate()?.time
+    updatedAt = updatedAt?.toDate()?.time,
+    vehiclePrefixes = vehiclePrefixes
 )
 
 fun HeadquarterEntity.toModel(): Headquarter = Headquarter(
@@ -28,5 +31,6 @@ fun HeadquarterEntity.toModel(): Headquarter = Headquarter(
     name = name,
     increment = increment,
     createdAt = createdAt?.let { Timestamp(Date(it)) },
-    updatedAt = updatedAt?.let { Timestamp(Date(it)) }
+    updatedAt = updatedAt?.let { Timestamp(Date(it)) },
+    vehiclePrefixes = vehiclePrefixes.orEmpty()
 )

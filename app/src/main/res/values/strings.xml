@@ -318,4 +318,13 @@
     <string name="tour_form_fotos_texto">Toma fotos o elígelas de la galería como respaldo del trabajo.</string>
     <string name="tour_form_guardar_titulo">Guardar</string>
     <string name="tour_form_guardar_texto">Guarda con este botón o con Guardar en la barra de arriba, por si el teclado tapa este.</string>
+
+    <!-- Filtro de vehículos por sede -->
+    <string name="vehiculos_que_empiezan_por">Vehículos que empiezan por</string>
+    <string name="filtro_vehiculos_ayuda">Al crear una instalación en esta sede solo saldrán los que marques.</string>
+    <string name="todos_los_vehiculos">Todos los vehículos</string>
+    <string name="agregar_filtro_hint">Agregar otra (ej. Ford)</string>
+    <string name="agregar_filtro">Agregar filtro</string>
+    <string name="mostrando_solo">Solo %1$s</string>
+    <string name="vehiculo_quitado">Se quitó el vehículo porque no es de esta sede</string>
 </resources>
