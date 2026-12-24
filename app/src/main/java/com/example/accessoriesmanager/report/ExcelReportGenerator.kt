@@ -202,7 +202,7 @@ class ExcelReportGenerator @Inject constructor(
     private fun statusLabel(inst: Installation): String = when {
         inst.isPaidState() -> "Pagado"
         inst.isUnpaidState() -> "No pagado"
-        inst.isPartialState() -> "Parcial"
+        inst.isPartialState() -> "Incompleto"
         else -> inst.state.orEmpty()
     }
 

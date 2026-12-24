@@ -72,16 +72,16 @@ class HeadquarterFormViewModel @Inject constructor(
 
         val increment = incrementRaw?.trim()?.toIntOrNull()
         if (increment == null) {
-            _state.value = FormUiState.FieldError("increment", "Incremento inválido")
+            _state.value = FormUiState.FieldError("increment", "Escribe un incremento válido")
             return
         }
         if (increment < 0) {
-            _state.value = FormUiState.FieldError("increment", "Debe ser >= 0")
+            _state.value = FormUiState.FieldError("increment", "El incremento no puede ser negativo")
             return
         }
 
         if (name.isBlank()) {
-            _state.value = FormUiState.FieldError("name", "Obligatorio")
+            _state.value = FormUiState.FieldError("name", "El nombre es obligatorio")
             return
         }
 
@@ -116,18 +116,17 @@ class HeadquarterFormViewModel @Inject constructor(
 
                 _state.value = FormUiState.Success(
                     if (id.isNullOrBlank())
-                        "Sede guardada correctamente ✅"
+                        "Sede guardada"
                     else
-                        "Sede actualizada ✅"
+                        "Sede actualizada"
                 )
 
                 delay(300) // 👈 demora suave
                 _closeScreen.tryEmit(Unit)
 
             } catch (e: Exception) {
-                _state.value = FormUiState.Error(
-                    e.message ?: "Error guardando sede"
-                )
+                android.util.Log.e("HEADQUARTER_FORM", "Error guardando sede", e)
+                _state.value = FormUiState.Error("No se pudo guardar la sede")
             }
         }
     }
@@ -149,7 +148,8 @@ class HeadquarterFormViewModel @Inject constructor(
                 _state.value = FormUiState.Error("No se encontró la sede")
             }
         } catch (e: Exception) {
-            _state.value = FormUiState.Error("Error cargando sede")
+            android.util.Log.e("HEADQUARTER_FORM", "Error cargando sede", e)
+            _state.value = FormUiState.Error("No se pudo cargar la sede")
         }
     }
 

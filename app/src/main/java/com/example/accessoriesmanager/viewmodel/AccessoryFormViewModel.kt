@@ -1,5 +1,6 @@
 package com.example.accessoriesmanager.viewmodel
 
+import android.util.Log
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.example.accessoriesmanager.model.Accessory
@@ -35,7 +36,10 @@ class AccessoryFormViewModel @Inject constructor(
         viewModelScope.launch {
             runCatching { repository.getById(id) }
                 .onSuccess { _form.value = it }
-                .onFailure { _state.value = FormUiState.Error(it.message ?: "Error cargando accesorio") }
+                .onFailure {
+                    Log.e(TAG, "Error cargando accesorio", it)
+                    _state.value = FormUiState.Error("No se pudo cargar el accesorio")
+                }
         }
     }
 
@@ -56,7 +60,7 @@ class AccessoryFormViewModel @Inject constructor(
 
             val price = priceText.toLongOrNull()
             if (price == null) {
-                _state.value = FormUiState.FieldError("price", "Precio inválido")
+                _state.value = FormUiState.FieldError("price", "Escribe un precio válido")
                 return@launch
             }
             if (price <= 0L) {
@@ -74,7 +78,8 @@ class AccessoryFormViewModel @Inject constructor(
                     repository.existsByNameExcludingId(name, id)
                 }
             }.getOrElse {
-                _state.value = FormUiState.Error(it.message ?: "Error verificando duplicados")
+                Log.e(TAG, "Error verificando duplicados", it)
+                _state.value = FormUiState.Error("No se pudo guardar el accesorio")
                 return@launch
             }
 
@@ -102,21 +107,24 @@ class AccessoryFormViewModel @Inject constructor(
 
             if (result.isSuccess) {
                 _state.value = FormUiState.Success(
-                    if (id.isNullOrBlank()) "Accesorio guardado ✅" else "Accesorio actualizado ✅"
+                    if (id.isNullOrBlank()) "Accesorio guardado" else "Accesorio actualizado"
                 )
 
                 delay(300) // 👈 demora suave para que se vea el mensaje
                 _closeScreen.tryEmit(Unit)
 
             } else {
-                _state.value = FormUiState.Error(
-                    result.exceptionOrNull()?.message ?: "Error guardando accesorio"
-                )
+                Log.e(TAG, "Error guardando accesorio", result.exceptionOrNull())
+                _state.value = FormUiState.Error("No se pudo guardar el accesorio")
             }
         }
     }
 
     fun resetState() {
         _state.value = FormUiState.Idle
+    }
+
+    private companion object {
+        const val TAG = "ACCESSORY_FORM"
     }
 }

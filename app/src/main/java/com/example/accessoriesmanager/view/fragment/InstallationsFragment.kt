@@ -238,9 +238,9 @@ class InstallationsFragment : Fragment() {
                     summary.tvPagadoValue.text = formatMoney(s.totalPaid)
                     summary.tvNoPagadoValue.text = formatMoney(s.totalUnpaid)
 
-                    summary.tvPagadasCount.text = s.paidCount.toString()
-                    summary.tvIncompletasCount.text = s.partialCount.toString()
-                    summary.tvNoPagadasCount.text = s.unpaidCount.toString()
+                    summary.tvPagadasCount.text = resources.getQuantityString(R.plurals.pagadas_count, s.paidCount, s.paidCount)
+                    summary.tvIncompletasCount.text = resources.getQuantityString(R.plurals.incompletas_count, s.partialCount, s.partialCount)
+                    summary.tvNoPagadasCount.text = resources.getQuantityString(R.plurals.no_pagadas_count, s.unpaidCount, s.unpaidCount)
                 }
             }
         }
@@ -294,7 +294,8 @@ class InstallationsFragment : Fragment() {
         // Cualquier filtro distinto al de por defecto (fecha o estado) tiene que quedar a la vista
         val activeFilters = listOfNotNull(
             filterLabel(filter).takeIf { filter !is DateFilterUi.UseCutoff },
-            status.takeIf { it != statusOptions.first() }
+            // El nombre que se ve en los botones de estado, no el valor interno
+            statusChoices().firstOrNull { it.second == status && status != statusOptions.first() }?.first
         )
         binding.rowActiveFilter.isVisible = activeFilters.isNotEmpty()
         binding.tvActiveFilter.text = getString(R.string.viendo_filtros, activeFilters.joinToString(" · "))
@@ -465,7 +466,7 @@ class InstallationsFragment : Fragment() {
         androidx.appcompat.app.AlertDialog.Builder(requireContext())
             .setTitle(title)
             .setMessage(message)
-            .setPositiveButton(getString(R.string.si_2)) { _, _ ->
+            .setPositiveButton(getString(R.string.si)) { _, _ ->
                 viewModel.markAllAccessoriesPaid(id, targetPaid)
             }
             .setNegativeButton(getString(R.string.no), null)

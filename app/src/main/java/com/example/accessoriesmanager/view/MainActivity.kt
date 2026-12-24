@@ -148,21 +148,21 @@ class MainActivity : AppCompatActivity() {
                 R.id.headquarterFormFragment -> {
                     hideMainUi()
                     binding.appBar.visibility = View.VISIBLE
-                    supportActionBar?.title = getString(R.string.nueva_sede_2)
+                    supportActionBar?.title = getString(R.string.nueva_sede)
                     supportActionBar?.setDisplayHomeAsUpEnabled(true)
                 }
 
                 R.id.vehicleFormFragment -> {
                     hideMainUi()
                     binding.appBar.visibility = View.VISIBLE
-                    supportActionBar?.title = getString(R.string.nuevo_vehiculo_2)
+                    supportActionBar?.title = getString(R.string.nuevo_vehiculo)
                     supportActionBar?.setDisplayHomeAsUpEnabled(true)
                 }
 
                 R.id.accessoryFormFragment -> {
                     hideMainUi()
                     binding.appBar.visibility = View.VISIBLE
-                    supportActionBar?.title = getString(R.string.nuevo_accesorio_2)
+                    supportActionBar?.title = getString(R.string.nuevo_accesorio)
                     supportActionBar?.setDisplayHomeAsUpEnabled(true)
                 }
 
@@ -183,7 +183,7 @@ class MainActivity : AppCompatActivity() {
                 R.id.installationFormFragment -> {
                     hideMainUi()
                     binding.appBar.visibility = View.VISIBLE
-                    supportActionBar?.title = getString(R.string.nueva_instalacion_2)
+                    supportActionBar?.title = getString(R.string.nueva_instalacion)
                     supportActionBar?.setDisplayHomeAsUpEnabled(true)
                 }
 
@@ -377,7 +377,7 @@ class MainActivity : AppCompatActivity() {
         AlertDialog.Builder(this)
             .setTitle(getString(R.string.salir_de_la_aplicacion))
             .setMessage(getString(R.string.deseas_cerrar_la_app))
-            .setPositiveButton(getString(R.string.si_2)) { _, _ -> finish() }
+            .setPositiveButton(getString(R.string.si)) { _, _ -> finish() }
             .setNegativeButton(getString(R.string.cancelar), null)
             .show()
     }
