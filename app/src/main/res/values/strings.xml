@@ -90,8 +90,8 @@
     <string name="todavia_no_hay_cortes_crea_el">Todavía no hay cortes. Crea el primero con «Nuevo corte».</string>
     <string name="guardar">Guardar</string>
     <string name="editar">Editar</string>
-    <string name="pagado_2">Pagado </string>
-    <string name="no_pagado">No pagado </string>
+    <string name="pagado_2">Pagado\u0020</string>
+    <string name="no_pagado">No pagado\u0020</string>
     <string name="pagadas">pagadas</string>
     <string name="incompletas">incompletas</string>
     <string name="no_pagadas">no pagadas</string>
