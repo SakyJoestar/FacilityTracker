@@ -150,18 +150,10 @@
                             android:id="@+id/tvPagadasCount"
                             android:layout_width="wrap_content"
                             android:layout_height="wrap_content"
+                            android:layout_marginEnd="14dp"
                             android:textColor="@color/hero_text_secondary"
                             android:textSize="12sp"
-                            tools:text="1" />
-
-                        <TextView
-                            android:layout_width="wrap_content"
-                            android:layout_height="wrap_content"
-                            android:layout_marginStart="3dp"
-                            android:layout_marginEnd="14dp"
-                            android:text="@string/pagadas"
-                            android:textColor="@color/hero_text_secondary"
-                            android:textSize="12sp" />
+                            tools:text="3 pagadas" />
 
                         <View
                             android:layout_width="8dp"
@@ -174,18 +166,10 @@
                             android:id="@+id/tvIncompletasCount"
                             android:layout_width="wrap_content"
                             android:layout_height="wrap_content"
+                            android:layout_marginEnd="14dp"
                             android:textColor="@color/hero_text_secondary"
                             android:textSize="12sp"
-                            tools:text="1" />
-
-                        <TextView
-                            android:layout_width="wrap_content"
-                            android:layout_height="wrap_content"
-                            android:layout_marginStart="3dp"
-                            android:layout_marginEnd="14dp"
-                            android:text="@string/incompletas"
-                            android:textColor="@color/hero_text_secondary"
-                            android:textSize="12sp" />
+                            tools:text="2 incompletas" />
 
                         <View
                             android:layout_width="8dp"
@@ -198,18 +182,10 @@
                             android:id="@+id/tvNoPagadasCount"
                             android:layout_width="wrap_content"
                             android:layout_height="wrap_content"
+                            android:layout_marginEnd="14dp"
                             android:textColor="@color/hero_text_secondary"
                             android:textSize="12sp"
-                            tools:text="1" />
-
-                        <TextView
-                            android:layout_width="wrap_content"
-                            android:layout_height="wrap_content"
-                            android:layout_marginStart="3dp"
-                            android:layout_marginEnd="14dp"
-                            android:text="@string/no_pagadas"
-                            android:textColor="@color/hero_text_secondary"
-                            android:textSize="12sp" />
+                            tools:text="1 no pagada" />
 
                     </LinearLayout>
                 </LinearLayout>
@@ -319,6 +295,19 @@
                     android:textSize="14sp"
                     android:visibility="gone"
                     tools:visibility="visible" />
+
+                <!-- ===== Estado vacío: hay corte, pero nada que mostrar ===== -->
+                <TextView
+                    android:id="@+id/tvEmptyList"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="24dp"
+                    android:gravity="center"
+                    android:paddingHorizontal="24dp"
+                    android:textColor="@color/text_secondary"
+                    android:textSize="14sp"
+                    android:visibility="gone"
+                    tools:text="@string/vacio_instalaciones" />
 
                 <androidx.recyclerview.widget.RecyclerView
                     android:id="@+id/rvInstallations"

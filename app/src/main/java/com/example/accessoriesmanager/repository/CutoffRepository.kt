@@ -57,7 +57,7 @@ class CutoffRepository @Inject constructor(
     fun delete(cutoff: Cutoff) = save(_cutoffs.value - cutoff)
 
     private fun overlapMessage(conflict: Cutoff): String =
-        "Ese rango se solapa con otro corte (${conflict.from.format(fmt)} - ${conflict.to.format(fmt)})"
+        "Ese rango se cruza con otro corte (${conflict.from.format(fmt)} - ${conflict.to.format(fmt)})"
 
     private fun save(cutoffs: List<Cutoff>) {
         val sorted = sortedNewestFirst(cutoffs)

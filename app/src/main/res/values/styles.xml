@@ -209,7 +209,7 @@
     <!-- Botón principal del modal: naranja relleno -->
     <style name="DialogPrimaryButton" parent="Widget.MaterialComponents.Button.UnelevatedButton">
         <item name="backgroundTint">@color/primary</item>
-        <item name="android:textColor">@android:color/white</item>
+        <item name="android:textColor">@color/on_primary</item>
         <item name="android:textAllCaps">false</item>
         <item name="android:letterSpacing">0</item>
         <item name="cornerRadius">10dp</item>

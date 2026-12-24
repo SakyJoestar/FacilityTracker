@@ -3,8 +3,10 @@ package com.example.accessoriesmanager.viewmodel
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.example.accessoriesmanager.connectivity.ConnectivityObserver
+import com.example.accessoriesmanager.model.EmptyReason
 import com.example.accessoriesmanager.model.Installation
 import com.example.accessoriesmanager.model.currentCutoff
+import com.example.accessoriesmanager.model.emptyReason
 import com.example.accessoriesmanager.model.isPaidState
 import com.example.accessoriesmanager.model.isPartialState
 import com.example.accessoriesmanager.model.isUnpaidState
@@ -20,6 +22,7 @@ import com.example.accessoriesmanager.repository.InstallationRepository
 import com.google.firebase.firestore.ListenerRegistration
 import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.Job
+import kotlinx.coroutines.channels.Channel
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableSharedFlow
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -30,6 +33,7 @@ import kotlinx.coroutines.flow.asSharedFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.map
+import kotlinx.coroutines.flow.receiveAsFlow
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
@@ -50,9 +54,12 @@ class InstallationViewModel @Inject constructor(
     // ----- Fuente raw desde Firestore -----
     private val _all = MutableStateFlow<List<Installation>>(emptyList())
 
-    // ----- Error -----
-    private val _error = MutableStateFlow<String?>(null)
-    val error: StateFlow<String?> = _error.asStateFlow()
+    /** `false` hasta que llega la primera lista: antes de eso, vacía no significa "no hay". */
+    private val _loaded = MutableStateFlow(false)
+
+    // ----- Mensajes (errores y confirmaciones; cada uno se muestra una sola vez) -----
+    private val _messages = Channel<String>(Channel.BUFFERED)
+    val messages: Flow<String> = _messages.receiveAsFlow()
 
     // ----- Exportar Excel -----
     private val _exportResult = MutableSharedFlow<ExportResult>(extraBufferCapacity = 1)
@@ -100,6 +107,10 @@ class InstallationViewModel @Inject constructor(
     private val _items = MutableStateFlow<List<Installation>>(emptyList())
     val items: StateFlow<List<Installation>> = _items.asStateFlow()
 
+    /** Por qué la lista está vacía, o null si no hay que decir nada (ej. falta elegir un corte). */
+    private val _emptyReason = MutableStateFlow<EmptyReason?>(null)
+    val emptyReason: StateFlow<EmptyReason?> = _emptyReason.asStateFlow()
+
     // ----- Summary -----
     data class SummaryUi(
         val title: String,
@@ -131,9 +142,9 @@ class InstallationViewModel @Inject constructor(
         filterJob = viewModelScope.launch {
             // ---- LISTA: aplica query + status + filtro de fecha ----
             launch {
-                combine(_all, filters) { all, f -> all to f }.collect { (all, f) ->
+                combine(_all, _loaded, filters) { all, loaded, f -> Triple(all, loaded, f) }.collect { (all, loaded, f) ->
                     val effective = effectiveDateFilter(f.cutoff, f.dateFilter)
-                    _items.value = when (effective) {
+                    val shown = when (effective) {
                         EffectiveDateFilter.ShowNone -> emptyList()
                         EffectiveDateFilter.ShowAll -> all.asSequence()
                             .filter { it.matchesQuery(f.query) }
@@ -145,6 +156,14 @@ class InstallationViewModel @Inject constructor(
                             .filter { it.matchesDates(null, effective.from, effective.to) }
                             .toList()
                     }
+                    _items.value = shown
+                    _emptyReason.value =
+                        if (effective == EffectiveDateFilter.ShowNone) null
+                        else emptyReason(
+                            loaded = loaded,
+                            isEmpty = shown.isEmpty(),
+                            isFiltered = f.query.isNotBlank() || f.status != "Todos" || f.dateFilter !is DateFilterUi.UseCutoff
+                        )
                 }
             }
 
@@ -177,17 +196,17 @@ class InstallationViewModel @Inject constructor(
     // ------------- Listening -------------
 
     fun startListening() {
-        _error.value = null
         reg?.remove()
 
         reg = repo.listenAll(
             onChange = { list ->
                 android.util.Log.d("INSTALLATIONS_VM", "Firestore trajo ${list.size} instalaciones")
                 _all.value = list
+                _loaded.value = true
             },
             onError = { e ->
                 android.util.Log.e("INSTALLATIONS_VM", "Error Firestore", e)
-                _error.value = e.message
+                _messages.trySend("No se pudieron cargar las instalaciones")
             }
         )
     }
@@ -202,7 +221,11 @@ class InstallationViewModel @Inject constructor(
     fun delete(id: String) {
         viewModelScope.launch {
             runCatching { repo.delete(id) }
-                .onFailure { _error.value = it.message ?: "No se pudo eliminar" }
+                .onSuccess { _messages.send("Instalación eliminada") }
+                .onFailure {
+                    android.util.Log.e("INSTALLATIONS_VM", "Error eliminando", it)
+                    _messages.send("No se pudo eliminar la instalación")
+                }
         }
     }
 
@@ -315,7 +338,7 @@ class InstallationViewModel @Inject constructor(
     fun exportReport(filter: ReportFilter) {
         viewModelScope.launch {
             if (!connectivityObserver.isOnline.value) {
-                _error.emit("No se puede exportar sin conexión: el reporte podría estar incompleto")
+                _messages.send("No se puede exportar sin conexión: el reporte podría estar incompleto")
                 return@launch
             }
             try {
@@ -323,7 +346,7 @@ class InstallationViewModel @Inject constructor(
                 _exportResult.emit(result)
             } catch (e: Exception) {
                 android.util.Log.e("INSTALLATIONS_VM", "Error generando reporte", e)
-                _error.emit("No se pudo generar el reporte: ${e.message}")
+                _messages.send("No se pudo generar el reporte. Inténtalo de nuevo.")
             }
         }
     }
@@ -334,13 +357,13 @@ class InstallationViewModel @Inject constructor(
         viewModelScope.launch {
             try {
                 repo.markAllAccessoriesPaidAndUpdateInstallation(installationId, paid)
-                _error.emit(
-                    if (paid) "Accesorios marcados como pagados ✅"
-                    else "Accesorios marcados como NO pagados ✅"
+                _messages.send(
+                    if (paid) "Accesorios marcados como pagados"
+                    else "Accesorios marcados como no pagados"
                 )
             } catch (e: Exception) {
                 android.util.Log.e("INSTALL_MARK", "Error marcando", e)
-                _error.emit("Error: ${e.message}")
+                _messages.send("No se pudo cambiar el pago. Inténtalo de nuevo.")
             }
         }
     }

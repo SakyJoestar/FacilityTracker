@@ -3,12 +3,14 @@ package com.example.accessoriesmanager.view.fragment
 import android.content.Context
 import android.os.Bundle
 import android.util.Log
+import android.util.Patterns
 import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
 import android.view.inputmethod.InputMethodManager
 import android.widget.Toast
 import androidx.activity.result.contract.ActivityResultContracts
+import androidx.appcompat.app.AlertDialog
 import androidx.appcompat.app.AppCompatDelegate
 import androidx.fragment.app.Fragment
 import androidx.fragment.app.viewModels
@@ -142,6 +144,12 @@ class LoginFragment : Fragment() {
                         authViewModel.resetStatus()
                     }
 
+                    is AuthStatus.Info -> {
+                        hideKeyboard()
+                        showSnack(status.message, Snackbar.LENGTH_LONG)
+                        authViewModel.resetStatus()
+                    }
+
                     is AuthStatus.Error -> {
                         hideKeyboard() // si no, taparía el Snackbar
                         showSnack(status.message, Snackbar.LENGTH_LONG)
@@ -270,6 +278,15 @@ class LoginFragment : Fragment() {
             }
         }
 
+        binding.forgotPasswordTextView.setOnClickListener {
+            val email = binding.emailEditText.text?.toString()?.trim().orEmpty()
+            if (Patterns.EMAIL_ADDRESS.matcher(email).matches()) confirmPasswordReset(email)
+            else {
+                hideKeyboard()
+                showSnack(getString(R.string.escribe_tu_correo_para_recuperar), Snackbar.LENGTH_LONG)
+            }
+        }
+
         binding.signupButton.setOnClickListener {
             val name = binding.nameEditText.text?.toString()?.trim().orEmpty()
             val email = binding.signupEmailEditText.text?.toString()?.trim().orEmpty()
@@ -293,6 +310,16 @@ class LoginFragment : Fragment() {
 
             authViewModel.register(name, email, password)
         }
+    }
+
+    /** Se muestra el correo antes de enviar, por si quedó mal escrito. */
+    private fun confirmPasswordReset(email: String) {
+        AlertDialog.Builder(requireContext())
+            .setTitle(getString(R.string.recuperar_contrasena))
+            .setMessage(getString(R.string.recuperar_contrasena_mensaje, email))
+            .setPositiveButton(getString(R.string.enviar)) { _, _ -> authViewModel.sendPasswordReset(email) }
+            .setNegativeButton(getString(R.string.cancelar), null)
+            .show()
     }
 
     /* ------------ NAVIGATION ------------ */

@@ -6,6 +6,14 @@ import android.content.Context
 object OnboardingPrefs {
     const val MAIN = "main_tour_seen"
     const val INSTALLATION_FORM = "installation_form_tour_seen"
+    const val ACCESSORIES = "accessories_tour_seen"
+    const val VEHICLES = "vehicles_tour_seen"
+    const val HEADQUARTERS = "headquarters_tour_seen"
+    const val ACCESSORY_FORM = "accessory_form_tour_seen"
+    const val VEHICLE_FORM = "vehicle_form_tour_seen"
+    const val HEADQUARTER_FORM = "headquarter_form_tour_seen"
+    const val CUTOFFS = "cutoffs_tour_seen"
+    const val SETTINGS = "settings_tour_seen"
 
     private fun prefs(context: Context) = context.getSharedPreferences("onboarding", Context.MODE_PRIVATE)
 
@@ -13,6 +21,6 @@ object OnboardingPrefs {
 
     fun markSeen(context: Context, key: String) = prefs(context).edit().putBoolean(key, true).apply()
 
-    /** "Ver el tutorial de nuevo": vuelven a salir el principal y el del formulario. */
+    /** "Ver los tutoriales de nuevo": cada pantalla vuelve a mostrar el suyo al abrirla. */
     fun reset(context: Context) = prefs(context).edit().clear().apply()
 }

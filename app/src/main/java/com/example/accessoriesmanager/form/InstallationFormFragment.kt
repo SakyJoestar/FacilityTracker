@@ -40,11 +40,17 @@ import com.google.android.material.textfield.TextInputEditText
 import com.google.android.material.textfield.TextInputLayout
 import com.google.firebase.Timestamp
 import dagger.hilt.android.AndroidEntryPoint
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.combine
+import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.launch
+import com.example.accessoriesmanager.model.filterByPrefixes
+import com.example.accessoriesmanager.model.matchesVehiclePrefixes
 import java.util.Calendar
 import com.example.accessoriesmanager.ui.OnboardingPrefs
-import com.example.accessoriesmanager.ui.TourOverlay
 import com.example.accessoriesmanager.ui.TourStep
+import com.example.accessoriesmanager.ui.enclosing
+import com.example.accessoriesmanager.ui.showTourOnce
 import com.google.android.material.card.MaterialCardView
 
 @AndroidEntryPoint
@@ -64,7 +70,14 @@ class InstallationFormFragment : Fragment(R.layout.fragment_form_base) {
     private var currentAccessories: List<InstalledAccessory> = emptyList()
 
     // ✅ ids opcionales (solo si selecciona del catálogo)
-    private var selectedHqId: String? = null
+    // Como flujo, para que la lista de vehículos se vuelva a filtrar al cambiar de sede
+    private val selectedHqIdFlow = MutableStateFlow<String?>(null)
+    private var selectedHqId: String?
+        get() = selectedHqIdFlow.value
+        set(value) { selectedHqIdFlow.value = value }
+
+    /** Última sede elegida o cargada: volver a elegir la misma no debe quitar el vehículo. */
+    private var lastHqId: String? = null
     private var selectedVehicleId: String? = null
 
     private lateinit var etIncrement: TextInputEditText
@@ -173,10 +186,12 @@ class InstallationFormFragment : Fragment(R.layout.fragment_form_base) {
             accessoryViewModel = accessoryViewModel,
             headquarterViewModel = headquarterViewModel,
             vehicleViewModel = vehicleViewModel,
+            // Primero el texto y después el id: al cambiar el texto, el campo borra el id (lo toma
+            // como escrito a mano) y la instalación quedaría sin enlace al catálogo.
             onHeadquarterCreated = { hq ->
+                actHeadquarter.setText(hq.name.orEmpty(), false)
                 selectedHqId = hq.id
                 viewModel.setHeadquarterSelection(hq.id, hq.name.orEmpty())
-                actHeadquarter.setText(hq.name.orEmpty(), false)
 
                 val inc = (hq.increment ?: 0).toLong()
                 setTextSafely(etIncrement, InstallationTotalsCalculator.formatMoneyDots(inc))
@@ -184,10 +199,10 @@ class InstallationFormFragment : Fragment(R.layout.fragment_form_base) {
                 totalsController.update(currentAccessories)
             },
             onVehicleCreated = { v ->
-                selectedVehicleId = v.id
                 val label = "${v.make} - ${v.model}"
-                viewModel.setVehicleSelection(v.id, label)
                 actVehicle.setText(label, false)
+                selectedVehicleId = v.id
+                viewModel.setVehicleSelection(v.id, label)
             }
         )
 
@@ -203,6 +218,14 @@ class InstallationFormFragment : Fragment(R.layout.fragment_form_base) {
                 setTextSafely(etIncrement, InstallationTotalsCalculator.formatMoneyDots(inc))
 
                 totalsController.update(currentAccessories)
+
+                // El vehículo ya elegido no es de los que usa la sede nueva: se quita
+                val vehicle = actVehicle.text?.toString().orEmpty()
+                if (hq.id != lastHqId && vehicle.isNotBlank() && !matchesVehiclePrefixes(vehicle, hq.vehiclePrefixes)) {
+                    actVehicle.setText("", false)
+                    showSnack(getString(R.string.vehiculo_quitado))
+                }
+                lastHqId = hq.id
             }
         )
 
@@ -267,7 +290,7 @@ class InstallationFormFragment : Fragment(R.layout.fragment_form_base) {
             val cal = Calendar.getInstance()
             setDateText(etDate, cal)
             viewModel.setDate(fromCalendarToTimestamp(cal))
-            startFormTourIfNeeded(container)
+            showTourOnce(OnboardingPrefs.INSTALLATION_FORM, formTourSteps(container))
         }
 
         val normalText = binding.btnSave.text
@@ -525,6 +548,7 @@ class InstallationFormFragment : Fragment(R.layout.fragment_form_base) {
                     actHeadquarter.setText(hqLabel, false)
 
                     selectedHqId = installation.headquarterId
+                    lastHqId = installation.headquarterId
                     viewModel.setHeadquarterId(selectedHqId)
                     viewModel.setHeadquarterLabel(hqLabel.ifBlank { null })
 
@@ -553,7 +577,22 @@ class InstallationFormFragment : Fragment(R.layout.fragment_form_base) {
 
                 createController.observeCreateEvents(this)
                 headquarterDropdown.observe(this, headquarterViewModel.items)
-                vehicleDropdown.observe(this, vehicleViewModel.items)
+
+                // Solo los vehículos que usa la sede elegida; sin sede o sin filtro, todos
+                val vehiclePrefixes = combine(headquarterViewModel.items, selectedHqIdFlow) { hqs, hqId ->
+                    hqs.firstOrNull { hqId != null && it.id == hqId }?.vehiclePrefixes.orEmpty()
+                }.distinctUntilChanged()
+                vehicleDropdown.observe(
+                    this,
+                    combine(vehicleViewModel.items, vehiclePrefixes) { all, prefixes -> all.filterByPrefixes(prefixes) }
+                )
+                launch {
+                    vehiclePrefixes.collect { prefixes ->
+                        tilVehicle.helperText =
+                            if (prefixes.isEmpty()) null
+                            else getString(R.string.mostrando_solo, prefixes.joinToString(", "))
+                    }
+                }
 
                 launch {
                     accessoryViewModel.items.collect { list ->
@@ -642,31 +681,15 @@ class InstallationFormFragment : Fragment(R.layout.fragment_form_base) {
 
     override fun onDestroyView() {
         photoController.unbindViews()
-        tour?.dismiss()
-        tour = null
-
         super.onDestroyView()
         _binding = null
     }
 
     // ---------- Tutorial (solo al crear, la primera vez) ----------
-    private var tour: TourOverlay? = null
-
-    private fun startFormTourIfNeeded(container: View) {
-        if (OnboardingPrefs.isSeen(requireContext(), OnboardingPrefs.INSTALLATION_FORM)) return
-        container.postDelayed({
-            val activity = activity as? AppCompatActivity ?: return@postDelayed
-            if (_binding == null || tour != null) return@postDelayed
-            tour = TourOverlay.start(activity, formTourSteps(container)) {
-                tour = null
-                OnboardingPrefs.markSeen(activity, OnboardingPrefs.INSTALLATION_FORM)
-            }
-        }, 700L)
-    }
-
     /** Cada sección del formulario es una tarjeta sin id: se resalta la tarjeta que contiene el campo. */
     private fun formTourSteps(container: View): List<TourStep> {
-        fun sectionOf(fieldId: Int): View? = container.findViewById<View>(fieldId)?.let(::enclosingCard)
+        fun sectionOf(fieldId: Int): View? =
+            container.findViewById<View>(fieldId)?.enclosing<MaterialCardView>()
         return listOf(
             TourStep(R.string.tour_form_vista_titulo, R.string.tour_form_vista_texto) { container.findViewById(R.id.cardPreview) },
             TourStep(R.string.tour_form_identificacion_titulo, R.string.tour_form_identificacion_texto) { sectionOf(R.id.etOrder) },
@@ -676,12 +699,6 @@ class InstallationFormFragment : Fragment(R.layout.fragment_form_base) {
             TourStep(R.string.tour_form_fotos_titulo, R.string.tour_form_fotos_texto) { sectionOf(R.id.cardAddPhoto) },
             TourStep(R.string.tour_form_guardar_titulo, R.string.tour_form_guardar_texto) { _binding?.btnSave }
         )
-    }
-
-    private fun enclosingCard(view: View): View? {
-        var current: View? = view
-        while (current != null && current !is MaterialCardView) current = current.parent as? View
-        return current
     }
 
     private fun setTextSafely(et: TextInputEditText, value: String) {

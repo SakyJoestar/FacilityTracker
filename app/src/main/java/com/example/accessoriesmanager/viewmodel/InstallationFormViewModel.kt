@@ -158,7 +158,8 @@ class InstallationFormViewModel @Inject constructor(
                 _suggestedIncrement.value = (installation?.increment ?: 0L).toInt()
 
             } catch (e: Exception) {
-                _state.value = FormUiState.Error(e.message ?: "Error cargando la instalación")
+                android.util.Log.e("INSTALL_FORM", "Error cargando la instalación", e)
+                _state.value = FormUiState.Error("No se pudo cargar la instalación")
             }
         }
     }
@@ -201,7 +202,7 @@ class InstallationFormViewModel @Inject constructor(
 
             if (photoUris.isNotEmpty() && !connectivityObserver.isOnline.value) {
                 _state.value = FormUiState.Error(
-                    "No se pueden subir fotos sin conexión — inténtalo cuando tengas internet"
+                    "No se pueden subir fotos sin conexión. Inténtalo cuando tengas internet."
                 )
                 return@launch
             }
@@ -266,7 +267,8 @@ class InstallationFormViewModel @Inject constructor(
                 }
 
             } catch (e: Exception) {
-                _state.value = FormUiState.Error(e.message ?: "Error guardando la instalación")
+                android.util.Log.e("INSTALL_FORM", "Error guardando la instalación", e)
+                _state.value = FormUiState.Error("No se pudo guardar la instalación. Inténtalo de nuevo.")
             }
         }
     }

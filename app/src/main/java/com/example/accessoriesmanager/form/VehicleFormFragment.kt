@@ -13,9 +13,14 @@ import androidx.navigation.fragment.findNavController
 import com.example.accessoriesmanager.R
 import com.example.accessoriesmanager.databinding.FragmentFormBaseBinding
 import com.example.accessoriesmanager.ui.FormUiState
+import com.example.accessoriesmanager.ui.OnboardingPrefs
+import com.example.accessoriesmanager.ui.TourStep
 import com.example.accessoriesmanager.ui.showSnack
+import com.example.accessoriesmanager.ui.enclosing
+import com.example.accessoriesmanager.ui.showTourOnce
 import com.example.accessoriesmanager.viewmodel.VehicleFormViewModel
 import com.google.android.material.textfield.TextInputEditText
+import com.google.android.material.textfield.TextInputLayout
 import dagger.hilt.android.AndroidEntryPoint
 import kotlinx.coroutines.launch
 
@@ -52,6 +57,10 @@ class VehicleFormFragment : Fragment(R.layout.fragment_form_base) {
         val etModel =
             binding.formFieldsContainer.findViewById<TextInputEditText>(R.id.etModel)
 
+        // El error va en el contenedor: ahí se ve el texto debajo del campo, no solo un ícono
+        val tilMake = etMake.enclosing<TextInputLayout>()
+        val tilModel = etModel.enclosing<TextInputLayout>()
+
         // ¿Edición?
         editId = arguments?.getString(ARG_ID)
         val isEditMode = !editId.isNullOrBlank()
@@ -64,12 +73,21 @@ class VehicleFormFragment : Fragment(R.layout.fragment_form_base) {
             viewModel.loadById(editId!!)
         }
 
+        showTourOnce(
+            OnboardingPrefs.VEHICLE_FORM,
+            listOf(
+                TourStep(R.string.tour_form_vehiculo_marca_titulo, R.string.tour_form_vehiculo_marca_texto) { tilMake },
+                TourStep(R.string.tour_form_vehiculo_modelo_titulo, R.string.tour_form_vehiculo_modelo_texto) { tilModel },
+                TourStep(R.string.tour_form_guardar_titulo, R.string.tour_form_guardar_texto) { _binding?.btnSave }
+            )
+        )
+
         val normalText = binding.btnSave.text
 
         // Guardar / Actualizar
         binding.btnSave.setOnClickListener {
-            etMake.error = null
-            etModel.error = null
+            tilMake?.error = null
+            tilModel?.error = null
 
             val make = etMake.text?.toString().orEmpty()
             val model = etModel.text?.toString().orEmpty()
@@ -104,8 +122,8 @@ class VehicleFormFragment : Fragment(R.layout.fragment_form_base) {
 
                         is FormUiState.FieldError -> {
                             when (state.field) {
-                                "make" -> etMake.error = state.msg
-                                "model" -> etModel.error = state.msg
+                                "make" -> tilMake?.error = state.msg
+                                "model" -> tilModel?.error = state.msg
                             }
                             binding.btnSave.isEnabled = true
                             binding.btnSave.text = normalText

@@ -88,7 +88,7 @@
                     android:padding="8dp"
                     android:src="@drawable/ic_arrow_back"
                     android:visibility="gone"
-                    app:tint="@color/on_primary" />
+                    app:tint="@color/hero_text" />
             </com.example.accessoriesmanager.ui.SectionToolbar>
 
             <!-- Línea divisora bajo la barra -->
