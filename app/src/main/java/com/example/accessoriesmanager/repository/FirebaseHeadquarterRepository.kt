@@ -32,6 +32,7 @@ class FirebaseHeadquarterRepository @Inject constructor(
         val data = hashMapOf(
             "name" to headquarter.name,
             "increment" to headquarter.increment,
+            "vehiclePrefixes" to headquarter.vehiclePrefixes,
             "createdAt" to FieldValue.serverTimestamp(),
             "updatedAt" to FieldValue.serverTimestamp()
         )
@@ -44,6 +45,7 @@ class FirebaseHeadquarterRepository @Inject constructor(
         val updates = hashMapOf(
             "name" to headquarter.name,
             "increment" to headquarter.increment,
+            "vehiclePrefixes" to headquarter.vehiclePrefixes,
             "updatedAt" to FieldValue.serverTimestamp()
         )
 

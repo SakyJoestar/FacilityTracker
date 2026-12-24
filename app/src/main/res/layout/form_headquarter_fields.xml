@@ -48,4 +48,51 @@
             android:paddingBottom="2dp"/>
 
     </com.google.android.material.textfield.TextInputLayout>
+
+    <!-- Filtro de vehículos: las filas se crean desde HeadquarterFormFragment -->
+    <TextView
+        style="@style/FormSectionTitle"
+        android:layout_width="match_parent"
+        android:layout_marginTop="28dp"
+        android:text="@string/vehiculos_que_empiezan_por" />
+
+    <TextView
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="2dp"
+        android:text="@string/filtro_vehiculos_ayuda"
+        android:textColor="@color/text_secondary"
+        android:textSize="13sp" />
+
+    <LinearLayout
+        android:id="@+id/layoutVehicleFilters"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="6dp"
+        android:orientation="vertical" />
+
+    <LinearLayout style="@style/FormRow">
+
+        <com.google.android.material.textfield.TextInputLayout
+            style="@style/AppInputLayout"
+            android:layout_width="0dp"
+            android:layout_height="wrap_content"
+            android:layout_weight="1"
+            android:hint="@string/agregar_filtro_hint">
+
+            <com.google.android.material.textfield.TextInputEditText
+                android:id="@+id/etVehicleFilter"
+                style="@style/AppInputText"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:imeOptions="actionDone"
+                android:inputType="textCapWords"
+                android:maxLines="1" />
+        </com.google.android.material.textfield.TextInputLayout>
+
+        <com.google.android.material.button.MaterialButton
+            android:id="@+id/btnAddVehicleFilter"
+            style="@style/FormAddButton"
+            android:contentDescription="@string/agregar_filtro" />
+    </LinearLayout>
 </LinearLayout>

@@ -52,10 +52,16 @@ class EntityMappersTest {
     }
 
     @Test
+    fun `sede guardada antes del filtro queda sin prefijos (todos los vehiculos)`() {
+        val old = HeadquarterEntity(id = "h1", name = "Palmira", increment = 0, createdAt = null, updatedAt = null)
+        assertEquals(emptyList<String>(), old.toModel().vehiclePrefixes)
+    }
+
+    @Test
     fun `accesorio, vehiculo y sede vuelven iguales`() {
         val accessory = Accessory(id = "a1", name = "Pernos", price = 10_000, createdAt = created, updatedAt = updated)
         val vehicle = Vehicle(id = "v1", make = "Toyota", model = "Corolla", createdAt = created, updatedAt = null)
-        val headquarter = Headquarter(id = "h1", name = "Palmira", increment = 10_000, createdAt = null, updatedAt = updated)
+        val headquarter = Headquarter(id = "h1", name = "Palmira", increment = 10_000, vehiclePrefixes = listOf("Ford", "Kia"), createdAt = null, updatedAt = updated)
 
         assertEquals(accessory, accessory.toEntity().toModel())
         assertEquals(vehicle, vehicle.toEntity().toModel())

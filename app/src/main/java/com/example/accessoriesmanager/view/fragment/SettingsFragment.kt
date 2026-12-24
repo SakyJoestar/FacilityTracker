@@ -15,11 +15,17 @@ import androidx.navigation.fragment.findNavController
 import com.example.accessoriesmanager.R
 import com.example.accessoriesmanager.databinding.FragmentSettingsBinding
 import com.example.accessoriesmanager.local.AppDatabase
+import com.example.accessoriesmanager.local.entity.PendingEntityType
 import com.example.accessoriesmanager.local.entity.PendingOperationEntity
+import com.example.accessoriesmanager.local.entity.PendingOperationType
 import com.example.accessoriesmanager.sync.SyncManager
 import com.example.accessoriesmanager.sync.SyncStatus
 import com.example.accessoriesmanager.ui.OnboardingPrefs
 import com.example.accessoriesmanager.ui.ThemePreference
+import com.example.accessoriesmanager.ui.TourStep
+import com.example.accessoriesmanager.ui.enclosing
+import com.example.accessoriesmanager.ui.showTourOnce
+import com.google.android.material.card.MaterialCardView
 import com.google.firebase.auth.FirebaseAuth
 import dagger.hilt.android.AndroidEntryPoint
 import kotlinx.coroutines.Dispatchers
@@ -57,8 +63,8 @@ class SettingsFragment : Fragment() {
             ?.let { getString(R.string.sesion_iniciada_como, it) } ?: getString(R.string.sesion_iniciada)
         binding.btnLogout.setOnClickListener { showLogoutDialog() }
 
-        // Borra la marca de "ya visto" y vuelve a Instalaciones, donde arranca el recorrido.
-        // El del formulario sale la próxima vez que se cree una instalación.
+        // Borra las marcas de "ya visto" y vuelve a Instalaciones, donde arranca el recorrido.
+        // Los demás salen la próxima vez que se abra cada pantalla.
         binding.rowTutorial.setOnClickListener {
             OnboardingPrefs.reset(requireContext())
             val nav = findNavController()
@@ -70,11 +76,24 @@ class SettingsFragment : Fragment() {
                 syncManager.status.collect { renderSync(it) }
             }
         }
+
+        showTourOnce(OnboardingPrefs.SETTINGS, tourSteps())
     }
 
     override fun onDestroyView() {
         _binding = null
         super.onDestroyView()
+    }
+
+    /** Cada opción está dentro de una tarjeta sin id: se resalta la tarjeta que la contiene. */
+    private fun tourSteps(): List<TourStep> {
+        fun cardOf(view: View?): View? = view?.enclosing<MaterialCardView>()
+        return listOf(
+            TourStep(R.string.tour_config_tema_titulo, R.string.tour_config_tema_texto) { cardOf(_binding?.switchDarkMode) },
+            TourStep(R.string.tour_config_sync_titulo, R.string.tour_config_sync_texto) { cardOf(_binding?.tvSyncStatus) },
+            TourStep(R.string.tour_config_ayuda_titulo, R.string.tour_config_ayuda_texto) { cardOf(_binding?.rowTutorial) },
+            TourStep(R.string.tour_config_cuenta_titulo, R.string.tour_config_cuenta_texto) { cardOf(_binding?.btnLogout) }
+        )
     }
 
     // -------------------- Sincronización --------------------
@@ -109,8 +128,24 @@ class SettingsFragment : Fragment() {
         }
     }
 
-    private fun PendingOperationEntity.toDisplayLine(): String =
-        "$entityType · $operationType\n${lastError ?: getString(R.string.sin_detalles)}"
+    /** En la base se guardan nombres internos ("INSTALLATION", "UPDATE"): aquí se muestran en español. */
+    private fun PendingOperationEntity.toDisplayLine(): String {
+        val item = when (entityType) {
+            PendingEntityType.ACCESSORY.name -> getString(R.string.accesorio)
+            PendingEntityType.VEHICLE.name -> getString(R.string.vehiculo)
+            PendingEntityType.HEADQUARTER.name -> getString(R.string.sede)
+            PendingEntityType.INSTALLATION.name -> getString(R.string.instalacion)
+            else -> entityType
+        }
+        val action = when (operationType) {
+            PendingOperationType.CREATE.name -> getString(R.string.operacion_crear)
+            PendingOperationType.UPDATE.name -> getString(R.string.editar)
+            PendingOperationType.DELETE.name -> getString(R.string.eliminar)
+            PendingOperationType.MARK_PAID.name -> getString(R.string.operacion_marcar_pago)
+            else -> operationType
+        }
+        return getString(R.string.cambio_pendiente, item, action, lastError ?: getString(R.string.sin_detalles))
+    }
 
     // -------------------- Cerrar sesión --------------------
 
@@ -128,7 +163,7 @@ class SettingsFragment : Fragment() {
                 builder
                     .setTitle(getString(R.string.cerrar_sesion))
                     .setMessage(getString(R.string.quieres_cerrar_sesion))
-                    .setPositiveButton(getString(R.string.si_2)) { _, _ -> logout() }
+                    .setPositiveButton(getString(R.string.si)) { _, _ -> logout() }
                     .setNegativeButton(getString(R.string.no), null)
             }
             builder.show()

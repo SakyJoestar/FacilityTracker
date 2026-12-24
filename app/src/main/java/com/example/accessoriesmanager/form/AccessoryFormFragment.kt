@@ -14,9 +14,14 @@ import com.example.accessoriesmanager.R
 import com.example.accessoriesmanager.databinding.FragmentFormBaseBinding
 import com.example.accessoriesmanager.ui.FormUiState
 import com.example.accessoriesmanager.ui.ThousandsSeparatorTextWatcher
+import com.example.accessoriesmanager.ui.OnboardingPrefs
+import com.example.accessoriesmanager.ui.TourStep
 import com.example.accessoriesmanager.ui.showSnack
+import com.example.accessoriesmanager.ui.enclosing
+import com.example.accessoriesmanager.ui.showTourOnce
 import com.example.accessoriesmanager.viewmodel.AccessoryFormViewModel
 import com.google.android.material.textfield.TextInputEditText
+import com.google.android.material.textfield.TextInputLayout
 import dagger.hilt.android.AndroidEntryPoint
 import kotlinx.coroutines.launch
 
@@ -59,6 +64,10 @@ class AccessoryFormFragment : Fragment(R.layout.fragment_form_base) {
         // Defaults
         etPrice.setText("0")
 
+        // El error va en el contenedor: ahí se ve el texto debajo del campo, no solo un ícono
+        val tilName = etName.enclosing<TextInputLayout>()
+        val tilPrice = etPrice.enclosing<TextInputLayout>()
+
         // ¿Edición?
         editId = arguments?.getString(ARG_ID)
         val isEditMode = !editId.isNullOrBlank()
@@ -71,12 +80,21 @@ class AccessoryFormFragment : Fragment(R.layout.fragment_form_base) {
             viewModel.loadById(editId!!)
         }
 
+        showTourOnce(
+            OnboardingPrefs.ACCESSORY_FORM,
+            listOf(
+                TourStep(R.string.tour_form_accesorio_nombre_titulo, R.string.tour_form_accesorio_nombre_texto) { tilName },
+                TourStep(R.string.tour_form_accesorio_precio_titulo, R.string.tour_form_accesorio_precio_texto) { tilPrice },
+                TourStep(R.string.tour_form_guardar_titulo, R.string.tour_form_guardar_texto) { _binding?.btnSave }
+            )
+        )
+
         val normalText = binding.btnSave.text
 
         // Guardar / Actualizar
         binding.btnSave.setOnClickListener {
-            etName.error = null
-            etPrice.error = null
+            tilName?.error = null
+            tilPrice?.error = null
 
             val name = etName.text?.toString().orEmpty()
 
@@ -115,8 +133,8 @@ class AccessoryFormFragment : Fragment(R.layout.fragment_form_base) {
 
                         is FormUiState.FieldError -> {
                             when (state.field) {
-                                "name" -> etName.error = state.msg
-                                "price" -> etPrice.error = state.msg
+                                "name" -> tilName?.error = state.msg
+                                "price" -> tilPrice?.error = state.msg
                             }
                             binding.btnSave.isEnabled = true
                             binding.btnSave.text = normalText

@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Fila del filtro de vehículos de una sede: texto a la izquierda y check a la derecha. -->
+<CheckBox xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    android:layout_width="match_parent"
+    android:layout_height="48dp"
+    android:background="?attr/selectableItemBackground"
+    android:button="@null"
+    android:ellipsize="end"
+    android:gravity="start|center_vertical"
+    android:maxLines="1"
+    android:paddingHorizontal="4dp"
+    android:textColor="@color/text_primary"
+    android:textSize="15sp"
+    app:drawableEndCompat="?android:attr/listChoiceIndicatorMultiple" />

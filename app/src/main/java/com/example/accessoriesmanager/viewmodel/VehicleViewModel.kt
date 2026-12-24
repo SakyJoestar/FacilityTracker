@@ -2,15 +2,23 @@ package com.example.accessoriesmanager.viewmodel
 
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
+import com.example.accessoriesmanager.model.CatalogList
 import com.example.accessoriesmanager.model.Vehicle
+import com.example.accessoriesmanager.model.searchCatalog
 import com.example.accessoriesmanager.repository.VehicleRepository
 import com.google.firebase.firestore.ListenerRegistration
 import dagger.hilt.android.lifecycle.HiltViewModel
+import kotlinx.coroutines.channels.Channel
+import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableSharedFlow
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharedFlow
+import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asSharedFlow
+import kotlinx.coroutines.flow.combine
+import kotlinx.coroutines.flow.receiveAsFlow
+import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
 import javax.inject.Inject
 
@@ -23,9 +31,21 @@ class VehicleViewModel @Inject constructor(
     private val _items = MutableStateFlow<List<Vehicle>>(emptyList())
     val items: StateFlow<List<Vehicle>> = _items
 
-    // ---------- ERROR GENERAL ----------
-    private val _error = MutableStateFlow<String?>(null)
-    val error: StateFlow<String?> = _error
+    // ---------- LISTA QUE SE VE (con el buscador aplicado) ----------
+    private val _loaded = MutableStateFlow(false)
+    private val _query = MutableStateFlow("")
+    val visible: StateFlow<CatalogList<Vehicle>> =
+        combine(_items, _loaded, _query) { all, loaded, query ->
+            searchCatalog(all, loaded, query) { it.displayName }
+        }.stateIn(viewModelScope, SharingStarted.Eagerly, CatalogList(emptyList(), empty = null))
+
+    fun onQueryChanged(query: String) {
+        _query.value = query
+    }
+
+    // ---------- MENSAJES (cada uno se muestra una sola vez) ----------
+    private val _messages = Channel<String>(Channel.BUFFERED)
+    val messages: Flow<String> = _messages.receiveAsFlow()
 
     // ---------- EVENTOS DE CREACIÓN ----------
     sealed class CreateEvent {
@@ -43,8 +63,14 @@ class VehicleViewModel @Inject constructor(
         if (listener != null) return
 
         listener = repository.listenVehicles(
-            onChange = { _items.value = it },
-            onError = { _error.value = it.message }
+            onChange = {
+                _items.value = it
+                _loaded.value = true
+            },
+            onError = {
+                android.util.Log.e("VEHICLES_VM", "Error cargando la lista", it)
+                _messages.trySend("No se pudo cargar la lista")
+            }
         )
     }
 
@@ -70,7 +96,7 @@ class VehicleViewModel @Inject constructor(
 
             try {
                 if (repository.existsByMakeAndModel(mk, md)) {
-                    _createEvents.emit(CreateEvent.Error("Ya existe ese vehículo (marca y modelo)"))
+                    _createEvents.emit(CreateEvent.Error("Ya existe un vehículo con esa marca y ese modelo"))
                     return@launch
                 }
 
@@ -92,9 +118,8 @@ class VehicleViewModel @Inject constructor(
                     )
                 )
             } catch (e: Exception) {
-                _createEvents.emit(
-                    CreateEvent.Error(e.message ?: "Error creando vehículo")
-                )
+                android.util.Log.e("VEHICLES_VM", "Error creando vehículo", e)
+                _createEvents.emit(CreateEvent.Error("No se pudo guardar el vehículo"))
             }
         }
     }
@@ -109,10 +134,12 @@ class VehicleViewModel @Inject constructor(
 
             // ✅ 2) Borra en Firestore
             runCatching { repository.deleteVehicle(id) }
+                .onSuccess { _messages.send("Vehículo eliminado") }
                 .onFailure {
                     // Si falló, restauras la lista y muestras error
+                    android.util.Log.e("VEHICLES_VM", "Error eliminando", it)
                     _items.value = previous
-                    _error.value = it.message ?: "No se pudo eliminar"
+                    _messages.send("No se pudo eliminar el vehículo")
                 }
         }
     }

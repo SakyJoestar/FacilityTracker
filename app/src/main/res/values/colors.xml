@@ -14,7 +14,7 @@
     <!-- TEXTO -->
     <color name="text_primary">#1F2937</color>     <!-- Texto principal -->
     <color name="text_secondary">#6B7280</color>   <!-- Texto secundario -->
-    <color name="on_primary">#FFFFFF</color>       <!-- Texto sobre botones -->
+    <color name="on_primary">#1F2937</color>       <!-- Texto sobre botones: oscuro, el blanco no contrasta con el naranja -->
 
     <!-- ESTADOS -->
     <color name="success">#22C55E</color>

@@ -1,5 +1,6 @@
 package com.example.accessoriesmanager.viewmodel
 
+import android.util.Log
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.example.accessoriesmanager.model.Vehicle
@@ -35,7 +36,10 @@ class VehicleFormViewModel @Inject constructor(
         viewModelScope.launch {
             runCatching { repository.getById(id) }
                 .onSuccess { _form.value = it }
-                .onFailure { _state.value = FormUiState.Error(it.message ?: "Error cargando vehículo") }
+                .onFailure {
+                    Log.e(TAG, "Error cargando vehículo", it)
+                    _state.value = FormUiState.Error("No se pudo cargar el vehículo")
+                }
         }
     }
 
@@ -68,12 +72,13 @@ class VehicleFormViewModel @Inject constructor(
                     repository.existsByMakeAndModelExcludingId(make, model, id)
                 }
             }.getOrElse {
-                _state.value = FormUiState.Error(it.message ?: "Error verificando duplicados")
+                Log.e(TAG, "Error verificando duplicados", it)
+                _state.value = FormUiState.Error("No se pudo guardar el vehículo")
                 return@launch
             }
 
             if (exists) {
-                _state.value = FormUiState.FieldError("model", "Ya existe ese vehículo (marca + modelo)")
+                _state.value = FormUiState.FieldError("model", "Ya existe un vehículo con esa marca y ese modelo")
                 return@launch
             }
 
@@ -96,21 +101,24 @@ class VehicleFormViewModel @Inject constructor(
 
             if (result.isSuccess) {
                 _state.value = FormUiState.Success(
-                    if (id.isNullOrBlank()) "Vehículo guardado ✅" else "Vehículo actualizado ✅"
+                    if (id.isNullOrBlank()) "Vehículo guardado" else "Vehículo actualizado"
                 )
 
                 delay(300) // 👈 demora suave para que se vea el mensaje
                 _closeScreen.tryEmit(Unit)
 
             } else {
-                _state.value = FormUiState.Error(
-                    result.exceptionOrNull()?.message ?: "Error guardando vehículo"
-                )
+                Log.e(TAG, "Error guardando vehículo", result.exceptionOrNull())
+                _state.value = FormUiState.Error("No se pudo guardar el vehículo")
             }
         }
     }
 
     fun resetState() {
         _state.value = FormUiState.Idle
+    }
+
+    private companion object {
+        const val TAG = "VEHICLE_FORM"
     }
 }
