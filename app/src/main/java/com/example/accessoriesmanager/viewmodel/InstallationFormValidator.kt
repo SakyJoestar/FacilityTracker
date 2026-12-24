@@ -46,7 +46,7 @@ object InstallationFormValidator {
         val hasPlate = plateClean.isNotBlank()
 
         if (!hasOrder && !hasSerie && !hasPlate) {
-            return invalid("order_serie_plate", "Debes llenar al menos uno: Orden, Serie o Placa")
+            return invalid("order_serie_plate", "Llena al menos uno: orden, serie o placa")
         }
 
         if (input.date == null) {
@@ -69,7 +69,7 @@ object InstallationFormValidator {
             }
 
         if (billableAccessories.isEmpty()) {
-            return invalid("accessories", "Debes agregar al menos un accesorio")
+            return invalid("accessories", "Agrega al menos un accesorio")
         }
 
         if (hasOrder && orderStr.length > 7) {

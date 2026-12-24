@@ -70,7 +70,7 @@ class VehicleViewModel @Inject constructor(
 
             try {
                 if (repository.existsByMakeAndModel(mk, md)) {
-                    _createEvents.emit(CreateEvent.Error("Ya existe ese vehículo (marca y modelo)"))
+                    _createEvents.emit(CreateEvent.Error("Ya existe un vehículo con esa marca y ese modelo"))
                     return@launch
                 }
 
@@ -92,9 +92,8 @@ class VehicleViewModel @Inject constructor(
                     )
                 )
             } catch (e: Exception) {
-                _createEvents.emit(
-                    CreateEvent.Error(e.message ?: "Error creando vehículo")
-                )
+                android.util.Log.e("VEHICLES_VM", "Error creando vehículo", e)
+                _createEvents.emit(CreateEvent.Error("No se pudo guardar el vehículo"))
             }
         }
     }

@@ -60,7 +60,7 @@
             android:id="@+id/tvPaid"
             android:layout_width="0dp"
             android:layout_height="wrap_content"
-            android:text="@string/si_2"
+            android:text="@string/si"
             android:textColor="@color/text_primary"
             android:textStyle="bold"
             android:textSize="13sp"

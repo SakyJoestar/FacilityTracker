@@ -15,7 +15,9 @@ import androidx.navigation.fragment.findNavController
 import com.example.accessoriesmanager.R
 import com.example.accessoriesmanager.databinding.FragmentSettingsBinding
 import com.example.accessoriesmanager.local.AppDatabase
+import com.example.accessoriesmanager.local.entity.PendingEntityType
 import com.example.accessoriesmanager.local.entity.PendingOperationEntity
+import com.example.accessoriesmanager.local.entity.PendingOperationType
 import com.example.accessoriesmanager.sync.SyncManager
 import com.example.accessoriesmanager.sync.SyncStatus
 import com.example.accessoriesmanager.ui.OnboardingPrefs
@@ -126,8 +128,24 @@ class SettingsFragment : Fragment() {
         }
     }
 
-    private fun PendingOperationEntity.toDisplayLine(): String =
-        "$entityType · $operationType\n${lastError ?: getString(R.string.sin_detalles)}"
+    /** En la base se guardan nombres internos ("INSTALLATION", "UPDATE"): aquí se muestran en español. */
+    private fun PendingOperationEntity.toDisplayLine(): String {
+        val item = when (entityType) {
+            PendingEntityType.ACCESSORY.name -> getString(R.string.accesorio)
+            PendingEntityType.VEHICLE.name -> getString(R.string.vehiculo)
+            PendingEntityType.HEADQUARTER.name -> getString(R.string.sede)
+            PendingEntityType.INSTALLATION.name -> getString(R.string.instalacion)
+            else -> entityType
+        }
+        val action = when (operationType) {
+            PendingOperationType.CREATE.name -> getString(R.string.operacion_crear)
+            PendingOperationType.UPDATE.name -> getString(R.string.editar)
+            PendingOperationType.DELETE.name -> getString(R.string.eliminar)
+            PendingOperationType.MARK_PAID.name -> getString(R.string.operacion_marcar_pago)
+            else -> operationType
+        }
+        return getString(R.string.cambio_pendiente, item, action, lastError ?: getString(R.string.sin_detalles))
+    }
 
     // -------------------- Cerrar sesión --------------------
 
@@ -145,7 +163,7 @@ class SettingsFragment : Fragment() {
                 builder
                     .setTitle(getString(R.string.cerrar_sesion))
                     .setMessage(getString(R.string.quieres_cerrar_sesion))
-                    .setPositiveButton(getString(R.string.si_2)) { _, _ -> logout() }
+                    .setPositiveButton(getString(R.string.si)) { _, _ -> logout() }
                     .setNegativeButton(getString(R.string.no), null)
             }
             builder.show()

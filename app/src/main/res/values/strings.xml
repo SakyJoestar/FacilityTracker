@@ -2,26 +2,25 @@
     <string name="app_name">Car Facility Tracker</string>
 
 <!-- TODO: Remove or change this placeholder text -->
-    <string name="email">Email</string>
-    <string name="password">Password</string>
-    <string name="tema">Tema Oscuro</string>
-    <string name="iniciar_sesion">Sign in</string>
-    <string name="instrucciones_login">Inicia sesión o registrate abajo para tener el control de tus instalaciones</string>
+    <string name="email">Correo</string>
+    <string name="password">Contraseña</string>
+    <string name="iniciar_sesion">Iniciar sesión</string>
+    <string name="instrucciones_login">Inicia sesión o regístrate para tener el control de tus instalaciones</string>
     <string name="registrarse">Registrarse</string>
     <string name="nombre">Nombre</string>
     <string name="confirma_tu_contrase_a">Confirma tu contraseña</string>
     <string name="google_login">Inicia sesión con Google</string>
     <string name="google_signup">Regístrate con Google</string>
-    <string name="or_login_email">o inicia sesión con Email</string>
-    <string name="or_signup_email">o regístrate con Email</string>
-    <string name="contrase_a_olvidada">contraseña olvidada</string>
-    <string name="fab_add">boton para crear\n</string>
+    <string name="or_login_email">o inicia sesión con tu correo</string>
+    <string name="or_signup_email">o regístrate con tu correo</string>
+    <string name="contrase_a_olvidada">¿Olvidaste tu contraseña?</string>
+    <string name="fab_add">Crear</string>
     <string name="instalaciones">Instalaciones</string>
     <string name="sede">Sede</string>
     <string name="vehiculos">Vehículos</string>
     <string name="accesorios">Accesorios</string>
-    <string name="back">atras</string>
-    <string name="menu_icon">menu icon</string>
+    <string name="back">Atrás</string>
+    <string name="menu_icon">Ícono</string>
     <string name="incremento">Incremento</string>
     <string name="modelo">Modelo</string>
     <string name="marca">Marca</string>
@@ -33,7 +32,7 @@
     <string name="precio">Precio</string>
     <string name="sedes">Sedes</string>
     <string name="agregar_accesorio">Agregar accesorio</string>
-    <string name="total_instalaci_n">Total Trabajado</string>
+    <string name="total_instalaci_n">Total trabajado</string>
     <string name="close">Cerrar</string>
     <string name="tools">Herramientas</string>
     <string name="export_excel">Exportar a Excel</string>
@@ -80,11 +79,10 @@
     <string name="comentario">Comentario</string>
     <string name="opcional">Opcional</string>
     <string name="pagado">Pagado</string>
-    <string name="si">Si</string>
+    <string name="si">Sí</string>
     <string name="no">No</string>
-    <string name="parcial">Parcial</string>
-    <string name="total_pagado">Total Pagado</string>
-    <string name="total_no_pagado">Total no Pagado</string>
+    <string name="total_pagado">Total pagado</string>
+    <string name="total_no_pagado">Total no pagado</string>
     <string name="el_corte_vigente_es_el_ultimo">El corte vigente es el último que ya empezó. Eliminar un corte no borra instalaciones.</string>
     <string name="nuevo_corte">Nuevo corte</string>
     <string name="todavia_no_hay_cortes_crea_el">Todavía no hay cortes. Crea el primero con «Nuevo corte».</string>
@@ -92,9 +90,6 @@
     <string name="editar">Editar</string>
     <string name="pagado_2">Pagado\u0020</string>
     <string name="no_pagado">No pagado\u0020</string>
-    <string name="pagadas">pagadas</string>
-    <string name="incompletas">incompletas</string>
-    <string name="no_pagadas">no pagadas</string>
     <string name="buscar">Buscar</string>
     <string name="filtrar">Filtrar</string>
     <string name="limpiar_filtro">Limpiar filtro</string>
@@ -107,9 +102,7 @@
     <string name="cerrar_sesion">Cerrar sesión</string>
     <string name="eliminar">Eliminar</string>
     <string name="accesorio">Accesorio</string>
-    <string name="pagado_3">pagado</string>
     <string name="polarizado">Polarizado</string>
-    <string name="si_2">Sí</string>
     <string name="editar_corte">Editar corte</string>
     <string name="eliminar_corte">Eliminar corte</string>
     <string name="editar_sede">Editar sede</string>
@@ -168,8 +161,8 @@
     <string name="nueva_sede">Nueva sede</string>
     <string name="incremento_opcional">Incremento (opcional)</string>
     <string name="cancelar">Cancelar</string>
-    <string name="requerido">Requerido</string>
-    <string name="debe_ser_numero">Debe ser número</string>
+    <string name="requerido">Este campo es obligatorio</string>
+    <string name="debe_ser_numero">Escribe solo números</string>
     <string name="sede_creada">Sede creada</string>
     <string name="vehiculo_creado">Vehículo creado</string>
     <string name="accesorio_creado">Accesorio creado</string>
@@ -183,17 +176,12 @@
     <string name="no_hay_cortes_guardados_elige_otra">No hay cortes guardados. Elige otra opción.</string>
     <string name="no_hay_cortes_guardados">No hay cortes guardados</string>
     <string name="instalacion">Instalación</string>
-    <string name="vehiculo_2">Vehiculo</string>
-    <string name="nueva_sede_2">Nueva Sede</string>
-    <string name="nuevo_vehiculo_2">Nuevo Vehiculo</string>
-    <string name="nuevo_accesorio_2">Nuevo Accesorio</string>
-    <string name="nueva_instalacion_2">Nueva Instalación</string>
     <string name="salir_de_la_aplicacion">Salir de la aplicación</string>
-    <string name="deseas_cerrar_la_app">¿Deseas cerrar la app?</string>
+    <string name="deseas_cerrar_la_app">¿Quieres cerrar la app?</string>
     <string name="quieres_eliminar_el_accesorio">¿Quieres eliminar el accesorio?</string>
-    <string name="accesorio_eliminado">Accesorio eliminado ✅</string>
+    <string name="accesorio_eliminado">Accesorio eliminado</string>
     <string name="quieres_eliminar_la_sede">¿Quieres eliminar la sede?</string>
-    <string name="sede_eliminada">Sede eliminada ✅</string>
+    <string name="sede_eliminada">Sede eliminada</string>
     <string name="sin_conexion">Sin conexión</string>
     <string name="entendido">Entendido</string>
     <string name="compartir">Compartir</string>
@@ -205,14 +193,14 @@
     <string name="generando_reporte">Generando reporte…</string>
     <string name="eliminar_instalacion">Eliminar instalación</string>
     <string name="quieres_eliminar_la_instalacion">¿Quieres eliminar la instalación?</string>
-    <string name="instalacion_eliminada">Instalación eliminada ✅</string>
+    <string name="instalacion_eliminada">Instalación eliminada</string>
     <string name="marcar_como_pagados">Marcar como pagados</string>
-    <string name="marcar_como_no_pagados">Marcar como NO pagados</string>
+    <string name="marcar_como_no_pagados">Marcar como no pagados</string>
     <string name="compartir_reporte">Compartir reporte</string>
     <string name="corte_vigente">Corte vigente</string>
     <string name="total_trabajado">Total trabajado</string>
-    <string name="desea_marcar_como_pagados_todos_los">¿Desea marcar como pagados todos los accesorios de esta instalación?</string>
-    <string name="desea_marcar_como_no_pagados_todos">¿Desea marcar como NO pagados todos los accesorios de esta instalación?</string>
+    <string name="desea_marcar_como_pagados_todos_los">¿Quieres marcar como pagados todos los accesorios de esta instalación?</string>
+    <string name="desea_marcar_como_no_pagados_todos">¿Quieres marcar como no pagados todos los accesorios de esta instalación?</string>
     <string name="token_de_google_invalido">Token de Google inválido</string>
     <string name="inicio_con_google_cancelado">Inicio con Google cancelado</string>
     <string name="ingresa_correo_y_contrasena">Ingresa correo y contraseña</string>
@@ -228,9 +216,26 @@
     <string name="hay_cambios_sin_sincronizar">Hay cambios sin sincronizar</string>
     <string name="quieres_cerrar_sesion">¿Quieres cerrar sesión?</string>
     <string name="sesion_iniciada">Sesión iniciada</string>
+    <!-- Detalle de un cambio que no se pudo sincronizar: "Instalación · Editar" -->
+    <string name="cambio_pendiente">%1$s · %2$s\n%3$s</string>
+    <string name="operacion_crear">Crear</string>
+    <string name="operacion_marcar_pago">Cambiar el pago</string>
     <string name="sin_detalles">Sin detalles</string>
     <string name="quieres_eliminar_el_vehiculo">¿Quieres eliminar el vehículo?</string>
-    <string name="vehiculo_eliminado">Vehículo eliminado ✅</string>
+    <string name="vehiculo_eliminado">Vehículo eliminado</string>
+    <!-- Contadores del resumen de Instalaciones -->
+    <plurals name="pagadas_count">
+        <item quantity="one">%d pagada</item>
+        <item quantity="other">%d pagadas</item>
+    </plurals>
+    <plurals name="incompletas_count">
+        <item quantity="one">%d incompleta</item>
+        <item quantity="other">%d incompletas</item>
+    </plurals>
+    <plurals name="no_pagadas_count">
+        <item quantity="one">%d no pagada</item>
+        <item quantity="other">%d no pagadas</item>
+    </plurals>
     <plurals name="cortes_count">
         <item quantity="one">%d corte</item>
         <item quantity="other">%d cortes</item>
@@ -296,7 +301,7 @@
     <string name="tour_buscar_titulo">Buscar y filtrar</string>
     <string name="tour_buscar_texto">Escribe para buscar una instalación. Con Filtrar ves solo lo que te interesa, por ejemplo por fechas o por estado de pago.</string>
     <string name="tour_tarjeta_titulo">Cada tarjeta es una instalación</string>
-    <string name="tour_tarjeta_texto">El color indica si está pagada, incompleta o sin pagar. Toca la flecha para ver accesorios y fotos, y usa los botones para marcarla como pagada, editarla o borrarla.</string>
+    <string name="tour_tarjeta_texto">El color indica si está pagada, incompleta o sin pagar. Toca la flecha para ver accesorios y fotos, y usa los botones para marcarla como pagada, editarla o eliminarla.</string>
     <string name="tour_nube_titulo">Sincronización</string>
     <string name="tour_nube_texto">La nube verde indica que todo está guardado en internet. Si ves la nube rota, hay cambios guardados solo en el teléfono: se envían solos cuando vuelve la conexión. Tócala para ver el detalle.</string>
     <string name="tour_herramientas_titulo">Herramientas</string>

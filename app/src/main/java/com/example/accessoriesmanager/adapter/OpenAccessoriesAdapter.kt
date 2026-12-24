@@ -40,7 +40,7 @@ class OpenAccessoriesAdapter :
             tvIndex.text = index.toString()
             tvName.text = item.name.orEmpty().ifBlank { "-" }
             tvPrice.text = formatMoney(item.price)
-            tvPaid.setText(if (item.isPaid) R.string.si_2 else R.string.no)
+            tvPaid.setText(if (item.isPaid) R.string.si else R.string.no)
         }
     }
 

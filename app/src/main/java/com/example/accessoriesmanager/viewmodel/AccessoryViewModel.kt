@@ -109,9 +109,8 @@ class AccessoryViewModel @Inject constructor(
                 )
 
             } catch (e: Exception) {
-                _createEvents.emit(
-                    CreateEvent.Error(e.message ?: "Error creando accesorio")
-                )
+                android.util.Log.e("ACCESSORIES_VM", "Error creando accesorio", e)
+                _createEvents.emit(CreateEvent.Error("No se pudo guardar el accesorio"))
             }
         }
     }

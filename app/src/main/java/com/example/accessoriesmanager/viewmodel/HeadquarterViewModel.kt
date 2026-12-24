@@ -104,9 +104,8 @@ class HeadquarterViewModel @Inject constructor(
                 )
 
             } catch (e: Exception) {
-                _createEvents.emit(
-                    CreateEvent.Error(e.message ?: "Error creando sede")
-                )
+                android.util.Log.e("HEADQUARTERS_VM", "Error creando sede", e)
+                _createEvents.emit(CreateEvent.Error("No se pudo guardar la sede"))
             }
         }
     }

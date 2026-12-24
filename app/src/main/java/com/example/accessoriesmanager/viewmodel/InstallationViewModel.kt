@@ -323,7 +323,7 @@ class InstallationViewModel @Inject constructor(
                 _exportResult.emit(result)
             } catch (e: Exception) {
                 android.util.Log.e("INSTALLATIONS_VM", "Error generando reporte", e)
-                _error.emit("No se pudo generar el reporte: ${e.message}")
+                _error.emit("No se pudo generar el reporte. Inténtalo de nuevo.")
             }
         }
     }
@@ -335,12 +335,12 @@ class InstallationViewModel @Inject constructor(
             try {
                 repo.markAllAccessoriesPaidAndUpdateInstallation(installationId, paid)
                 _error.emit(
-                    if (paid) "Accesorios marcados como pagados ✅"
-                    else "Accesorios marcados como NO pagados ✅"
+                    if (paid) "Accesorios marcados como pagados"
+                    else "Accesorios marcados como no pagados"
                 )
             } catch (e: Exception) {
                 android.util.Log.e("INSTALL_MARK", "Error marcando", e)
-                _error.emit("Error: ${e.message}")
+                _error.emit("No se pudo cambiar el pago. Inténtalo de nuevo.")
             }
         }
     }
