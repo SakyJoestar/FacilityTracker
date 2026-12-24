@@ -6,7 +6,9 @@ import android.view.View
 import android.view.ViewGroup
 import androidx.fragment.app.Fragment
 import androidx.fragment.app.viewModels
+import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.lifecycleScope
+import androidx.lifecycle.repeatOnLifecycle
 import androidx.navigation.fragment.findNavController
 import com.example.accessoriesmanager.R
 import com.example.accessoriesmanager.databinding.FragmentVehiclesBinding
@@ -19,6 +21,7 @@ import com.example.accessoriesmanager.ui.markDestructive
 import com.example.accessoriesmanager.ui.tintedIcon
 import com.example.accessoriesmanager.viewmodel.VehicleViewModel
 import dagger.hilt.android.AndroidEntryPoint
+import kotlinx.coroutines.launch
 
 @AndroidEntryPoint
 class VehiclesFragment : Fragment() {
@@ -62,19 +65,20 @@ class VehiclesFragment : Fragment() {
         binding.recyclerVehicles.adapter = adapter
         binding.recyclerVehicles.setHasFixedSize(true)
 
-        showTourOnce(OnboardingPrefs.VEHICLES, tourSteps())
+        val header = CatalogHeader(binding.root, R.string.vacio_vehiculos, viewModel::onQueryChanged)
+        showTourOnce(OnboardingPrefs.VEHICLES, tourSteps(header))
 
         viewModel.startListening()
 
-        viewLifecycleOwner.lifecycleScope.launchWhenStarted {
-            viewModel.items.collect { list ->
-                adapter.submitList(list)
-            }
-        }
-
-        viewLifecycleOwner.lifecycleScope.launchWhenStarted {
-            viewModel.error.collect { msg ->
-                msg?.let { showSnack(it) }
+        viewLifecycleOwner.lifecycleScope.launch {
+            viewLifecycleOwner.repeatOnLifecycle(Lifecycle.State.STARTED) {
+                launch {
+                    viewModel.visible.collect { list ->
+                        adapter.submitList(list.items)
+                        header.render(list.empty)
+                    }
+                }
+                launch { viewModel.messages.collect { showSnack(it) } }
             }
         }
     }
@@ -85,9 +89,10 @@ class VehiclesFragment : Fragment() {
         super.onDestroyView()
     }
 
-    private fun tourSteps(): List<TourStep> = listOf(
+    private fun tourSteps(header: CatalogHeader): List<TourStep> = listOf(
         TourStep(R.string.tour_vehiculos_titulo, R.string.tour_vehiculos_texto),
-        // Solo si ya hay algo en la lista
+        // Los dos siguientes, solo si ya hay algo en la lista
+        TourStep(R.string.tour_catalogo_buscar_titulo, R.string.tour_catalogo_buscar_texto) { header.searchField },
         TourStep(R.string.tour_catalogo_tarjeta_titulo, R.string.tour_vehiculos_tarjeta_texto) {
             _binding?.recyclerVehicles?.getChildAt(0)
         },
@@ -103,14 +108,9 @@ class VehiclesFragment : Fragment() {
             .setMessage(getString(R.string.quieres_eliminar_el_vehiculo))
             .setPositiveButton(getString(R.string.eliminar)) { _, _ ->
                 viewModel.delete(id)
-                showDeletedMessage()
             }
             .setNegativeButton(getString(R.string.cancelar), null)
             .show()
             .markDestructive()
-    }
-
-    private fun showDeletedMessage() {
-        showSnack(getString(R.string.vehiculo_eliminado))
     }
 }

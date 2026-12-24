@@ -83,6 +83,10 @@ class HeadquarterFormFragment : Fragment(R.layout.fragment_form_base) {
         // Defaults
         etIncrement.setText("0")
 
+        // El error va en el contenedor: ahí se ve el texto debajo del campo, no solo un ícono
+        val tilName = etName.enclosing<TextInputLayout>()
+        val tilIncrement = etIncrement.enclosing<TextInputLayout>()
+
         // ¿Edición?
         editId = arguments?.getString(ARG_ID)
         val isEditMode = !editId.isNullOrBlank()
@@ -98,8 +102,8 @@ class HeadquarterFormFragment : Fragment(R.layout.fragment_form_base) {
         showTourOnce(
             OnboardingPrefs.HEADQUARTER_FORM,
             listOf(
-                TourStep(R.string.tour_form_sede_nombre_titulo, R.string.tour_form_sede_nombre_texto) { etName.enclosing<TextInputLayout>() },
-                TourStep(R.string.tour_form_sede_incremento_titulo, R.string.tour_form_sede_incremento_texto) { etIncrement.enclosing<TextInputLayout>() },
+                TourStep(R.string.tour_form_sede_nombre_titulo, R.string.tour_form_sede_nombre_texto) { tilName },
+                TourStep(R.string.tour_form_sede_incremento_titulo, R.string.tour_form_sede_incremento_texto) { tilIncrement },
                 TourStep(R.string.tour_form_sede_vehiculos_titulo, R.string.tour_form_sede_vehiculos_texto) { filterRows },
                 TourStep(R.string.tour_form_guardar_titulo, R.string.tour_form_guardar_texto) { _binding?.btnSave }
             )
@@ -109,8 +113,8 @@ class HeadquarterFormFragment : Fragment(R.layout.fragment_form_base) {
 
         // Guardar / Actualizar (mismo flujo)
         binding.btnSave.setOnClickListener {
-            etName.error = null
-            etIncrement.error = null
+            tilName?.error = null
+            tilIncrement?.error = null
             // Si escribió una marca y no tocó +, se agrega igual en vez de perderla
             addTypedFilter()
 
@@ -150,8 +154,8 @@ class HeadquarterFormFragment : Fragment(R.layout.fragment_form_base) {
 
                         is FormUiState.FieldError -> {
                             when (state.field) {
-                                "name" -> etName.error = state.msg
-                                "increment" -> etIncrement.error = state.msg
+                                "name" -> tilName?.error = state.msg
+                                "increment" -> tilIncrement?.error = state.msg
                             }
                             binding.btnSave.isEnabled = true
                             binding.btnSave.text = normalText
