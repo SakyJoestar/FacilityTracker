@@ -9,6 +9,7 @@ import com.example.accessoriesmanager.repository.AuthRepository
 import com.google.firebase.FirebaseNetworkException
 import com.google.firebase.FirebaseTooManyRequestsException
 import com.google.firebase.auth.FirebaseAuthException
+import com.google.firebase.auth.FirebaseAuthInvalidUserException
 import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
@@ -40,6 +41,32 @@ class AuthViewModel @Inject constructor(
             repo.loginWithGoogle(idToken)
         }
 
+    /**
+     * El mensaje es el mismo exista o no la cuenta, para no revelar qué correos están registrados.
+     * No pasa por `Loading` porque ese estado cambia los botones a "Iniciando sesión…".
+     */
+    fun sendPasswordReset(email: String) {
+        if (!checkConnection()) return
+        viewModelScope.launch {
+            _status.value = try {
+                repo.sendPasswordReset(email)
+                AuthStatus.Info(PASSWORD_RESET_MESSAGE)
+            } catch (e: FirebaseNetworkException) {
+                AuthStatus.Error(NO_CONNECTION_MESSAGE)
+            } catch (e: FirebaseTooManyRequestsException) {
+                AuthStatus.Error(TOO_MANY_REQUESTS_MESSAGE)
+            } catch (e: FirebaseAuthInvalidUserException) {
+                AuthStatus.Info(PASSWORD_RESET_MESSAGE)
+            } catch (e: Exception) {
+                Log.w(TAG, "Falló el envío del enlace de recuperación", e)
+                AuthStatus.Error(
+                    authErrorMessage((e as? FirebaseAuthException)?.errorCode)
+                        ?: "No se pudo enviar el enlace. Inténtalo de nuevo."
+                )
+            }
+        }
+    }
+
     /** `true` si hay internet; si no, publica el error para que la pantalla lo muestre. */
     fun checkConnection(): Boolean {
         if (connectivityObserver.isOnline.value) return true
@@ -68,7 +95,7 @@ class AuthViewModel @Inject constructor(
                 // La red se cayó a mitad del intento
                 AuthStatus.Error(NO_CONNECTION_MESSAGE)
             } catch (e: FirebaseTooManyRequestsException) {
-                AuthStatus.Error("Demasiados intentos. Espera unos minutos e inténtalo de nuevo.")
+                AuthStatus.Error(TOO_MANY_REQUESTS_MESSAGE)
             } catch (e: Exception) {
                 Log.w(TAG, "Falló la autenticación", e)
                 AuthStatus.Error(authErrorMessage((e as? FirebaseAuthException)?.errorCode) ?: fallbackError)
@@ -82,6 +109,9 @@ class AuthViewModel @Inject constructor(
 
     private companion object {
         const val TAG = "AuthViewModel"
+        const val TOO_MANY_REQUESTS_MESSAGE = "Demasiados intentos. Espera unos minutos e inténtalo de nuevo."
+        const val PASSWORD_RESET_MESSAGE =
+            "Si ese correo tiene una cuenta, te enviamos un enlace. Revisa también el correo no deseado."
         const val GOOGLE_ERROR_MESSAGE = "No se pudo iniciar con Google. Inténtalo de nuevo."
         const val NO_CONNECTION_MESSAGE = "Sin conexión a internet. Revisa tu red e inténtalo de nuevo."
     }

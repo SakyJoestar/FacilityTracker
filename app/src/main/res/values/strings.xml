@@ -14,6 +14,10 @@
     <string name="or_login_email">o inicia sesión con tu correo</string>
     <string name="or_signup_email">o regístrate con tu correo</string>
     <string name="contrase_a_olvidada">¿Olvidaste tu contraseña?</string>
+    <string name="recuperar_contrasena">Recuperar contraseña</string>
+    <string name="recuperar_contrasena_mensaje">Te enviaremos un enlace a %1$s para crear una contraseña nueva.</string>
+    <string name="escribe_tu_correo_para_recuperar">Escribe tu correo arriba y vuelve a tocar «¿Olvidaste tu contraseña?».</string>
+    <string name="enviar">Enviar</string>
     <string name="fab_add">Crear</string>
     <string name="instalaciones">Instalaciones</string>
     <string name="sede">Sede</string>

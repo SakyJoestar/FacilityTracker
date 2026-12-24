@@ -51,6 +51,11 @@ class FirebaseAuthRepository @Inject constructor(
         saveProfile(firestore.collection("users").document(uid).set(userData, SetOptions.merge()))
     }
 
+    override suspend fun sendPasswordReset(email: String) {
+        auth.setLanguageCode("es") // el correo lo redacta Firebase: sin esto llega en inglés
+        auth.sendPasswordResetEmail(email).await()
+    }
+
     /**
      * Espera el guardado del perfil, pero con límite: sin red, Firestore no falla sino que espera
      * indefinidamente. En ese punto la sesión ya está iniciada y Firestore deja la escritura en su
