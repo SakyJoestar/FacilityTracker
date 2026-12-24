@@ -48,8 +48,9 @@ import com.example.accessoriesmanager.model.filterByPrefixes
 import com.example.accessoriesmanager.model.matchesVehiclePrefixes
 import java.util.Calendar
 import com.example.accessoriesmanager.ui.OnboardingPrefs
-import com.example.accessoriesmanager.ui.TourOverlay
 import com.example.accessoriesmanager.ui.TourStep
+import com.example.accessoriesmanager.ui.enclosing
+import com.example.accessoriesmanager.ui.showTourOnce
 import com.google.android.material.card.MaterialCardView
 
 @AndroidEntryPoint
@@ -289,7 +290,7 @@ class InstallationFormFragment : Fragment(R.layout.fragment_form_base) {
             val cal = Calendar.getInstance()
             setDateText(etDate, cal)
             viewModel.setDate(fromCalendarToTimestamp(cal))
-            startFormTourIfNeeded(container)
+            showTourOnce(OnboardingPrefs.INSTALLATION_FORM, formTourSteps(container))
         }
 
         val normalText = binding.btnSave.text
@@ -680,31 +681,15 @@ class InstallationFormFragment : Fragment(R.layout.fragment_form_base) {
 
     override fun onDestroyView() {
         photoController.unbindViews()
-        tour?.dismiss()
-        tour = null
-
         super.onDestroyView()
         _binding = null
     }
 
     // ---------- Tutorial (solo al crear, la primera vez) ----------
-    private var tour: TourOverlay? = null
-
-    private fun startFormTourIfNeeded(container: View) {
-        if (OnboardingPrefs.isSeen(requireContext(), OnboardingPrefs.INSTALLATION_FORM)) return
-        container.postDelayed({
-            val activity = activity as? AppCompatActivity ?: return@postDelayed
-            if (_binding == null || tour != null) return@postDelayed
-            tour = TourOverlay.start(activity, formTourSteps(container)) {
-                tour = null
-                OnboardingPrefs.markSeen(activity, OnboardingPrefs.INSTALLATION_FORM)
-            }
-        }, 700L)
-    }
-
     /** Cada sección del formulario es una tarjeta sin id: se resalta la tarjeta que contiene el campo. */
     private fun formTourSteps(container: View): List<TourStep> {
-        fun sectionOf(fieldId: Int): View? = container.findViewById<View>(fieldId)?.let(::enclosingCard)
+        fun sectionOf(fieldId: Int): View? =
+            container.findViewById<View>(fieldId)?.enclosing<MaterialCardView>()
         return listOf(
             TourStep(R.string.tour_form_vista_titulo, R.string.tour_form_vista_texto) { container.findViewById(R.id.cardPreview) },
             TourStep(R.string.tour_form_identificacion_titulo, R.string.tour_form_identificacion_texto) { sectionOf(R.id.etOrder) },
@@ -714,12 +699,6 @@ class InstallationFormFragment : Fragment(R.layout.fragment_form_base) {
             TourStep(R.string.tour_form_fotos_titulo, R.string.tour_form_fotos_texto) { sectionOf(R.id.cardAddPhoto) },
             TourStep(R.string.tour_form_guardar_titulo, R.string.tour_form_guardar_texto) { _binding?.btnSave }
         )
-    }
-
-    private fun enclosingCard(view: View): View? {
-        var current: View? = view
-        while (current != null && current !is MaterialCardView) current = current.parent as? View
-        return current
     }
 
     private fun setTextSafely(et: TextInputEditText, value: String) {

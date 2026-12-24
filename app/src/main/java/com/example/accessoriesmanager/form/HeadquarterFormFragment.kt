@@ -16,9 +16,14 @@ import com.example.accessoriesmanager.R
 import com.example.accessoriesmanager.databinding.FragmentFormBaseBinding
 import com.example.accessoriesmanager.ui.FormUiState
 import com.example.accessoriesmanager.ui.ThousandsSeparatorTextWatcher
+import com.example.accessoriesmanager.ui.OnboardingPrefs
+import com.example.accessoriesmanager.ui.TourStep
 import com.example.accessoriesmanager.ui.showSnack
+import com.example.accessoriesmanager.ui.enclosing
+import com.example.accessoriesmanager.ui.showTourOnce
 import com.example.accessoriesmanager.viewmodel.HeadquarterFormViewModel
 import com.google.android.material.textfield.TextInputEditText
+import com.google.android.material.textfield.TextInputLayout
 import dagger.hilt.android.AndroidEntryPoint
 import kotlinx.coroutines.launch
 
@@ -89,6 +94,16 @@ class HeadquarterFormFragment : Fragment(R.layout.fragment_form_base) {
         if (isEditMode) {
             viewModel.loadById(editId!!)
         }
+
+        showTourOnce(
+            OnboardingPrefs.HEADQUARTER_FORM,
+            listOf(
+                TourStep(R.string.tour_form_sede_nombre_titulo, R.string.tour_form_sede_nombre_texto) { etName.enclosing<TextInputLayout>() },
+                TourStep(R.string.tour_form_sede_incremento_titulo, R.string.tour_form_sede_incremento_texto) { etIncrement.enclosing<TextInputLayout>() },
+                TourStep(R.string.tour_form_sede_vehiculos_titulo, R.string.tour_form_sede_vehiculos_texto) { filterRows },
+                TourStep(R.string.tour_form_guardar_titulo, R.string.tour_form_guardar_texto) { _binding?.btnSave }
+            )
+        )
 
         val normalText = binding.btnSave.text
 

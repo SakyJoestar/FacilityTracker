@@ -14,9 +14,14 @@ import com.example.accessoriesmanager.R
 import com.example.accessoriesmanager.databinding.FragmentFormBaseBinding
 import com.example.accessoriesmanager.ui.FormUiState
 import com.example.accessoriesmanager.ui.ThousandsSeparatorTextWatcher
+import com.example.accessoriesmanager.ui.OnboardingPrefs
+import com.example.accessoriesmanager.ui.TourStep
 import com.example.accessoriesmanager.ui.showSnack
+import com.example.accessoriesmanager.ui.enclosing
+import com.example.accessoriesmanager.ui.showTourOnce
 import com.example.accessoriesmanager.viewmodel.AccessoryFormViewModel
 import com.google.android.material.textfield.TextInputEditText
+import com.google.android.material.textfield.TextInputLayout
 import dagger.hilt.android.AndroidEntryPoint
 import kotlinx.coroutines.launch
 
@@ -70,6 +75,15 @@ class AccessoryFormFragment : Fragment(R.layout.fragment_form_base) {
         if (isEditMode) {
             viewModel.loadById(editId!!)
         }
+
+        showTourOnce(
+            OnboardingPrefs.ACCESSORY_FORM,
+            listOf(
+                TourStep(R.string.tour_form_accesorio_nombre_titulo, R.string.tour_form_accesorio_nombre_texto) { etName.enclosing<TextInputLayout>() },
+                TourStep(R.string.tour_form_accesorio_precio_titulo, R.string.tour_form_accesorio_precio_texto) { etPrice.enclosing<TextInputLayout>() },
+                TourStep(R.string.tour_form_guardar_titulo, R.string.tour_form_guardar_texto) { _binding?.btnSave }
+            )
+        )
 
         val normalText = binding.btnSave.text
 

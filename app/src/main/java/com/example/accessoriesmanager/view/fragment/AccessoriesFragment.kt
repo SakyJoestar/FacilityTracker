@@ -11,7 +11,10 @@ import androidx.navigation.fragment.findNavController
 import com.example.accessoriesmanager.R
 import com.example.accessoriesmanager.databinding.FragmentAccessoriesBinding
 import com.example.accessoriesmanager.adapter.AccessoryAdapter
+import com.example.accessoriesmanager.ui.OnboardingPrefs
+import com.example.accessoriesmanager.ui.TourStep
 import com.example.accessoriesmanager.ui.showSnack
+import com.example.accessoriesmanager.ui.showTourOnce
 import com.example.accessoriesmanager.ui.markDestructive
 import com.example.accessoriesmanager.ui.tintedIcon
 import com.example.accessoriesmanager.viewmodel.AccessoryViewModel
@@ -59,6 +62,8 @@ class AccessoriesFragment : Fragment() {
         binding.recyclerAccessories.adapter = adapter
         binding.recyclerAccessories.setHasFixedSize(true)
 
+        showTourOnce(OnboardingPrefs.ACCESSORIES, tourSteps())
+
         viewModel.startListening()
 
         viewLifecycleOwner.lifecycleScope.launchWhenStarted {
@@ -80,6 +85,17 @@ class AccessoriesFragment : Fragment() {
         _binding = null
         super.onDestroyView()
     }
+
+    private fun tourSteps(): List<TourStep> = listOf(
+        TourStep(R.string.tour_accesorios_titulo, R.string.tour_accesorios_texto),
+        // Solo si ya hay algo en la lista
+        TourStep(R.string.tour_catalogo_tarjeta_titulo, R.string.tour_accesorios_tarjeta_texto) {
+            _binding?.recyclerAccessories?.getChildAt(0)
+        },
+        TourStep(R.string.tour_accesorios_crear_titulo, R.string.tour_catalogo_crear_texto) {
+            activity?.findViewById(R.id.fab_add)
+        }
+    )
 
     private fun showDeleteDialog(id: String) {
         androidx.appcompat.app.AlertDialog.Builder(requireContext())

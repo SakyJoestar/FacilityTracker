@@ -20,6 +20,10 @@ import com.example.accessoriesmanager.sync.SyncManager
 import com.example.accessoriesmanager.sync.SyncStatus
 import com.example.accessoriesmanager.ui.OnboardingPrefs
 import com.example.accessoriesmanager.ui.ThemePreference
+import com.example.accessoriesmanager.ui.TourStep
+import com.example.accessoriesmanager.ui.enclosing
+import com.example.accessoriesmanager.ui.showTourOnce
+import com.google.android.material.card.MaterialCardView
 import com.google.firebase.auth.FirebaseAuth
 import dagger.hilt.android.AndroidEntryPoint
 import kotlinx.coroutines.Dispatchers
@@ -57,8 +61,8 @@ class SettingsFragment : Fragment() {
             ?.let { getString(R.string.sesion_iniciada_como, it) } ?: getString(R.string.sesion_iniciada)
         binding.btnLogout.setOnClickListener { showLogoutDialog() }
 
-        // Borra la marca de "ya visto" y vuelve a Instalaciones, donde arranca el recorrido.
-        // El del formulario sale la próxima vez que se cree una instalación.
+        // Borra las marcas de "ya visto" y vuelve a Instalaciones, donde arranca el recorrido.
+        // Los demás salen la próxima vez que se abra cada pantalla.
         binding.rowTutorial.setOnClickListener {
             OnboardingPrefs.reset(requireContext())
             val nav = findNavController()
@@ -70,11 +74,24 @@ class SettingsFragment : Fragment() {
                 syncManager.status.collect { renderSync(it) }
             }
         }
+
+        showTourOnce(OnboardingPrefs.SETTINGS, tourSteps())
     }
 
     override fun onDestroyView() {
         _binding = null
         super.onDestroyView()
+    }
+
+    /** Cada opción está dentro de una tarjeta sin id: se resalta la tarjeta que la contiene. */
+    private fun tourSteps(): List<TourStep> {
+        fun cardOf(view: View?): View? = view?.enclosing<MaterialCardView>()
+        return listOf(
+            TourStep(R.string.tour_config_tema_titulo, R.string.tour_config_tema_texto) { cardOf(_binding?.switchDarkMode) },
+            TourStep(R.string.tour_config_sync_titulo, R.string.tour_config_sync_texto) { cardOf(_binding?.tvSyncStatus) },
+            TourStep(R.string.tour_config_ayuda_titulo, R.string.tour_config_ayuda_texto) { cardOf(_binding?.rowTutorial) },
+            TourStep(R.string.tour_config_cuenta_titulo, R.string.tour_config_cuenta_texto) { cardOf(_binding?.btnLogout) }
+        )
     }
 
     // -------------------- Sincronización --------------------

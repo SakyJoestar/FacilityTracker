@@ -283,7 +283,7 @@
     <string name="tour_saltar">Saltar</string>
     <string name="tour_progreso">Paso %1$d de %2$d</string>
     <string name="ayuda">Ayuda</string>
-    <string name="ver_tutorial">Ver el tutorial de nuevo</string>
+    <string name="ver_tutorial">Ver los tutoriales de nuevo</string>
 
     <string name="tour_bienvenida_titulo">Bienvenido a Car Facility Tracker</string>
     <string name="tour_bienvenida_texto">Te mostramos en un minuto lo que puedes hacer. Puedes saltar el recorrido cuando quieras y volver a verlo desde Configuración.</string>
@@ -302,7 +302,7 @@
     <string name="tour_herramientas_titulo">Herramientas</string>
     <string name="tour_herramientas_texto">Aquí están Exportar a Excel, Gestionar cortes y Configuración.</string>
     <string name="tour_crear_titulo">Crea tu primera instalación</string>
-    <string name="tour_crear_texto">Toca + para crear algo en la pestaña donde estés. Mantenlo presionado para elegir qué crear. La primera vez que abras el formulario de instalaciones te lo explicamos.</string>
+    <string name="tour_crear_texto">Toca + para crear algo en la pestaña donde estés. Mantenlo presionado para elegir qué crear. Cada pantalla y cada formulario te explica lo suyo la primera vez que lo abres.</string>
 
     <string name="tour_form_vista_titulo">Vista previa</string>
     <string name="tour_form_vista_texto">Mientras llenas el formulario, aquí ves cómo quedará la instalación en la lista. El total y el estado de pago (pagado, incompleto o no pagado) se calculan solos según los accesorios que marques como pagados.</string>
@@ -318,6 +318,54 @@
     <string name="tour_form_fotos_texto">Toma fotos o elígelas de la galería como respaldo del trabajo.</string>
     <string name="tour_form_guardar_titulo">Guardar</string>
     <string name="tour_form_guardar_texto">Guarda con este botón o con Guardar en la barra de arriba, por si el teclado tapa este.</string>
+
+    <!-- Tutorial de los catálogos -->
+    <string name="tour_accesorios_titulo">Accesorios</string>
+    <string name="tour_accesorios_texto">Es tu catálogo: los accesorios que eliges al llenar una instalación, cada uno con su precio.</string>
+    <string name="tour_catalogo_tarjeta_titulo">Editar o eliminar</string>
+    <string name="tour_accesorios_tarjeta_texto">Toca Editar para cambiar el nombre o el precio, o la papelera para eliminarlo del catálogo. Las instalaciones que ya guardaste no cambian.</string>
+    <string name="tour_accesorios_crear_titulo">Crear un accesorio</string>
+    <string name="tour_vehiculos_titulo">Vehículos</string>
+    <string name="tour_vehiculos_texto">Es tu catálogo: los vehículos que eliges al llenar una instalación, por marca y modelo.</string>
+    <string name="tour_vehiculos_tarjeta_texto">Toca Editar para cambiar la marca o el modelo, o la papelera para eliminarlo del catálogo. Las instalaciones que ya guardaste no cambian.</string>
+    <string name="tour_vehiculos_crear_titulo">Crear un vehículo</string>
+    <string name="tour_sedes_titulo">Sedes</string>
+    <string name="tour_sedes_texto">Son los lugares donde trabajas. Cada sede puede sumar un incremento al total de la instalación y mostrar solo los vehículos que usa.</string>
+    <string name="tour_sedes_tarjeta_texto">Toca Editar para cambiar el nombre, el incremento o los vehículos, o la papelera para eliminarla. Las instalaciones que ya guardaste no cambian.</string>
+    <string name="tour_sedes_crear_titulo">Crear una sede</string>
+    <string name="tour_catalogo_crear_texto">Toca + para agregar. También puedes hacerlo mientras llenas una instalación, sin salir del formulario.</string>
+
+    <!-- Tutorial de los formularios de catálogo -->
+    <string name="tour_form_accesorio_nombre_titulo">Nombre</string>
+    <string name="tour_form_accesorio_nombre_texto">Es el que verás en la lista al llenar una instalación. No puede haber dos accesorios con el mismo nombre.</string>
+    <string name="tour_form_accesorio_precio_titulo">Precio</string>
+    <string name="tour_form_accesorio_precio_texto">Se pone solo cuando eliges este accesorio. En cada instalación puedes cambiarlo sin modificar el catálogo.</string>
+    <string name="tour_form_vehiculo_marca_titulo">Marca</string>
+    <string name="tour_form_vehiculo_marca_texto">Por ejemplo, Ford. Escríbela siempre igual: cada sede puede mostrar solo las marcas que usa.</string>
+    <string name="tour_form_vehiculo_modelo_titulo">Modelo</string>
+    <string name="tour_form_vehiculo_modelo_texto">Por ejemplo, Fiesta. No puede haber dos vehículos con la misma marca y el mismo modelo.</string>
+    <string name="tour_form_sede_nombre_titulo">Nombre</string>
+    <string name="tour_form_sede_nombre_texto">Es el que verás en la lista al llenar una instalación. No puede haber dos sedes con el mismo nombre.</string>
+    <string name="tour_form_sede_incremento_titulo">Incremento</string>
+    <string name="tour_form_sede_incremento_texto">Un valor que se suma al total de cada instalación de esta sede. Si no aplica, déjalo en 0.</string>
+    <string name="tour_form_sede_vehiculos_titulo">Vehículos de la sede</string>
+    <string name="tour_form_sede_vehiculos_texto">Marca solo los que usa esta sede y la lista será más corta al crear una instalación. Si falta una marca, agrégala abajo.</string>
+
+    <!-- Tutorial de Gestionar cortes y Configuración -->
+    <string name="tour_cortes_titulo">Tus cortes</string>
+    <string name="tour_cortes_texto">Un corte es el periodo que se está cobrando. Aquí los creas, cambias y eliminas.</string>
+    <string name="tour_cortes_nuevo_titulo">Crear un corte</string>
+    <string name="tour_cortes_nuevo_texto">Elige desde qué día hasta qué día va. No puede cruzarse con otro corte.</string>
+    <string name="tour_cortes_fila_titulo">Cambiar o eliminar</string>
+    <string name="tour_cortes_fila_texto">El corte vigente es el que ves en Instalaciones. Con el lápiz cambias sus fechas y con la papelera lo eliminas; las instalaciones no se borran.</string>
+    <string name="tour_config_tema_titulo">Apariencia</string>
+    <string name="tour_config_tema_texto">Cambia entre tema claro y oscuro.</string>
+    <string name="tour_config_sync_titulo">Sincronización</string>
+    <string name="tour_config_sync_texto">Aquí ves si tus cambios ya están guardados en internet. Si alguno falla, podrás ver el detalle y reintentar.</string>
+    <string name="tour_config_ayuda_titulo">Ayuda</string>
+    <string name="tour_config_ayuda_texto">Vuelve a ver los tutoriales de todas las pantallas cuando quieras.</string>
+    <string name="tour_config_cuenta_titulo">Cuenta</string>
+    <string name="tour_config_cuenta_texto">Aquí ves con qué correo entraste y puedes cerrar sesión. Si quedan cambios sin sincronizar, te avisamos antes.</string>
 
     <!-- Filtro de vehículos por sede -->
     <string name="vehiculos_que_empiezan_por">Vehículos que empiezan por</string>
