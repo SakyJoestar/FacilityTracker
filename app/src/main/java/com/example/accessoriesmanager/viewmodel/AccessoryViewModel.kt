@@ -2,15 +2,23 @@ package com.example.accessoriesmanager.viewmodel
 
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
+import com.example.accessoriesmanager.model.CatalogList
 import com.example.accessoriesmanager.model.Accessory
+import com.example.accessoriesmanager.model.searchCatalog
 import com.example.accessoriesmanager.repository.AccessoryRepository
 import com.google.firebase.firestore.ListenerRegistration
 import dagger.hilt.android.lifecycle.HiltViewModel
+import kotlinx.coroutines.channels.Channel
+import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableSharedFlow
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharedFlow
+import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asSharedFlow
+import kotlinx.coroutines.flow.combine
+import kotlinx.coroutines.flow.receiveAsFlow
+import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
 import javax.inject.Inject
 
@@ -23,9 +31,21 @@ class AccessoryViewModel @Inject constructor(
     private val _items = MutableStateFlow<List<Accessory>>(emptyList())
     val items: StateFlow<List<Accessory>> = _items
 
-    // ---------- ERROR GENERAL ----------
-    private val _error = MutableStateFlow<String?>(null)
-    val error: StateFlow<String?> = _error
+    // ---------- LISTA QUE SE VE (con el buscador aplicado) ----------
+    private val _loaded = MutableStateFlow(false)
+    private val _query = MutableStateFlow("")
+    val visible: StateFlow<CatalogList<Accessory>> =
+        combine(_items, _loaded, _query) { all, loaded, query ->
+            searchCatalog(all, loaded, query) { it.name }
+        }.stateIn(viewModelScope, SharingStarted.Eagerly, CatalogList(emptyList(), empty = null))
+
+    fun onQueryChanged(query: String) {
+        _query.value = query
+    }
+
+    // ---------- MENSAJES (cada uno se muestra una sola vez) ----------
+    private val _messages = Channel<String>(Channel.BUFFERED)
+    val messages: Flow<String> = _messages.receiveAsFlow()
 
     // ---------- EVENTOS DE CREACIÓN ----------
     sealed class CreateEvent {
@@ -43,8 +63,14 @@ class AccessoryViewModel @Inject constructor(
         if (listener != null) return
 
         listener = repository.listenAccessories(
-            onChange = { _items.value = it },
-            onError = { _error.value = it.message }
+            onChange = {
+                _items.value = it
+                _loaded.value = true
+            },
+            onError = {
+                android.util.Log.e("ACCESSORIES_VM", "Error cargando la lista", it)
+                _messages.trySend("No se pudo cargar la lista")
+            }
         )
     }
 
@@ -58,8 +84,10 @@ class AccessoryViewModel @Inject constructor(
         viewModelScope.launch {
             try {
                 repository.deleteAccessory(id)
+                _messages.send("Accesorio eliminado")
             } catch (e: Exception) {
-                _error.value = e.message
+                android.util.Log.e("ACCESSORIES_VM", "Error eliminando", e)
+                _messages.send("No se pudo eliminar el accesorio")
             }
         }
     }

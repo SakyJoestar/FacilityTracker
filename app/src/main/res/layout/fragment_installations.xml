@@ -296,6 +296,19 @@
                     android:visibility="gone"
                     tools:visibility="visible" />
 
+                <!-- ===== Estado vacío: hay corte, pero nada que mostrar ===== -->
+                <TextView
+                    android:id="@+id/tvEmptyList"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="24dp"
+                    android:gravity="center"
+                    android:paddingHorizontal="24dp"
+                    android:textColor="@color/text_secondary"
+                    android:textSize="14sp"
+                    android:visibility="gone"
+                    tools:text="@string/vacio_instalaciones" />
+
                 <androidx.recyclerview.widget.RecyclerView
                     android:id="@+id/rvInstallations"
                     android:layout_width="match_parent"

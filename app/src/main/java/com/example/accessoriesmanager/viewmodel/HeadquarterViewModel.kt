@@ -2,15 +2,23 @@ package com.example.accessoriesmanager.viewmodel
 
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
+import com.example.accessoriesmanager.model.CatalogList
 import com.example.accessoriesmanager.model.Headquarter
+import com.example.accessoriesmanager.model.searchCatalog
 import com.example.accessoriesmanager.repository.HeadquarterRepository
 import com.google.firebase.firestore.ListenerRegistration
 import dagger.hilt.android.lifecycle.HiltViewModel
+import kotlinx.coroutines.channels.Channel
+import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableSharedFlow
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharedFlow
+import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asSharedFlow
+import kotlinx.coroutines.flow.combine
+import kotlinx.coroutines.flow.receiveAsFlow
+import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
 import javax.inject.Inject
 
@@ -23,9 +31,21 @@ class HeadquarterViewModel @Inject constructor(
     private val _items = MutableStateFlow<List<Headquarter>>(emptyList())
     val items: StateFlow<List<Headquarter>> = _items
 
-    // ---------- ERROR GENERAL ----------
-    private val _error = MutableStateFlow<String?>(null)
-    val error: StateFlow<String?> = _error
+    // ---------- LISTA QUE SE VE (con el buscador aplicado) ----------
+    private val _loaded = MutableStateFlow(false)
+    private val _query = MutableStateFlow("")
+    val visible: StateFlow<CatalogList<Headquarter>> =
+        combine(_items, _loaded, _query) { all, loaded, query ->
+            searchCatalog(all, loaded, query) { it.name.orEmpty() }
+        }.stateIn(viewModelScope, SharingStarted.Eagerly, CatalogList(emptyList(), empty = null))
+
+    fun onQueryChanged(query: String) {
+        _query.value = query
+    }
+
+    // ---------- MENSAJES (cada uno se muestra una sola vez) ----------
+    private val _messages = Channel<String>(Channel.BUFFERED)
+    val messages: Flow<String> = _messages.receiveAsFlow()
 
     // ---------- EVENTOS DE CREACIÓN ----------
     sealed class CreateEvent {
@@ -43,8 +63,14 @@ class HeadquarterViewModel @Inject constructor(
         if (listener != null) return
 
         listener = repository.listenHeadquarters(
-            onChange = { _items.value = it },
-            onError = { _error.value = it.message }
+            onChange = {
+                _items.value = it
+                _loaded.value = true
+            },
+            onError = {
+                android.util.Log.e("HEADQUARTERS_VM", "Error cargando la lista", it)
+                _messages.trySend("No se pudo cargar la lista")
+            }
         )
     }
 
@@ -58,8 +84,10 @@ class HeadquarterViewModel @Inject constructor(
         viewModelScope.launch {
             try {
                 repository.deleteHeadquarter(id)
+                _messages.send("Sede eliminada")
             } catch (e: Exception) {
-                _error.value = e.message
+                android.util.Log.e("HEADQUARTERS_VM", "Error eliminando", e)
+                _messages.send("No se pudo eliminar la sede")
             }
         }
     }

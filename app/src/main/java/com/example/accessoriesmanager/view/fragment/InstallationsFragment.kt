@@ -31,6 +31,7 @@ import com.example.accessoriesmanager.ui.tintedIcon
 import com.example.accessoriesmanager.ui.showCutoffRangeDialog
 import com.example.accessoriesmanager.ui.tintedIcon
 import com.google.android.material.chip.ChipGroup
+import com.example.accessoriesmanager.model.EmptyReason
 import com.example.accessoriesmanager.viewmodel.CutoffUi
 import com.example.accessoriesmanager.viewmodel.DateFilterUi
 import com.example.accessoriesmanager.viewmodel.InstallationViewModel
@@ -189,12 +190,24 @@ class InstallationsFragment : Fragment() {
             }
         }
 
-        // -------------------- Errores --------------------
+        // -------------------- Lista vacía --------------------
         viewLifecycleOwner.lifecycleScope.launch {
             viewLifecycleOwner.repeatOnLifecycle(Lifecycle.State.STARTED) {
-                viewModel.error.collect { msg ->
-                    msg?.let { showSnack(it) }
+                viewModel.emptyReason.collect { reason ->
+                    binding.tvEmptyList.isVisible = reason != null
+                    when (reason) {
+                        EmptyReason.NO_DATA -> binding.tvEmptyList.setText(R.string.vacio_instalaciones)
+                        EmptyReason.NO_RESULTS -> binding.tvEmptyList.setText(R.string.sin_resultados_instalaciones)
+                        null -> Unit
+                    }
                 }
+            }
+        }
+
+        // -------------------- Mensajes --------------------
+        viewLifecycleOwner.lifecycleScope.launch {
+            viewLifecycleOwner.repeatOnLifecycle(Lifecycle.State.STARTED) {
+                viewModel.messages.collect { showSnack(it) }
             }
         }
 
@@ -442,7 +455,6 @@ class InstallationsFragment : Fragment() {
             .setMessage(getString(R.string.quieres_eliminar_la_instalacion))
             .setPositiveButton(getString(R.string.eliminar)) { _, _ ->
                 viewModel.delete(id)
-                showSnack(getString(R.string.instalacion_eliminada))
             }
             .setNegativeButton(getString(R.string.cancelar), null)
             .show()

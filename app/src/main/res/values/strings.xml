@@ -179,9 +179,7 @@
     <string name="salir_de_la_aplicacion">Salir de la aplicación</string>
     <string name="deseas_cerrar_la_app">¿Quieres cerrar la app?</string>
     <string name="quieres_eliminar_el_accesorio">¿Quieres eliminar el accesorio?</string>
-    <string name="accesorio_eliminado">Accesorio eliminado</string>
     <string name="quieres_eliminar_la_sede">¿Quieres eliminar la sede?</string>
-    <string name="sede_eliminada">Sede eliminada</string>
     <string name="sin_conexion">Sin conexión</string>
     <string name="entendido">Entendido</string>
     <string name="compartir">Compartir</string>
@@ -193,7 +191,6 @@
     <string name="generando_reporte">Generando reporte…</string>
     <string name="eliminar_instalacion">Eliminar instalación</string>
     <string name="quieres_eliminar_la_instalacion">¿Quieres eliminar la instalación?</string>
-    <string name="instalacion_eliminada">Instalación eliminada</string>
     <string name="marcar_como_pagados">Marcar como pagados</string>
     <string name="marcar_como_no_pagados">Marcar como no pagados</string>
     <string name="compartir_reporte">Compartir reporte</string>
@@ -222,7 +219,14 @@
     <string name="operacion_marcar_pago">Cambiar el pago</string>
     <string name="sin_detalles">Sin detalles</string>
     <string name="quieres_eliminar_el_vehiculo">¿Quieres eliminar el vehículo?</string>
-    <string name="vehiculo_eliminado">Vehículo eliminado</string>
+    <!-- Listas vacías -->
+    <string name="vacio_accesorios">Todavía no hay accesorios. Toca + para crear el primero.</string>
+    <string name="vacio_vehiculos">Todavía no hay vehículos. Toca + para crear el primero.</string>
+    <string name="vacio_sedes">Todavía no hay sedes. Toca + para crear la primera.</string>
+    <string name="vacio_instalaciones">No hay instalaciones en este corte. Toca + para crear la primera.</string>
+    <string name="sin_resultados">No hay resultados. Prueba con otra palabra.</string>
+    <string name="sin_resultados_instalaciones">Ninguna instalación coincide con la búsqueda o los filtros.</string>
+
     <!-- Contadores del resumen de Instalaciones -->
     <plurals name="pagadas_count">
         <item quantity="one">%d pagada</item>
@@ -327,6 +331,8 @@
     <!-- Tutorial de los catálogos -->
     <string name="tour_accesorios_titulo">Accesorios</string>
     <string name="tour_accesorios_texto">Es tu catálogo: los accesorios que eliges al llenar una instalación, cada uno con su precio.</string>
+    <string name="tour_catalogo_buscar_titulo">Buscar</string>
+    <string name="tour_catalogo_buscar_texto">Escribe una parte del nombre para encontrarlo rápido. No importan las mayúsculas ni las tildes.</string>
     <string name="tour_catalogo_tarjeta_titulo">Editar o eliminar</string>
     <string name="tour_accesorios_tarjeta_texto">Toca Editar para cambiar el nombre o el precio, o la papelera para eliminarlo del catálogo. Las instalaciones que ya guardaste no cambian.</string>
     <string name="tour_accesorios_crear_titulo">Crear un accesorio</string>
