@@ -172,14 +172,21 @@ class TourOverlay private constructor(
         if (hasHole) canvas.drawRoundRect(hole, radius, radius, ringPaint)
     }
 
-    /** Cierra el tutorial desde afuera (ej. la pantalla se destruye mientras está abierto). */
-    fun dismiss() = finish()
-
-    private fun finish() {
-        if (parent == null) return
+    /**
+     * Cierra el tutorial desde afuera (ej. la pantalla se destruye mientras está abierto).
+     * No llama a [onFinish]: el usuario no lo terminó ni lo saltó, así que no cuenta como visto.
+     */
+    fun dismiss() {
+        val container = parent as? ViewGroup ?: return
         backCallback.remove()
         viewTreeObserver.removeOnGlobalLayoutListener(relayout)
-        (parent as ViewGroup).removeView(this)
+        container.removeView(this)
+    }
+
+    /** El usuario llegó al final o lo saltó. */
+    private fun finish() {
+        if (parent == null) return
+        dismiss()
         onFinish()
     }
 

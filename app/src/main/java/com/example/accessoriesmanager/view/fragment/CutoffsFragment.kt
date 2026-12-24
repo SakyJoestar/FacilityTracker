@@ -14,12 +14,15 @@ import androidx.lifecycle.repeatOnLifecycle
 import androidx.recyclerview.widget.LinearLayoutManager
 import com.example.accessoriesmanager.R
 import com.example.accessoriesmanager.adapter.CutoffAdapter
+import com.example.accessoriesmanager.ui.OnboardingPrefs
+import com.example.accessoriesmanager.ui.TourStep
 import com.example.accessoriesmanager.ui.markDestructive
 import com.example.accessoriesmanager.ui.tintedIcon
 import com.example.accessoriesmanager.databinding.FragmentCutoffsBinding
 import com.example.accessoriesmanager.model.Cutoff
 import com.example.accessoriesmanager.model.CutoffStatus
 import com.example.accessoriesmanager.ui.showCutoffRangeDialog
+import com.example.accessoriesmanager.ui.showTourOnce
 import com.example.accessoriesmanager.viewmodel.CutoffsViewModel
 import dagger.hilt.android.AndroidEntryPoint
 import kotlinx.coroutines.launch
@@ -57,6 +60,18 @@ class CutoffsFragment : Fragment() {
         binding.btnNewCutoff.setOnClickListener {
             showCutoffRangeDialog(getString(R.string.nuevo_corte), prefill = null) { from, to -> viewModel.create(from, to) }
         }
+
+        showTourOnce(
+            OnboardingPrefs.CUTOFFS,
+            listOf(
+                TourStep(R.string.tour_cortes_titulo, R.string.tour_cortes_texto),
+                TourStep(R.string.tour_cortes_nuevo_titulo, R.string.tour_cortes_nuevo_texto) { _binding?.btnNewCutoff },
+                // Solo si ya hay algún corte
+                TourStep(R.string.tour_cortes_fila_titulo, R.string.tour_cortes_fila_texto) {
+                    _binding?.rvCutoffs?.getChildAt(0)
+                }
+            )
+        )
 
         viewLifecycleOwner.lifecycleScope.launch {
             viewLifecycleOwner.repeatOnLifecycle(Lifecycle.State.STARTED) {

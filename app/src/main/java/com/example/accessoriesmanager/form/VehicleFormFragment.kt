@@ -13,9 +13,14 @@ import androidx.navigation.fragment.findNavController
 import com.example.accessoriesmanager.R
 import com.example.accessoriesmanager.databinding.FragmentFormBaseBinding
 import com.example.accessoriesmanager.ui.FormUiState
+import com.example.accessoriesmanager.ui.OnboardingPrefs
+import com.example.accessoriesmanager.ui.TourStep
 import com.example.accessoriesmanager.ui.showSnack
+import com.example.accessoriesmanager.ui.enclosing
+import com.example.accessoriesmanager.ui.showTourOnce
 import com.example.accessoriesmanager.viewmodel.VehicleFormViewModel
 import com.google.android.material.textfield.TextInputEditText
+import com.google.android.material.textfield.TextInputLayout
 import dagger.hilt.android.AndroidEntryPoint
 import kotlinx.coroutines.launch
 
@@ -63,6 +68,15 @@ class VehicleFormFragment : Fragment(R.layout.fragment_form_base) {
         if (isEditMode) {
             viewModel.loadById(editId!!)
         }
+
+        showTourOnce(
+            OnboardingPrefs.VEHICLE_FORM,
+            listOf(
+                TourStep(R.string.tour_form_vehiculo_marca_titulo, R.string.tour_form_vehiculo_marca_texto) { etMake.enclosing<TextInputLayout>() },
+                TourStep(R.string.tour_form_vehiculo_modelo_titulo, R.string.tour_form_vehiculo_modelo_texto) { etModel.enclosing<TextInputLayout>() },
+                TourStep(R.string.tour_form_guardar_titulo, R.string.tour_form_guardar_texto) { _binding?.btnSave }
+            )
+        )
 
         val normalText = binding.btnSave.text
 
