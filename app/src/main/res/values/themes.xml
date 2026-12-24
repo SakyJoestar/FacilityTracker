@@ -8,7 +8,7 @@
 
         <item name="colorSecondary">@color/info</item>
         <item name="colorSecondaryVariant">@color/info</item>
-        <item name="colorOnSecondary">@color/on_primary</item>
+        <item name="colorOnSecondary">@android:color/white</item>
 
         <!-- Fondos -->
         <item name="android:windowBackground">@color/background</item>
