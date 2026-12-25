@@ -5,6 +5,7 @@ import androidx.lifecycle.viewModelScope
 import com.example.accessoriesmanager.connectivity.ConnectivityObserver
 import com.example.accessoriesmanager.model.EmptyReason
 import com.example.accessoriesmanager.model.Installation
+import com.example.accessoriesmanager.model.CutoffsState
 import com.example.accessoriesmanager.model.currentCutoff
 import com.example.accessoriesmanager.model.emptyReason
 import com.example.accessoriesmanager.model.isPaidState
@@ -81,9 +82,9 @@ class InstallationViewModel @Inject constructor(
     private val _statusFilter = MutableStateFlow("Todos") // Todos / Pagado / No Pagado / Parcial
     val statusFilter: StateFlow<String> = _statusFilter.asStateFlow()
     /** Corte vigente, calculado por fecha desde la lista de cortes (regla b, ver [currentCutoff]). */
-    val cutoff: StateFlow<CutoffUi> = cutoffRepository.cutoffs
+    val cutoff: StateFlow<CutoffUi> = cutoffRepository.state
         .map(::toCutoffUi)
-        .stateIn(viewModelScope, SharingStarted.Eagerly, toCutoffUi(cutoffRepository.cutoffs.value))
+        .stateIn(viewModelScope, SharingStarted.Eagerly, toCutoffUi(cutoffRepository.state.value))
 
     private val _dateFilter = MutableStateFlow<DateFilterUi>(DateFilterUi.UseCutoff)
     val dateFilter: StateFlow<DateFilterUi> = _dateFilter.asStateFlow()
@@ -270,7 +271,7 @@ class InstallationViewModel @Inject constructor(
 
     /** Todos los rangos usados alguna vez (archivados + el vigente), más recientes primero. */
     fun allCutoffRanges(): List<Pair<LocalDate, LocalDate>> =
-        cutoffRepository.cutoffs.value.map { it.from to it.to }
+        cutoffRepository.state.value.cutoffs.map { it.from to it.to }
 
     // ------------- Rango de corte -------------
 
@@ -279,8 +280,8 @@ class InstallationViewModel @Inject constructor(
      *
      * @return `null` si se guardó, o un mensaje de error si el rango se solapa con otro corte.
      */
-    fun editCutoff(from: LocalDate, to: LocalDate): String? {
-        val current = currentCutoff(cutoffRepository.cutoffs.value, LocalDate.now())
+    suspend fun editCutoff(from: LocalDate, to: LocalDate): String? {
+        val current = currentCutoff(cutoffRepository.state.value.cutoffs, LocalDate.now())
         val error = if (current != null) {
             cutoffRepository.update(current, from, to)
         } else {
@@ -296,7 +297,7 @@ class InstallationViewModel @Inject constructor(
      *
      * @return `null` si se guardó, o un mensaje de error si el rango se solapa con otro corte.
      */
-    fun createCutoff(from: LocalDate, to: LocalDate): String? {
+    suspend fun createCutoff(from: LocalDate, to: LocalDate): String? {
         val error = cutoffRepository.create(from, to)
         if (error == null) warnIfFilteringBeyondCache()
         return error
@@ -306,14 +307,15 @@ class InstallationViewModel @Inject constructor(
     fun currentCutoffRange(): Pair<LocalDate, LocalDate>? =
         (cutoff.value as? CutoffUi.Active)?.let { it.from to it.to }
 
-    private fun toCutoffUi(cutoffs: List<com.example.accessoriesmanager.model.Cutoff>): CutoffUi =
-        currentCutoff(cutoffs, LocalDate.now())
+    private fun toCutoffUi(state: CutoffsState): CutoffUi =
+        currentCutoff(state.cutoffs, LocalDate.now())
             ?.let { CutoffUi.Active(it.from, it.to) }
-            ?: CutoffUi.NoCutoff
+            ?: if (state.loaded) CutoffUi.NoCutoff else CutoffUi.Loading
 
     private fun cutoffTitle(cutoff: CutoffUi): String = when (cutoff) {
         is CutoffUi.Active -> "Corte: ${cutoff.from.format(fmt)} - ${cutoff.to.format(fmt)}"
         CutoffUi.NoCutoff -> "Selecciona un rango de corte"
+        CutoffUi.Loading -> ""
     }
 
     private fun filterTitle(cutoff: CutoffUi, dateFilter: DateFilterUi): String = when (dateFilter) {

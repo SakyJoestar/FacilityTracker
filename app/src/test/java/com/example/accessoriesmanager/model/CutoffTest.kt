@@ -91,4 +91,64 @@ class CutoffTest {
         assertEquals(listOf(march), mergeLegacyCutoffs(null, listOf(march)))
         assertEquals(listOf(december), mergeLegacyCutoffs(december, listOf(december)))
     }
+
+    // ---------- Cortes que llegan de otro teléfono ----------
+
+    private fun cutoff(id: String, from: Int, to: Int) = Cutoff(day(from), day(to), id)
+
+    @Test
+    fun `se marcan los cortes que se cruzan y no los demas`() {
+        val a = cutoff("a", 1, 15)
+        val b = cutoff("b", 10, 20)
+        val c = cutoff("c", 21, 31)
+        assertEquals(setOf(a, b), overlappingCutoffs(listOf(a, b, c)))
+        assertEquals(emptySet<Cutoff>(), overlappingCutoffs(listOf(a, c)))
+    }
+
+    @Test
+    fun `dos cortes con las mismas fechas y distinto id tambien se cruzan`() {
+        val a = cutoff("a", 1, 15)
+        val b = cutoff("b", 1, 15)
+        assertEquals(setOf(a, b), overlappingCutoffs(listOf(a, b)))
+    }
+
+    @Test
+    fun `sin cambios pendientes manda lo que dice Firestore`() {
+        val remote = listOf(cutoff("a", 1, 10), cutoff("b", 11, 20))
+        val local = listOf(cutoff("a", 1, 15), cutoff("viejo", 21, 31))
+        assertEquals(remote.reversed(), mergeRemoteCutoffs(remote, local, emptySet()))
+    }
+
+    @Test
+    fun `un corte creado o editado sin enviar no lo pisa Firestore`() {
+        val edited = cutoff("a", 1, 15)
+        val created = cutoff("nuevo", 21, 31)
+        assertEquals(
+            listOf(created, edited),
+            mergeRemoteCutoffs(listOf(cutoff("a", 1, 10)), listOf(edited, created), setOf("a", "nuevo"))
+        )
+    }
+
+    @Test
+    fun `un corte eliminado sin enviar no reaparece`() {
+        assertEquals(
+            emptyList<Cutoff>(),
+            mergeRemoteCutoffs(listOf(cutoff("a", 1, 10)), local = emptyList(), pendingIds = setOf("a"))
+        )
+    }
+
+    @Test
+    fun `una lista vacia solo significa que no hay cortes cuando ya cargo`() {
+        val starting = CutoffsState()
+        assertEquals(false, starting.loaded)
+        assertEquals(false, starting.copy(localReady = true).loaded) // falta Firestore
+        assertEquals(true, starting.copy(localReady = true, remoteReady = true).loaded)
+        assertEquals(true, starting.copy(localReady = true, online = false).loaded) // no hay a quién esperar
+        assertEquals(true, starting.copy(localReady = true, cutoffs = listOf(cutoff("a", 1, 10))).loaded)
+    }
+
+    @Test
+    fun `el id de un corte antiguo depende solo de sus fechas`() {
+        assertEquals(encodeCutoff(Cutoff(day(1), day(15))), encodeCutoff(cutoff("otro", 1, 15)))
+    }
 }

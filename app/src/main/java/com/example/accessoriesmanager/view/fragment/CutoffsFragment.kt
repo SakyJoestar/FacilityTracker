@@ -75,11 +75,11 @@ class CutoffsFragment : Fragment() {
 
         viewLifecycleOwner.lifecycleScope.launch {
             viewLifecycleOwner.repeatOnLifecycle(Lifecycle.State.STARTED) {
-                viewModel.rows.collect { rows ->
+                viewModel.list.collect { (rows, loaded) ->
                     adapter.submitList(rows)
                     binding.tvCutoffCount.text =
                         resources.getQuantityString(R.plurals.cortes_count, rows.size, rows.size)
-                    binding.tvEmptyCutoffs.isVisible = rows.isEmpty()
+                    binding.tvEmptyCutoffs.isVisible = loaded && rows.isEmpty()
                 }
             }
         }

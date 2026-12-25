@@ -35,6 +35,8 @@ class CutoffAdapter(
                 tvCutoffStatus.setTextColor(ContextCompat.getColor(root.context, fg))
             }
 
+            tvCutoffOverlap.isVisible = row.overlaps
+
             btnEditCutoff.setOnClickListener { onEdit(row) }
             btnDeleteCutoff.setOnClickListener { onDelete(row) }
         }
@@ -49,7 +51,7 @@ class CutoffAdapter(
         val fmt: DateTimeFormatter = DateTimeFormatter.ofPattern("dd/MM/yyyy")
 
         val Diff = object : DiffUtil.ItemCallback<CutoffsViewModel.Row>() {
-            override fun areItemsTheSame(a: CutoffsViewModel.Row, b: CutoffsViewModel.Row) = a.cutoff == b.cutoff
+            override fun areItemsTheSame(a: CutoffsViewModel.Row, b: CutoffsViewModel.Row) = a.cutoff.id == b.cutoff.id
             override fun areContentsTheSame(a: CutoffsViewModel.Row, b: CutoffsViewModel.Row) = a == b
         }
     }
