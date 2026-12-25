@@ -23,7 +23,9 @@
 
     <!-- Container -->
 
-    <color name="splash_background">#111827</color>
+    <!-- Pantalla de inicio en tema oscuro -->
+    <color name="splash_background">#1F2937</color>
+    <color name="splash_logo">#FBAA1C</color>
 
     <!-- Etiquetas de estado: en oscuro, fondo profundo + texto claro del mismo tono -->
     <color name="status_paid_bg">#27500A</color>

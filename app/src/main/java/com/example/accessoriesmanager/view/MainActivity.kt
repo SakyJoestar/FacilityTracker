@@ -63,7 +63,7 @@ class MainActivity : AppCompatActivity() {
 
         binding = AppBarMainBinding.inflate(layoutInflater)
 
-        ThemePreference.apply(ThemePreference.isDark(this))
+        ThemePreference.apply(this, ThemePreference.isDark(this))
 
         setContentView(binding.root)
 
