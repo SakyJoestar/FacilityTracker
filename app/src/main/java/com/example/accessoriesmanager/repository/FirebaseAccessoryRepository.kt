@@ -28,7 +28,12 @@ class FirebaseAccessoryRepository @Inject constructor(
         return !snap.isEmpty
     }
 
+    /** Reserva un id de Firestore sin usar la red, para que el registro tenga desde el inicio su id definitivo. */
+    fun newId(): String = accessoriesRef().document().id
+
+    /** Usa el id de [accessory] si ya lo trae: así, repetir el envío reescribe el mismo documento y no crea otro. */
     override suspend fun add(accessory: Accessory): String {
+        val id = accessory.id.ifBlank { newId() }
         val data = hashMapOf(
             "name" to accessory.name,
             "price" to accessory.price,
@@ -36,8 +41,8 @@ class FirebaseAccessoryRepository @Inject constructor(
             "updatedAt" to FieldValue.serverTimestamp()
         )
 
-        val ref = accessoriesRef().add(data).await()
-        return ref.id
+        accessoriesRef().document(id).set(data).await()
+        return id
     }
 
     override suspend fun update(id: String, accessory: Accessory) {

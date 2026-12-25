@@ -11,12 +11,12 @@ import com.example.accessoriesmanager.local.entity.toEntity
 import com.example.accessoriesmanager.local.entity.toModel
 import com.example.accessoriesmanager.model.Vehicle
 import com.example.accessoriesmanager.sync.SyncManager
+import com.example.accessoriesmanager.sync.hasPendingFor
 import com.google.firebase.firestore.ListenerRegistration
 import com.google.gson.Gson
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.launch
-import java.util.UUID
 import javax.inject.Inject
 import javax.inject.Singleton
 
@@ -57,28 +57,24 @@ class OfflineVehicleRepository @Inject constructor(
     }
 
     override suspend fun add(vehicle: Vehicle): String {
-        val localId = "local_" + UUID.randomUUID()
-        val toSave = vehicle.copy(id = localId)
+        // El id no cambia al sincronizar: lo que se guarde mientras tanto (ediciones, borrados o
+        // instalaciones que usan este registro) sigue apuntando al documento correcto.
+        val id = firebase.newId()
+        val toSave = vehicle.copy(id = id)
         dao.upsert(toSave.toEntity())
 
-        if (connectivityObserver.isOnline.value) {
-            val realId = runCatching { firebase.add(vehicle) }.getOrNull()
-            if (realId != null) {
-                dao.delete(localId)
-                dao.upsert(vehicle.copy(id = realId).toEntity())
-                return realId
-            }
+        if (connectivityObserver.isOnline.value && runCatching { firebase.add(toSave) }.isSuccess) {
+            return id
         }
-
-        enqueue(PendingOperationType.CREATE, targetId = null, payload = toSave)
-        return localId
+        enqueue(PendingOperationType.CREATE, targetId = id, payload = toSave)
+        return id
     }
 
     override suspend fun update(id: String, vehicle: Vehicle) {
         val toSave = vehicle.copy(id = id)
         dao.upsert(toSave.toEntity())
 
-        if (connectivityObserver.isOnline.value && runCatching { firebase.update(id, vehicle) }.isSuccess) {
+        if (canWriteDirectly(id) && runCatching { firebase.update(id, vehicle) }.isSuccess) {
             return
         }
         enqueue(PendingOperationType.UPDATE, targetId = id, payload = toSave)
@@ -87,7 +83,7 @@ class OfflineVehicleRepository @Inject constructor(
     override suspend fun deleteVehicle(id: String) {
         dao.delete(id)
 
-        if (connectivityObserver.isOnline.value && runCatching { firebase.deleteVehicle(id) }.isSuccess) {
+        if (canWriteDirectly(id) && runCatching { firebase.deleteVehicle(id) }.isSuccess) {
             return
         }
         enqueue(PendingOperationType.DELETE, targetId = id, payload = null)
@@ -126,6 +122,10 @@ class OfflineVehicleRepository @Inject constructor(
         dao.getAllOnce().any {
             it.make.equals(make, ignoreCase = true) && it.model.equals(model, ignoreCase = true) && it.id != excludeId
         }
+
+    /** Con cambios en cola, uno nuevo debe esperar su turno: si se adelanta, el reintento del viejo lo pisa. */
+    private suspend fun canWriteDirectly(id: String): Boolean =
+        connectivityObserver.isOnline.value && !pendingOperationDao.hasPendingFor(PendingEntityType.VEHICLE, id)
 
     private suspend fun enqueue(operation: PendingOperationType, targetId: String?, payload: Vehicle?) {
         pendingOperationDao.insert(

@@ -10,7 +10,8 @@ import kotlinx.coroutines.flow.Flow
 @Dao
 interface PendingOperationDao {
     /** PENDING and FAILED both get replayed on the next sync — FAILED is a retry candidate, not a dead end. */
-    @Query("SELECT * FROM pending_operations WHERE status IN ('PENDING', 'FAILED') ORDER BY createdAt ASC")
+    // Por localId y no por createdAt: la hora del teléfono puede atrasarse y pondría una edición antes de su creación.
+    @Query("SELECT * FROM pending_operations WHERE status IN ('PENDING', 'FAILED') ORDER BY localId ASC")
     suspend fun getAllPending(): List<PendingOperationEntity>
 
     @Query("SELECT * FROM pending_operations ORDER BY createdAt ASC")
