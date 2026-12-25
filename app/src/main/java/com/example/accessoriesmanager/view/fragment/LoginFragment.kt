@@ -11,7 +11,6 @@ import android.view.inputmethod.InputMethodManager
 import android.widget.Toast
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.appcompat.app.AlertDialog
-import androidx.appcompat.app.AppCompatDelegate
 import androidx.fragment.app.Fragment
 import androidx.fragment.app.viewModels
 import androidx.lifecycle.lifecycleScope
@@ -20,6 +19,7 @@ import androidx.navigation.fragment.findNavController
 import com.example.accessoriesmanager.R
 import com.example.accessoriesmanager.databinding.FragmentLoginBinding
 import com.example.accessoriesmanager.model.AuthStatus
+import com.example.accessoriesmanager.ui.ThemePreference
 import com.example.accessoriesmanager.ui.showSnack
 import com.example.accessoriesmanager.viewmodel.AuthViewModel
 import com.google.android.gms.auth.api.signin.GoogleSignIn
@@ -31,7 +31,6 @@ import com.google.android.gms.common.api.CommonStatusCodes
 import com.google.android.material.snackbar.Snackbar
 import dagger.hilt.android.AndroidEntryPoint
 import kotlinx.coroutines.flow.collectLatest
-import androidx.core.content.edit
 
 @AndroidEntryPoint
 class LoginFragment : Fragment() {
@@ -87,19 +86,10 @@ class LoginFragment : Fragment() {
         container: ViewGroup?,
         savedInstanceState: Bundle?
     ): View {
-        // 1) Aplicar tema guardado ANTES de inflar la vista (lo dejamos aquí como pediste)
-        val prefs = requireContext().getSharedPreferences("settings", Context.MODE_PRIVATE)
-        val isDark = prefs.getBoolean("dark_mode", false)
-
-        AppCompatDelegate.setDefaultNightMode(
-            if (isDark) AppCompatDelegate.MODE_NIGHT_YES
-            else AppCompatDelegate.MODE_NIGHT_NO
-        )
-
-        // 2) Inflar layout
+        // 1) Inflar layout
         _binding = FragmentLoginBinding.inflate(inflater, container, false)
 
-        // 3) Configurar switch tema
+        // 2) Configurar switch tema
         switchDarkMode()
 
         return binding.root
@@ -176,29 +166,13 @@ class LoginFragment : Fragment() {
         imm.hideSoftInputFromWindow(binding.root.windowToken, 0)
     }
 
-    /* ------------ MODO OSCURO (SE QUEDA EN FRAGMENT) ------------ */
-
-    private fun enableDarkMode() {
-        AppCompatDelegate.setDefaultNightMode(AppCompatDelegate.MODE_NIGHT_YES)
-    }
-
-    private fun disableDarkMode() {
-        AppCompatDelegate.setDefaultNightMode(AppCompatDelegate.MODE_NIGHT_NO)
-    }
+    /* ------------ MODO OSCURO ------------ */
 
     private fun switchDarkMode() {
-        val swMode = binding.switchCompat
-
-        val prefs = requireContext().getSharedPreferences("settings", Context.MODE_PRIVATE)
-        val isDarkSaved = prefs.getBoolean("dark_mode", false)
-
-        if (isDarkSaved) enableDarkMode() else disableDarkMode()
-
-        swMode.isChecked = isDarkSaved
-
-        swMode.setOnCheckedChangeListener { _, isChecked ->
-            prefs.edit { putBoolean("dark_mode", isChecked) }
-            if (isChecked) enableDarkMode() else disableDarkMode()
+        // El tema guardado ya lo aplicó MainActivity al abrir la app
+        binding.switchCompat.isChecked = ThemePreference.isDark(requireContext())
+        binding.switchCompat.setOnCheckedChangeListener { _, isChecked ->
+            ThemePreference.set(requireContext(), isChecked)
         }
     }
 
