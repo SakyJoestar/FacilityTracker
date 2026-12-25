@@ -4,6 +4,7 @@ import android.content.Context
 import androidx.room.Room
 import com.example.accessoriesmanager.local.AppDatabase
 import com.example.accessoriesmanager.local.dao.AccessoryDao
+import com.example.accessoriesmanager.local.dao.CutoffDao
 import com.example.accessoriesmanager.local.dao.HeadquarterDao
 import com.example.accessoriesmanager.local.dao.InstallationDao
 import com.example.accessoriesmanager.local.dao.PendingOperationDao
@@ -24,7 +25,7 @@ object DatabaseModule {
     @Singleton
     fun provideAppDatabase(@ApplicationContext context: Context): AppDatabase =
         Room.databaseBuilder(context, AppDatabase::class.java, "accessories_manager.db")
-            .addMigrations(AppDatabase.MIGRATION_1_2)
+            .addMigrations(AppDatabase.MIGRATION_1_2, AppDatabase.MIGRATION_2_3)
             .build()
 
     @Provides
@@ -41,6 +42,9 @@ object DatabaseModule {
 
     @Provides
     fun providePendingOperationDao(db: AppDatabase): PendingOperationDao = db.pendingOperationDao()
+
+    @Provides
+    fun provideCutoffDao(db: AppDatabase): CutoffDao = db.cutoffDao()
 
     @Provides
     @Singleton

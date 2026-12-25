@@ -5,8 +5,10 @@ import android.widget.TextView
 import androidx.appcompat.app.AlertDialog
 import androidx.core.view.isVisible
 import androidx.fragment.app.Fragment
+import androidx.lifecycle.lifecycleScope
 import com.example.accessoriesmanager.R
 import com.google.android.material.textfield.TextInputEditText
+import kotlinx.coroutines.launch
 import java.time.LocalDate
 import java.time.format.DateTimeFormatter
 import java.time.temporal.ChronoUnit
@@ -22,7 +24,7 @@ private val uiDate = DateTimeFormatter.ofPattern("dd/MM/yyyy")
 fun Fragment.showCutoffRangeDialog(
     title: String,
     prefill: Pair<LocalDate, LocalDate>?,
-    onConfirm: (from: LocalDate, to: LocalDate) -> String?
+    onConfirm: suspend (from: LocalDate, to: LocalDate) -> String?
 ) {
     val view = layoutInflater.inflate(R.layout.dialog_cutoff_range, null)
     val etFrom = view.findViewById<TextInputEditText>(R.id.etCutoffFrom)
@@ -82,15 +84,20 @@ fun Fragment.showCutoffRangeDialog(
 
     // El botón positivo se reemplaza para que un error no cierre el modal
     dialog.setOnShowListener {
-        dialog.getButton(AlertDialog.BUTTON_POSITIVE).setOnClickListener {
+        val button = dialog.getButton(AlertDialog.BUTTON_POSITIVE)
+        button.setOnClickListener {
             val from = selectedFrom
             val to = selectedTo
-            val error = if (from == null || to == null) getString(R.string.selecciona_las_dos_fechas) else onConfirm(from, to)
-            if (error != null) {
-                tvError.text = error
-                tvError.isVisible = true
-            } else {
-                dialog.dismiss()
+            button.isEnabled = false // dos toques seguidos no deben guardar dos veces
+            viewLifecycleOwner.lifecycleScope.launch {
+                val error = if (from == null || to == null) getString(R.string.selecciona_las_dos_fechas) else onConfirm(from, to)
+                if (error != null) {
+                    tvError.text = error
+                    tvError.isVisible = true
+                    button.isEnabled = true
+                } else {
+                    dialog.dismiss()
+                }
             }
         }
     }
