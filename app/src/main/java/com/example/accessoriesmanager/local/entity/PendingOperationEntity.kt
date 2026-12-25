@@ -3,7 +3,7 @@ package com.example.accessoriesmanager.local.entity
 import androidx.room.Entity
 import androidx.room.PrimaryKey
 
-enum class PendingEntityType { ACCESSORY, VEHICLE, HEADQUARTER, INSTALLATION }
+enum class PendingEntityType { ACCESSORY, VEHICLE, HEADQUARTER, INSTALLATION, CUTOFF }
 
 enum class PendingOperationType { CREATE, UPDATE, DELETE, MARK_PAID }
 

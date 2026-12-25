@@ -46,7 +46,7 @@ Un ícono de nube en la barra superior indica si quedan cambios por enviar.
 - Sin conexión se ven los catálogos guardados y las 10 instalaciones más recientes, no todo el historial.
 - Iniciar sesión, recuperar la contraseña, subir fotos y exportar a Excel requieren internet.
 - La sincronización ocurre con la app abierta; no hay una tarea en segundo plano.
-- Los cortes se guardan solo en el teléfono y no se sincronizan.
+- Si dos teléfonos de la misma cuenta crean sin conexión cortes que se cruzan, se guardan los dos y Gestionar cortes avisa para corregir uno.
 
 ## Arquitectura y tecnologías
 
