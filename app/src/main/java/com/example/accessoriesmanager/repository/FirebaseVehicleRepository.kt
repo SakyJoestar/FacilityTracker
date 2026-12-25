@@ -30,8 +30,13 @@ class FirebaseVehicleRepository @Inject constructor(
         return !snap.isEmpty
     }
 
+    /** Reserva un id de Firestore sin usar la red, para que el registro tenga desde el inicio su id definitivo. */
+    fun newId(): String = vehiclesRef().document().id
+
     // ✅ Crear vehículo
+    /** Usa el id de [vehicle] si ya lo trae: así, repetir el envío reescribe el mismo documento y no crea otro. */
     override suspend fun add(vehicle: Vehicle): String {
+        val id = vehicle.id?.takeIf { it.isNotBlank() } ?: newId()
         val data = hashMapOf(
             "make" to vehicle.make,
             "model" to vehicle.model,
@@ -39,8 +44,8 @@ class FirebaseVehicleRepository @Inject constructor(
             "updatedAt" to FieldValue.serverTimestamp()
         )
 
-        val ref = vehiclesRef().add(data).await()
-        return ref.id
+        vehiclesRef().document(id).set(data).await()
+        return id
     }
 
     // ✅ Actualizar vehículo

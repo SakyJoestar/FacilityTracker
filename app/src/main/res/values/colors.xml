@@ -29,7 +29,9 @@
     <color name="inst_unpaid_bg">#8E2424</color>
 
 
+    <!-- Pantalla de inicio en tema claro (la del tema oscuro está en values-night) -->
     <color name="splash_background">#FFFFFF</color>
+    <color name="splash_logo">#D97706</color>
 
     <!-- Etiquetas de estado (fondo suave + texto oscuro del mismo tono) -->
     <color name="status_paid_bg">#EAF3DE</color>

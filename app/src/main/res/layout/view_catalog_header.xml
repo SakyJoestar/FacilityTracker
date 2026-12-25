@@ -9,20 +9,22 @@
 
     <com.google.android.material.textfield.TextInputLayout
         android:id="@+id/tilCatalogSearch"
-        style="@style/AppInputLayout"
+        style="@style/AppSearchLayout"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:layout_marginTop="8dp">
+        android:layout_marginTop="12dp"
+        android:layout_marginBottom="8dp">
 
         <com.google.android.material.textfield.TextInputEditText
             android:id="@+id/etCatalogSearch"
-            style="@style/AppInputText"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:hint="@string/buscar"
             android:imeOptions="actionSearch"
             android:inputType="text"
-            android:maxLines="1" />
+            android:maxLines="1"
+            android:textColor="@color/text_primary"
+            android:textColorHint="@color/text_secondary" />
     </com.google.android.material.textfield.TextInputLayout>
 
     <TextView

@@ -11,12 +11,12 @@ import com.example.accessoriesmanager.local.entity.toEntity
 import com.example.accessoriesmanager.local.entity.toModel
 import com.example.accessoriesmanager.model.Accessory
 import com.example.accessoriesmanager.sync.SyncManager
+import com.example.accessoriesmanager.sync.hasPendingFor
 import com.google.firebase.firestore.ListenerRegistration
 import com.google.gson.Gson
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.launch
-import java.util.UUID
 import javax.inject.Inject
 import javax.inject.Singleton
 
@@ -61,28 +61,24 @@ class OfflineAccessoryRepository @Inject constructor(
     }
 
     override suspend fun add(accessory: Accessory): String {
-        val localId = "local_" + UUID.randomUUID()
-        val toSave = accessory.copy(id = localId)
+        // El id no cambia al sincronizar: lo que se guarde mientras tanto (ediciones, borrados o
+        // instalaciones que usan este registro) sigue apuntando al documento correcto.
+        val id = firebase.newId()
+        val toSave = accessory.copy(id = id)
         dao.upsert(toSave.toEntity())
 
-        if (connectivityObserver.isOnline.value) {
-            val realId = runCatching { firebase.add(accessory) }.getOrNull()
-            if (realId != null) {
-                dao.delete(localId)
-                dao.upsert(accessory.copy(id = realId).toEntity())
-                return realId
-            }
+        if (connectivityObserver.isOnline.value && runCatching { firebase.add(toSave) }.isSuccess) {
+            return id
         }
-
-        enqueue(PendingOperationType.CREATE, targetId = null, payload = toSave)
-        return localId
+        enqueue(PendingOperationType.CREATE, targetId = id, payload = toSave)
+        return id
     }
 
     override suspend fun update(id: String, accessory: Accessory) {
         val toSave = accessory.copy(id = id)
         dao.upsert(toSave.toEntity())
 
-        if (connectivityObserver.isOnline.value && runCatching { firebase.update(id, accessory) }.isSuccess) {
+        if (canWriteDirectly(id) && runCatching { firebase.update(id, accessory) }.isSuccess) {
             return
         }
         enqueue(PendingOperationType.UPDATE, targetId = id, payload = toSave)
@@ -91,7 +87,7 @@ class OfflineAccessoryRepository @Inject constructor(
     override suspend fun deleteAccessory(id: String) {
         dao.delete(id)
 
-        if (connectivityObserver.isOnline.value && runCatching { firebase.deleteAccessory(id) }.isSuccess) {
+        if (canWriteDirectly(id) && runCatching { firebase.deleteAccessory(id) }.isSuccess) {
             return
         }
         enqueue(PendingOperationType.DELETE, targetId = id, payload = null)
@@ -128,6 +124,10 @@ class OfflineAccessoryRepository @Inject constructor(
 
     private suspend fun existsByNameLocally(name: String, excludeId: String? = null): Boolean =
         dao.getAllOnce().any { it.name.equals(name, ignoreCase = true) && it.id != excludeId }
+
+    /** Con cambios en cola, uno nuevo debe esperar su turno: si se adelanta, el reintento del viejo lo pisa. */
+    private suspend fun canWriteDirectly(id: String): Boolean =
+        connectivityObserver.isOnline.value && !pendingOperationDao.hasPendingFor(PendingEntityType.ACCESSORY, id)
 
     private suspend fun enqueue(operation: PendingOperationType, targetId: String?, payload: Accessory?) {
         pendingOperationDao.insert(
