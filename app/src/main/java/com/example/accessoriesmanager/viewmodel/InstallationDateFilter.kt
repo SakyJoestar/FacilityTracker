@@ -11,6 +11,8 @@ import java.time.YearMonth
  * de cortes (ver [com.example.accessoriesmanager.model.currentCutoff]).
  */
 sealed class CutoffUi {
+    /** Todavía no se sabe si hay cortes: no se debe pedir que se cree uno. */
+    object Loading : CutoffUi()
     object NoCutoff : CutoffUi()
     data class Active(val from: LocalDate, val to: LocalDate) : CutoffUi()
 }

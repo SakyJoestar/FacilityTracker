@@ -1,15 +1,18 @@
 package com.example.accessoriesmanager.local.entity
 
 import com.example.accessoriesmanager.model.Accessory
+import com.example.accessoriesmanager.model.Cutoff
 import com.example.accessoriesmanager.model.Headquarter
 import com.example.accessoriesmanager.model.Installation
 import com.example.accessoriesmanager.model.InstalledAccessory
 import com.example.accessoriesmanager.model.Vehicle
 import com.google.firebase.Timestamp
+import com.google.gson.Gson
+import java.time.LocalDate
+import java.util.Date
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNull
 import org.junit.Test
-import java.util.Date
 
 /** Lo que se guarda en Room (modo sin conexión) debe volver igual al leerlo. */
 class EntityMappersTest {
@@ -66,6 +69,15 @@ class EntityMappersTest {
         assertEquals(accessory, accessory.toEntity().toModel())
         assertEquals(vehicle, vehicle.toEntity().toModel())
         assertEquals(headquarter, headquarter.toEntity().toModel())
+    }
+
+    @Test
+    fun `un corte vuelve igual, tambien despues de pasar por la cola`() {
+        val cutoff = Cutoff(LocalDate.of(2026, 12, 16), LocalDate.of(2027, 1, 15), id = "c1")
+        assertEquals(cutoff, cutoff.toEntity().toModel())
+
+        val queued = Gson().toJson(cutoff.toEntity())
+        assertEquals(cutoff, Gson().fromJson(queued, CutoffEntity::class.java).toModel())
     }
 
     @Test

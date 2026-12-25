@@ -135,6 +135,7 @@ class SettingsFragment : Fragment() {
             PendingEntityType.VEHICLE.name -> getString(R.string.vehiculo)
             PendingEntityType.HEADQUARTER.name -> getString(R.string.sede)
             PendingEntityType.INSTALLATION.name -> getString(R.string.instalacion)
+            PendingEntityType.CUTOFF.name -> getString(R.string.corte)
             else -> entityType
         }
         val action = when (operationType) {

@@ -4,14 +4,18 @@ import com.example.accessoriesmanager.connectivity.ConnectivityObserver
 import com.example.accessoriesmanager.di.ApplicationScope
 import com.example.accessoriesmanager.local.dao.InstallationDao
 import com.example.accessoriesmanager.local.dao.PendingOperationDao
+import com.example.accessoriesmanager.local.entity.CutoffEntity
 import com.example.accessoriesmanager.local.entity.PendingEntityType
 import com.example.accessoriesmanager.local.entity.PendingOperationEntity
 import com.example.accessoriesmanager.local.entity.PendingOperationType
+import com.example.accessoriesmanager.local.entity.toModel
 import com.example.accessoriesmanager.model.Accessory
+import com.example.accessoriesmanager.model.Cutoff
 import com.example.accessoriesmanager.model.Headquarter
 import com.example.accessoriesmanager.model.Installation
 import com.example.accessoriesmanager.model.Vehicle
 import com.example.accessoriesmanager.repository.FirebaseAccessoryRepository
+import com.example.accessoriesmanager.repository.FirebaseCutoffRepository
 import com.example.accessoriesmanager.repository.FirebaseHeadquarterRepository
 import com.example.accessoriesmanager.repository.FirebaseInstallationRepository
 import com.example.accessoriesmanager.repository.FirebaseVehicleRepository
@@ -45,6 +49,7 @@ class SyncManager @Inject constructor(
     private val firebaseVehicleRepository: FirebaseVehicleRepository,
     private val firebaseHeadquarterRepository: FirebaseHeadquarterRepository,
     private val firebaseInstallationRepository: FirebaseInstallationRepository,
+    private val firebaseCutoffRepository: FirebaseCutoffRepository,
     private val gson: Gson
 ) {
     private val _status = MutableStateFlow<SyncStatus>(SyncStatus.Offline)
@@ -111,6 +116,7 @@ class SyncManager @Inject constructor(
             PendingEntityType.VEHICLE -> applyVehicleOperation(op)
             PendingEntityType.HEADQUARTER -> applyHeadquarterOperation(op)
             PendingEntityType.INSTALLATION -> applyInstallationOperation(op)
+            PendingEntityType.CUTOFF -> applyCutoffOperation(op)
         }
     }
 
@@ -158,6 +164,18 @@ class SyncManager @Inject constructor(
             PendingOperationType.MARK_PAID -> Unit
         }
     }
+
+    private suspend fun applyCutoffOperation(op: PendingOperationEntity) {
+        when (PendingOperationType.valueOf(op.operationType)) {
+            PendingOperationType.CREATE -> firebaseCutoffRepository.addIfMissing(op.cutoffPayload())
+            PendingOperationType.UPDATE -> firebaseCutoffRepository.update(op.cutoffPayload())
+            PendingOperationType.DELETE -> firebaseCutoffRepository.delete(op.targetId!!)
+            PendingOperationType.MARK_PAID -> Unit
+        }
+    }
+
+    private fun PendingOperationEntity.cutoffPayload(): Cutoff =
+        gson.fromJson(payloadJson, CutoffEntity::class.java).toModel()
 
     private suspend fun applyInstallationOperation(op: PendingOperationEntity) {
         when (PendingOperationType.valueOf(op.operationType)) {
