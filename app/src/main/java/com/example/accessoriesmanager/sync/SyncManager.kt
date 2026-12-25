@@ -2,15 +2,11 @@ package com.example.accessoriesmanager.sync
 
 import com.example.accessoriesmanager.connectivity.ConnectivityObserver
 import com.example.accessoriesmanager.di.ApplicationScope
-import com.example.accessoriesmanager.local.dao.AccessoryDao
-import com.example.accessoriesmanager.local.dao.HeadquarterDao
 import com.example.accessoriesmanager.local.dao.InstallationDao
 import com.example.accessoriesmanager.local.dao.PendingOperationDao
-import com.example.accessoriesmanager.local.dao.VehicleDao
 import com.example.accessoriesmanager.local.entity.PendingEntityType
 import com.example.accessoriesmanager.local.entity.PendingOperationEntity
 import com.example.accessoriesmanager.local.entity.PendingOperationType
-import com.example.accessoriesmanager.local.entity.toEntity
 import com.example.accessoriesmanager.model.Accessory
 import com.example.accessoriesmanager.model.Headquarter
 import com.example.accessoriesmanager.model.Installation
@@ -44,9 +40,6 @@ class SyncManager @Inject constructor(
     @ApplicationScope private val appScope: CoroutineScope,
     private val connectivityObserver: ConnectivityObserver,
     private val pendingOperationDao: PendingOperationDao,
-    private val accessoryDao: AccessoryDao,
-    private val vehicleDao: VehicleDao,
-    private val headquarterDao: HeadquarterDao,
     private val installationDao: InstallationDao,
     private val firebaseAccessoryRepository: FirebaseAccessoryRepository,
     private val firebaseVehicleRepository: FirebaseVehicleRepository,
@@ -94,13 +87,11 @@ class SyncManager @Inject constructor(
         }
 
         _status.value = SyncStatus.Syncing
-        var failures = 0
-        for (op in pending) {
+        val failures = replayInOrder(pending) { op ->
             val result = runCatching { applyOperation(op) }
             if (result.isSuccess) {
                 pendingOperationDao.delete(op.localId)
             } else {
-                failures++
                 pendingOperationDao.update(
                     op.copy(
                         status = "FAILED",
@@ -109,6 +100,7 @@ class SyncManager @Inject constructor(
                     )
                 )
             }
+            result.isSuccess
         }
         _status.value = if (failures == 0) SyncStatus.Synced else SyncStatus.Error(failures)
     }
@@ -125,11 +117,8 @@ class SyncManager @Inject constructor(
     private suspend fun applyAccessoryOperation(op: PendingOperationEntity) {
         when (PendingOperationType.valueOf(op.operationType)) {
             PendingOperationType.CREATE -> {
-                val local = gson.fromJson(op.payloadJson, Accessory::class.java)
-                val localId = local.id
-                val realId = firebaseAccessoryRepository.add(local)
-                accessoryDao.delete(localId)
-                accessoryDao.upsert(local.copy(id = realId).toEntity())
+                val accessory = gson.fromJson(op.payloadJson, Accessory::class.java)
+                firebaseAccessoryRepository.add(accessory)
             }
             PendingOperationType.UPDATE -> {
                 val accessory = gson.fromJson(op.payloadJson, Accessory::class.java)
@@ -143,11 +132,8 @@ class SyncManager @Inject constructor(
     private suspend fun applyVehicleOperation(op: PendingOperationEntity) {
         when (PendingOperationType.valueOf(op.operationType)) {
             PendingOperationType.CREATE -> {
-                val local = gson.fromJson(op.payloadJson, Vehicle::class.java)
-                val localId = local.id.orEmpty()
-                val realId = firebaseVehicleRepository.add(local)
-                vehicleDao.delete(localId)
-                vehicleDao.upsert(local.copy(id = realId).toEntity())
+                val vehicle = gson.fromJson(op.payloadJson, Vehicle::class.java)
+                firebaseVehicleRepository.add(vehicle)
             }
             PendingOperationType.UPDATE -> {
                 val vehicle = gson.fromJson(op.payloadJson, Vehicle::class.java)
@@ -161,11 +147,8 @@ class SyncManager @Inject constructor(
     private suspend fun applyHeadquarterOperation(op: PendingOperationEntity) {
         when (PendingOperationType.valueOf(op.operationType)) {
             PendingOperationType.CREATE -> {
-                val local = gson.fromJson(op.payloadJson, Headquarter::class.java)
-                val localId = local.id.orEmpty()
-                val realId = firebaseHeadquarterRepository.add(local)
-                headquarterDao.delete(localId)
-                headquarterDao.upsert(local.copy(id = realId).toEntity())
+                val headquarter = gson.fromJson(op.payloadJson, Headquarter::class.java)
+                firebaseHeadquarterRepository.add(headquarter)
             }
             PendingOperationType.UPDATE -> {
                 val headquarter = gson.fromJson(op.payloadJson, Headquarter::class.java)
