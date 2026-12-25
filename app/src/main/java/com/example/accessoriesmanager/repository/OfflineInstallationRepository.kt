@@ -14,6 +14,7 @@ import com.example.accessoriesmanager.local.entity.toModel
 import com.example.accessoriesmanager.model.Installation
 import com.example.accessoriesmanager.sync.MarkPaidPayload
 import com.example.accessoriesmanager.sync.SyncManager
+import com.example.accessoriesmanager.sync.hasPendingFor
 import com.google.firebase.firestore.ListenerRegistration
 import com.google.gson.Gson
 import kotlinx.coroutines.CoroutineScope
@@ -99,7 +100,7 @@ class OfflineInstallationRepository @Inject constructor(
         val toSave = installation.copy(id = id)
         dao.upsertAndTrim(toSave.toEntity())
 
-        if (connectivityObserver.isOnline.value && runCatching { firebase.update(id, installation) }.isSuccess) {
+        if (canWriteDirectly(id) && runCatching { firebase.update(id, installation) }.isSuccess) {
             return
         }
         enqueue(PendingOperationType.UPDATE, targetId = id, payload = toSave)
@@ -108,7 +109,7 @@ class OfflineInstallationRepository @Inject constructor(
     override suspend fun delete(id: String) {
         dao.delete(id)
 
-        if (connectivityObserver.isOnline.value && runCatching { firebase.delete(id) }.isSuccess) {
+        if (canWriteDirectly(id) && runCatching { firebase.delete(id) }.isSuccess) {
             return
         }
         enqueue(PendingOperationType.DELETE, targetId = id, payload = null)
@@ -117,7 +118,7 @@ class OfflineInstallationRepository @Inject constructor(
     override suspend fun markAllAccessoriesPaidAndUpdateInstallation(installationId: String, paid: Boolean) {
         applyMarkPaidLocally(installationId, paid)
 
-        if (connectivityObserver.isOnline.value) {
+        if (canWriteDirectly(installationId)) {
             val result = runCatching {
                 firebase.markAllAccessoriesPaidAndUpdateInstallation(installationId, paid)
             }
@@ -165,6 +166,10 @@ class OfflineInstallationRepository @Inject constructor(
             ).toEntity()
         )
     }
+
+    /** Con cambios en cola, uno nuevo debe esperar su turno: si se adelanta, el reintento del viejo lo pisa. */
+    private suspend fun canWriteDirectly(id: String): Boolean =
+        connectivityObserver.isOnline.value && !pendingOperationDao.hasPendingFor(PendingEntityType.INSTALLATION, id)
 
     private suspend fun enqueue(operation: PendingOperationType, targetId: String?, payload: Installation?) {
         pendingOperationDao.insert(
