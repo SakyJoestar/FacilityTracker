@@ -291,6 +291,11 @@ class InstallationsFragment : Fragment() {
                 binding.btnCutoffAction.text = getString(R.string.nuevo_corte)
                 binding.btnCutoffEdit.isVisible = false
             }
+
+            CutoffUi.Loading -> {
+                binding.tvCutoffStatus.text = getString(R.string.cargando_cortes)
+                binding.btnCutoffEdit.isVisible = false
+            }
         }
     }
 

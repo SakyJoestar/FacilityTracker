@@ -7,8 +7,10 @@ import java.time.LocalDate
 /**
  * Un corte: rango de fechas, con ambos días incluidos, que agrupa instalaciones para cobrarlas.
  * Los cortes no pueden solaparse, para que ninguna instalación quede en dos cortes.
+ *
+ * @property id documento de Firestore; no cambia aunque se editen las fechas.
  */
-data class Cutoff(val from: LocalDate, val to: LocalDate)
+data class Cutoff(val from: LocalDate, val to: LocalDate, val id: String = "")
 
 enum class CutoffStatus { CURRENT, UPCOMING, PAST }
 
@@ -42,6 +44,33 @@ fun findCutoffConflict(cutoffs: List<Cutoff>, candidate: Cutoff, replacing: Cuto
         .filter { it != replacing }
         .firstOrNull { !candidate.from.isAfter(it.to) && !it.from.isAfter(candidate.to) }
 
+/**
+ * Cortes que comparten algún día con otro de la misma lista. En un teléfono no pasa, porque se valida
+ * al guardar; sí puede pasar si dos teléfonos de la misma cuenta los crean sin conexión.
+ */
+fun overlappingCutoffs(cutoffs: List<Cutoff>): Set<Cutoff> =
+    cutoffs.filter { findCutoffConflict(cutoffs, it, replacing = it) != null }.toSet()
+
+/**
+ * Une lo que llega de Firestore con lo guardado en el teléfono. Manda Firestore, salvo en los cortes
+ * con cambios sin enviar ([pendingIds]): ahí vale lo local, también si lo local es que se eliminó.
+ */
+fun mergeRemoteCutoffs(remote: List<Cutoff>, local: List<Cutoff>, pendingIds: Set<String>): List<Cutoff> =
+    sortedNewestFirst(remote.filter { it.id !in pendingIds } + local.filter { it.id in pendingIds })
+
+/**
+ * Lista de cortes y si ya se puede confiar en ella. Mientras no esté [loaded], una lista vacía no
+ * significa "no hay cortes": en un teléfono nuevo todavía pueden estar llegando.
+ */
+data class CutoffsState(
+    val cutoffs: List<Cutoff> = emptyList(),
+    val localReady: Boolean = false,
+    val remoteReady: Boolean = false,
+    val online: Boolean = true
+) {
+    val loaded: Boolean get() = localReady && (cutoffs.isNotEmpty() || remoteReady || !online)
+}
+
 /** Más recientes primero: así se muestran en la lista y en el filtro. */
 fun sortedNewestFirst(cutoffs: Collection<Cutoff>): List<Cutoff> =
     cutoffs.distinct().sortedByDescending { it.from }
@@ -50,7 +79,10 @@ fun sortedNewestFirst(cutoffs: Collection<Cutoff>): List<Cutoff> =
 fun mergeLegacyCutoffs(current: Cutoff?, history: List<Cutoff>): List<Cutoff> =
     sortedNewestFirst(history + listOfNotNull(current))
 
-/** Formato guardado en SharedPreferences: "díaEpochDesde_díaEpochHasta". */
+/**
+ * Formato en que se guardaban antes en SharedPreferences: "díaEpochDesde_díaEpochHasta". También es
+ * el id de los cortes que se suben desde ahí: si dos teléfonos tenían el mismo, queda uno solo.
+ */
 fun encodeCutoff(cutoff: Cutoff): String = "${cutoff.from.toEpochDay()}_${cutoff.to.toEpochDay()}"
 
 fun decodeCutoff(value: String): Cutoff? {

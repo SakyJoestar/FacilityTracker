@@ -188,6 +188,8 @@
     <string name="entendido">Entendido</string>
     <string name="compartir">Compartir</string>
     <string name="sin_corte_vigente">Sin corte vigente</string>
+    <string name="cargando_cortes">Cargando cortes…</string>
+    <string name="corte_se_cruza">Se cruza con otro corte. Cambia las fechas de uno.</string>
     <string name="filtrar_instalaciones">Filtrar instalaciones</string>
     <string name="aplicar">Aplicar</string>
     <string name="generar">Generar</string>
