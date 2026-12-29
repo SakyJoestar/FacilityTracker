@@ -9,20 +9,17 @@ import androidx.activity.result.PickVisualMediaRequest
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.core.content.ContextCompat
 import androidx.core.content.FileProvider
-import android.app.Dialog
 import androidx.fragment.app.Fragment
 import androidx.viewpager2.widget.ViewPager2
 import com.example.accessoriesmanager.R
 import com.example.accessoriesmanager.adapter.InstallationPhotosPagerAdapter
-import com.example.accessoriesmanager.adapter.PhotoFullscreenPagerAdapter
+import com.example.accessoriesmanager.ui.showPhotoViewer
 import com.example.accessoriesmanager.ui.showSnack
 import com.google.android.material.dialog.MaterialAlertDialogBuilder
 import com.google.android.material.floatingactionbutton.FloatingActionButton
 import com.google.android.material.tabs.TabLayout
 import com.google.android.material.tabs.TabLayoutMediator
 import java.io.File
-import android.view.ViewGroup
-import android.widget.ImageButton
 
 private const val MAX_PHOTOS = 5
 
@@ -186,68 +183,14 @@ class PhotoUploadController(private val fragment: Fragment) {
 
     /** Full-screen swipeable viewer over [selectedPhotoUris], starting at [startPosition]. */
     private fun showFullscreenViewer(startPosition: Int) {
-        if (selectedPhotoUris.isEmpty()) return
-
-        val dialog = Dialog(fragment.requireContext(), R.style.Theme_PhotoFullscreenDialog)
-        val view = fragment.layoutInflater.inflate(R.layout.dialog_photo_fullscreen, null)
-        dialog.setContentView(view)
-        dialog.window?.setLayout(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT)
-
-        val vpFullscreen = view.findViewById<ViewPager2>(R.id.vpFullscreenPhotos)
-        val tabFullscreenIndicator = view.findViewById<TabLayout>(R.id.tabFullscreenIndicator)
-        val btnClose = view.findViewById<ImageButton>(R.id.btnCloseFullscreen)
-        val btnDelete = view.findViewById<ImageButton>(R.id.btnDeleteFullscreen)
-
-        val fullscreenAdapter = PhotoFullscreenPagerAdapter(selectedPhotoUris.toMutableList())
-        vpFullscreen.adapter = fullscreenAdapter
-        vpFullscreen.setCurrentItem(startPosition.coerceIn(0, selectedPhotoUris.lastIndex), false)
-
-        var mediator: TabLayoutMediator? = TabLayoutMediator(tabFullscreenIndicator, vpFullscreen) { _, _ -> }
-        mediator?.attach()
-
-        fun refreshDots() {
-            for (i in 0 until tabFullscreenIndicator.tabCount) {
-                tabFullscreenIndicator.getTabAt(i)?.setIcon(R.drawable.dot_indicator_unselected)
+        fragment.showPhotoViewer(
+            photos = selectedPhotoUris.toList(),
+            startPosition = startPosition,
+            onDelete = { uri ->
+                selectedPhotoUris.remove(uri)
+                updatePhotosUi()
             }
-            tabFullscreenIndicator.getTabAt(vpFullscreen.currentItem)
-                ?.setIcon(R.drawable.dot_indicator_selected)
-        }
-
-        val tabListener = object : TabLayout.OnTabSelectedListener {
-            override fun onTabSelected(tab: TabLayout.Tab) {
-                tab.setIcon(R.drawable.dot_indicator_selected)
-            }
-            override fun onTabUnselected(tab: TabLayout.Tab) {
-                tab.setIcon(R.drawable.dot_indicator_unselected)
-            }
-            override fun onTabReselected(tab: TabLayout.Tab) = Unit
-        }
-        tabFullscreenIndicator.addOnTabSelectedListener(tabListener)
-        refreshDots()
-
-        dialog.setOnDismissListener {
-            tabFullscreenIndicator.removeOnTabSelectedListener(tabListener)
-            mediator?.detach()
-            mediator = null
-        }
-
-        btnClose.setOnClickListener { dialog.dismiss() }
-
-        btnDelete.setOnClickListener {
-            val position = vpFullscreen.currentItem
-            val uri = fullscreenAdapter.removeAt(position) ?: return@setOnClickListener
-            selectedPhotoUris.remove(uri)
-            updatePhotosUi()
-
-            if (fullscreenAdapter.itemCount == 0) {
-                dialog.dismiss()
-            } else {
-                vpFullscreen.setCurrentItem(position.coerceAtMost(fullscreenAdapter.itemCount - 1), false)
-                refreshDots()
-            }
-        }
-
-        dialog.show()
+        )
     }
 
     private fun openGallery() {

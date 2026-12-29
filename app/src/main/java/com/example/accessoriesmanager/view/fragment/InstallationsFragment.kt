@@ -8,6 +8,7 @@ import android.os.Bundle
 import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
+import android.widget.Toast
 import androidx.core.view.isVisible
 import androidx.core.widget.doAfterTextChanged
 import androidx.fragment.app.Fragment
@@ -25,6 +26,7 @@ import com.example.accessoriesmanager.report.ReportFilter
 import com.example.accessoriesmanager.ui.DateFilterPicker
 import com.example.accessoriesmanager.ui.selectedValue
 import com.example.accessoriesmanager.ui.setSingleChoice
+import com.example.accessoriesmanager.ui.showPhotoViewer
 import com.example.accessoriesmanager.ui.showSnack
 import com.example.accessoriesmanager.ui.markDestructive
 import com.example.accessoriesmanager.ui.tintedIcon
@@ -106,6 +108,13 @@ class InstallationsFragment : Fragment() {
             },
             onMark = { installation ->
                 showMarkAllDialog(installation)
+            },
+            onPhotoClick = { installation, position ->
+                showPhotoViewer(
+                    photos = installation.photos.orEmpty().map(Uri::parse),
+                    startPosition = position,
+                    onDownload = { current -> viewModel.downloadPhoto(installation, current) }
+                )
             }
         )
 
@@ -235,6 +244,20 @@ class InstallationsFragment : Fragment() {
                     ).setAction(getString(R.string.compartir)) {
                         shareExcelFile(result.uri, result.mimeType)
                     }.show()
+                }
+            }
+        }
+
+        // -------------------- Foto descargada --------------------
+        // Toast y no Snackbar: el visor es un diálogo a pantalla completa y taparía el Snackbar
+        viewLifecycleOwner.lifecycleScope.launch {
+            viewLifecycleOwner.repeatOnLifecycle(Lifecycle.State.STARTED) {
+                viewModel.photoDownloads.collect { result ->
+                    val message = result.fold(
+                        onSuccess = { folder -> getString(R.string.foto_guardada_en, folder) },
+                        onFailure = { getString(R.string.foto_no_descargada) }
+                    )
+                    Toast.makeText(requireContext(), message, Toast.LENGTH_LONG).show()
                 }
             }
         }
