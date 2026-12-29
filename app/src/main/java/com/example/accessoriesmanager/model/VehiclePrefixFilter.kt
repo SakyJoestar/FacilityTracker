@@ -3,8 +3,8 @@ package com.example.accessoriesmanager.model
 import java.text.Normalizer
 
 /**
- * Filtro de vehículos de una sede: "solo los que empiezan por Ford". Una sede sin prefijos usa
- * todos los vehículos; con varios, los que cumplan cualquiera de ellos.
+ * Filtro de vehículos de una sede o de un accesorio: "solo los que empiezan por Ford". Sin prefijos
+ * valen todos los vehículos; con varios, los que cumplan cualquiera de ellos.
  */
 fun matchesVehiclePrefixes(vehicleLabel: String, prefixes: List<String>): Boolean {
     val wanted = prefixes.map(::normalizeForPrefix).filter { it.isNotEmpty() }
@@ -24,9 +24,11 @@ fun List<String>.plusPrefix(raw: String): List<String> {
 }
 
 /** Todos los prefijos que ya usa alguna sede, sin repetir y en orden alfabético, para reutilizarlos. */
-fun List<Headquarter>.usedVehiclePrefixes(): List<String> =
-    flatMap { it.vehiclePrefixes }
-        .fold(emptyList<String>()) { acc, prefix -> acc.plusPrefix(prefix) }
+fun List<Headquarter>.usedVehiclePrefixes(): List<String> = flatMap { it.vehiclePrefixes }.distinctPrefixes()
+
+/** Prefijos sin repetir (sin contar mayúsculas ni tildes) y en orden alfabético. */
+fun List<String>.distinctPrefixes(): List<String> =
+    fold(emptyList<String>()) { acc, prefix -> acc.plusPrefix(prefix) }
         .sortedBy(::normalizeForPrefix)
 
 /** Para comparar: sin mayúsculas ni tildes, y "Ford - Fiesta" igual que "Ford Fiesta". */

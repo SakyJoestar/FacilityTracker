@@ -61,8 +61,23 @@ class EntityMappersTest {
     }
 
     @Test
+    fun `accesorio guardado antes de las marcas queda para todas`() {
+        val old = AccessoryEntity(id = "a1", name = "Pernos", price = 10_000, createdAt = null, updatedAt = null)
+        assertEquals(emptyList<String>(), old.toModel().vehiclePrefixes)
+    }
+
+    @Test
+    fun `accesorio en la cola conserva sus marcas, y uno encolado antes de las marcas queda para todas`() {
+        val accessory = Accessory(id = "a1", name = "Pernos", price = 10_000, vehiclePrefixes = listOf("Suzuki"))
+        assertEquals(accessory, Gson().fromJson(Gson().toJson(accessory), Accessory::class.java))
+
+        val old = Gson().fromJson("""{"id":"a1","name":"Pernos","price":10000}""", Accessory::class.java)
+        assertEquals(emptyList<String>(), old.vehiclePrefixes)
+    }
+
+    @Test
     fun `accesorio, vehiculo y sede vuelven iguales`() {
-        val accessory = Accessory(id = "a1", name = "Pernos", price = 10_000, createdAt = created, updatedAt = updated)
+        val accessory = Accessory(id = "a1", name = "Pernos", price = 10_000, vehiclePrefixes = listOf("Suzuki"), createdAt = created, updatedAt = updated)
         val vehicle = Vehicle(id = "v1", make = "Toyota", model = "Corolla", createdAt = created, updatedAt = null)
         val headquarter = Headquarter(id = "h1", name = "Palmira", increment = 10_000, vehiclePrefixes = listOf("Ford", "Kia"), createdAt = null, updatedAt = updated)
 
