@@ -80,4 +80,22 @@ class InstallationLabelsTest {
         assertEquals("Toyota - Corolla", installationSubtitle("Toyota - Corolla", null, null, "ABC123"))
         assertEquals("Placa ABC123", installationSubtitle("", null, "S-4411", "ABC123"))
     }
+
+    // -------------------- installationPhotoName --------------------
+
+    @Test
+    fun `installationPhotoName counts photos from one`() {
+        assertEquals("Orden_9001_foto_1", installationPhotoName("Orden 9001", 0))
+        assertEquals("Orden_9001_foto_3", installationPhotoName("Orden 9001", 2))
+    }
+
+    @Test
+    fun `installationPhotoName keeps accents and dashes but replaces characters not allowed in file names`() {
+        assertEquals("Serie_S-44_11_ñ_foto_1", installationPhotoName("Serie S-44/11: ñ?", 0))
+    }
+
+    @Test
+    fun `installationPhotoName works without identifiers`() {
+        assertEquals("Sin_identificador_foto_1", installationPhotoName(installationTitle(null, null, null), 0))
+    }
 }

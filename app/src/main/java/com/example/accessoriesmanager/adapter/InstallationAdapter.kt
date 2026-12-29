@@ -31,6 +31,7 @@ class InstallationAdapter(
     private val onEdit: (Installation) -> Unit,
     private val onDelete: (Installation) -> Unit,
     private val onMark: (Installation) -> Unit,
+    private val onPhotoClick: (Installation, position: Int) -> Unit,
 ) : ListAdapter<Installation, InstallationAdapter.VH>(Diff) {
 
     private var expandedIds: Set<String> = emptySet()
@@ -90,15 +91,21 @@ class InstallationAdapter(
     ) : RecyclerView.ViewHolder(binding.root) {
 
         private val accessoriesAdapter = OpenAccessoriesAdapter()
+        private var boundItem: Installation? = null
+        private val thumbnailsAdapter = InstallationThumbnailsAdapter { position ->
+            boundItem?.let { onPhotoClick(it, position) }
+        }
 
         init {
             binding.rvAccessories.layoutManager = LinearLayoutManager(binding.root.context)
             binding.rvAccessories.adapter = accessoriesAdapter
             binding.rvAccessories.isNestedScrollingEnabled = false
+            binding.rvPhotos.adapter = thumbnailsAdapter
         }
 
         fun bind(item: Installation, expanded: Boolean) = with(binding) {
             val context = root.context
+            boundItem = item
 
             // Clicks
             cardInstallation.setOnClickListener { item.id?.let(onToggleExpand) }
@@ -151,6 +158,10 @@ class InstallationAdapter(
                 tvComment.text = context.getString(R.string.comentario_valor, comment)
 
                 accessoriesAdapter.submit(item.accessories)
+
+                val photos = item.photos.orEmpty()
+                layoutPhotos.isVisible = photos.isNotEmpty()
+                thumbnailsAdapter.submitList(photos)
             }
         }
     }

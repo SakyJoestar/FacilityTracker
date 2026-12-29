@@ -54,6 +54,9 @@
     <string name="ver_instalaciones_de">Ver instalaciones de</string>
     <string name="estado">Estado</string>
     <string name="eliminar_foto">Eliminar foto</string>
+    <string name="descargar_foto">Descargar foto</string>
+    <string name="foto_guardada_en">Foto guardada en %1$s</string>
+    <string name="foto_no_descargada">No se pudo descargar la foto. Revisa tu conexión e inténtalo de nuevo.</string>
     <string name="agregar_foto">Agregar foto</string>
     <string name="tomar_foto">Tomar foto</string>
     <string name="elegir_de_galeria">Elegir de galería</string>

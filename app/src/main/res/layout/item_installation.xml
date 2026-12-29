@@ -225,6 +225,35 @@
                         android:visibility="gone"
                         tools:text="Comentario: revisar en un mes"
                         tools:visibility="visible" />
+
+                    <!-- Fotos: solo si la instalación tiene -->
+                    <LinearLayout
+                        android:id="@+id/layoutPhotos"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:layout_marginTop="10dp"
+                        android:orientation="vertical"
+                        android:visibility="gone"
+                        tools:visibility="visible">
+
+                        <TextView
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:text="@string/fotos"
+                            android:textColor="@color/text_primary"
+                            android:textSize="14sp"
+                            android:textStyle="bold" />
+
+                        <androidx.recyclerview.widget.RecyclerView
+                            android:id="@+id/rvPhotos"
+                            android:layout_width="match_parent"
+                            android:layout_height="wrap_content"
+                            android:layout_marginTop="6dp"
+                            android:orientation="horizontal"
+                            app:layoutManager="androidx.recyclerview.widget.LinearLayoutManager"
+                            tools:itemCount="3"
+                            tools:listitem="@layout/item_installation_thumbnail" />
+                    </LinearLayout>
                 </LinearLayout>
 
                 <!-- Acciones -->
