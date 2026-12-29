@@ -15,16 +15,28 @@ val localProperties = Properties().apply {
     if (file.exists()) file.inputStream().use { load(it) }
 }
 
+// Clave de firma del APK de entrega. El archivo no se sube al repositorio; si falta, release se compila
+// sin firmar y Android no lo instala, en vez de firmarse con la clave de depuración sin que se note.
+val keystoreFile = rootProject.file("keystore.properties")
+val keystoreProperties = Properties().apply {
+    if (keystoreFile.exists()) keystoreFile.inputStream().use { load(it) }
+}
+
+fun keystoreValue(name: String): String =
+    keystoreProperties.getProperty(name)?.takeIf { it.isNotBlank() }
+        ?: error("Falta '$name' en keystore.properties")
+
 android {
+    // Paquete del código. No tiene que coincidir con applicationId, que es el que identifica la app
     namespace = "com.example.accessoriesmanager"
     compileSdk = 35
 
     defaultConfig {
-        applicationId = "com.example.accessoriesmanager"
+        applicationId = "io.github.sakyjoestar.facilitytracker"
         minSdk = 33
         targetSdk = 34
-        versionCode = 1
-        versionName = "1.0"
+        versionCode = 2
+        versionName = "1.1"
 
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
 
@@ -40,8 +52,22 @@ android {
         )
     }
 
+    signingConfigs {
+        if (keystoreFile.exists()) {
+            create("release") {
+                storeFile = rootProject.file(keystoreValue("storeFile"))
+                storePassword = keystoreValue("storePassword")
+                keyAlias = keystoreValue("keyAlias")
+                keyPassword = keystoreValue("keyPassword")
+            }
+        }
+    }
+
     buildTypes {
         release {
+            signingConfig = signingConfigs.findByName("release")
+            // Antes de activarlo hay que conservar los modelos: Firestore y Gson los leen por el nombre
+            // de sus campos, y al renombrarlos los datos podrían llegar vacíos.
             isMinifyEnabled = false
             proguardFiles(
                 getDefaultProguardFile("proguard-android-optimize.txt"),
