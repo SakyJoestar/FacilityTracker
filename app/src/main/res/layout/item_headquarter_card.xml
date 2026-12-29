@@ -38,6 +38,16 @@
                 android:textStyle="bold"
                 tools:text="Palmira" />
 
+            <!-- Todas sus marcas: si no caben en una línea, siguen en la de abajo -->
+            <TextView
+                android:id="@+id/tvHeadquarterBrands"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="2dp"
+                android:textColor="@color/text_primary"
+                android:textSize="13sp"
+                tools:text="Suzuki, Ford" />
+
             <TextView
                 android:id="@+id/tvIncrement"
                 android:layout_width="wrap_content"

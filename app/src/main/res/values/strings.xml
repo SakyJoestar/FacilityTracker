@@ -234,6 +234,7 @@
     <string name="vacio_sedes">Todavía no hay sedes. Toca + para crear la primera.</string>
     <string name="vacio_instalaciones">No hay instalaciones en este corte. Toca + para crear la primera.</string>
     <string name="sin_resultados">No hay resultados. Prueba con otra palabra.</string>
+    <string name="sin_resultados_sedes">Ninguna sede coincide con la búsqueda o el filtro.</string>
     <string name="sin_resultados_instalaciones">Ninguna instalación coincide con la búsqueda o los filtros.</string>
 
     <!-- Contadores del resumen de Instalaciones -->
@@ -342,6 +343,9 @@
     <string name="tour_accesorios_texto">Es tu catálogo: los accesorios que eliges al llenar una instalación, cada uno con su precio.</string>
     <string name="tour_catalogo_buscar_titulo">Buscar</string>
     <string name="tour_catalogo_buscar_texto">Escribe una parte del nombre para encontrarlo rápido. No importan las mayúsculas ni las tildes.</string>
+    <string name="tour_catalogo_buscar_marca_texto">Escribe el nombre, una marca o un modelo de tu catálogo de vehículos, por ejemplo Swift. No importan las mayúsculas ni las tildes.</string>
+    <string name="tour_catalogo_filtrar_titulo">Filtrar por marca</string>
+    <string name="tour_catalogo_filtrar_texto">Elige una o varias marcas y la lista mostrará lo que tenga al menos una de ellas. Lo que es para todas las marcas no sale al filtrar.</string>
     <string name="tour_catalogo_tarjeta_titulo">Editar o eliminar</string>
     <string name="tour_accesorios_tarjeta_texto">Toca Editar para cambiar el nombre o el precio, o la papelera para eliminarlo del catálogo. Las instalaciones que ya guardaste no cambian.</string>
     <string name="tour_accesorios_crear_titulo">Crear un accesorio</string>
@@ -351,7 +355,7 @@
     <string name="tour_vehiculos_crear_titulo">Crear un vehículo</string>
     <string name="tour_sedes_titulo">Sedes</string>
     <string name="tour_sedes_texto">Son los lugares donde trabajas. Cada sede puede sumar un incremento al total de la instalación y mostrar solo los vehículos que usa.</string>
-    <string name="tour_sedes_tarjeta_texto">Toca Editar para cambiar el nombre, el incremento o los vehículos, o la papelera para eliminarla. Las instalaciones que ya guardaste no cambian.</string>
+    <string name="tour_sedes_tarjeta_texto">Debajo del nombre ves sus marcas. Toca Editar para cambiar el nombre, el incremento o los vehículos, o la papelera para eliminarla. Las instalaciones que ya guardaste no cambian.</string>
     <string name="tour_sedes_crear_titulo">Crear una sede</string>
     <string name="tour_catalogo_crear_texto">Toca + para agregar. También puedes hacerlo mientras llenas una instalación, sin salir del formulario.</string>
 
@@ -386,6 +390,11 @@
     <string name="tour_config_ayuda_texto">Vuelve a ver los tutoriales de todas las pantallas cuando quieras.</string>
     <string name="tour_config_cuenta_titulo">Cuenta</string>
     <string name="tour_config_cuenta_texto">Aquí ves con qué correo entraste y puedes cerrar sesión. Si quedan cambios sin sincronizar, te avisamos antes.</string>
+
+    <!-- Marcas en los catálogos: tarjeta y filtro -->
+    <string name="todas_las_marcas">Todas las marcas</string>
+    <string name="filtrar_por_marca">Filtrar por marca</string>
+    <string name="filtro_marcas_ayuda">Verás las que tengan al menos una de las marcas que elijas.</string>
 
     <!-- Filtro de vehículos por sede -->
     <string name="vehiculos_que_empiezan_por">Vehículos que empiezan por</string>
