@@ -61,6 +61,11 @@ class AccessoryFormFragment : Fragment(R.layout.fragment_form_base) {
         // ✅ Formatear precio con puntos de miles mientras escribe
         etPrice.addTextChangedListener(ThousandsSeparatorTextWatcher(etPrice))
 
+        // ---------- Marcas ----------
+        val vehicleFilter = VehicleFilterController(
+            this, binding.formFieldsContainer, viewModel.vehicleFilter, allLabel = R.string.todas_las_marcas
+        )
+
         // Defaults
         etPrice.setText("0")
 
@@ -85,6 +90,7 @@ class AccessoryFormFragment : Fragment(R.layout.fragment_form_base) {
             listOf(
                 TourStep(R.string.tour_form_accesorio_nombre_titulo, R.string.tour_form_accesorio_nombre_texto) { tilName },
                 TourStep(R.string.tour_form_accesorio_precio_titulo, R.string.tour_form_accesorio_precio_texto) { tilPrice },
+                TourStep(R.string.tour_form_accesorio_marcas_titulo, R.string.tour_form_accesorio_marcas_texto) { vehicleFilter.rows },
                 TourStep(R.string.tour_form_guardar_titulo, R.string.tour_form_guardar_texto) { _binding?.btnSave }
             )
         )
@@ -95,6 +101,7 @@ class AccessoryFormFragment : Fragment(R.layout.fragment_form_base) {
         binding.btnSave.setOnClickListener {
             tilName?.error = null
             tilPrice?.error = null
+            vehicleFilter.addTyped()
 
             val name = etName.text?.toString().orEmpty()
 

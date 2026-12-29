@@ -234,6 +234,7 @@
     <string name="vacio_sedes">Todavía no hay sedes. Toca + para crear la primera.</string>
     <string name="vacio_instalaciones">No hay instalaciones en este corte. Toca + para crear la primera.</string>
     <string name="sin_resultados">No hay resultados. Prueba con otra palabra.</string>
+    <string name="sin_resultados_accesorios">Ningún accesorio coincide con la búsqueda o el filtro.</string>
     <string name="sin_resultados_sedes">Ninguna sede coincide con la búsqueda o el filtro.</string>
     <string name="sin_resultados_instalaciones">Ninguna instalación coincide con la búsqueda o los filtros.</string>
 
@@ -340,14 +341,14 @@
 
     <!-- Tutorial de los catálogos -->
     <string name="tour_accesorios_titulo">Accesorios</string>
-    <string name="tour_accesorios_texto">Es tu catálogo: los accesorios que eliges al llenar una instalación, cada uno con su precio.</string>
+    <string name="tour_accesorios_texto">Es tu catálogo: los accesorios que eliges al llenar una instalación, cada uno con su precio y las marcas para las que sirve.</string>
     <string name="tour_catalogo_buscar_titulo">Buscar</string>
     <string name="tour_catalogo_buscar_texto">Escribe una parte del nombre para encontrarlo rápido. No importan las mayúsculas ni las tildes.</string>
     <string name="tour_catalogo_buscar_marca_texto">Escribe el nombre, una marca o un modelo de tu catálogo de vehículos, por ejemplo Swift. No importan las mayúsculas ni las tildes.</string>
     <string name="tour_catalogo_filtrar_titulo">Filtrar por marca</string>
     <string name="tour_catalogo_filtrar_texto">Elige una o varias marcas y la lista mostrará lo que tenga al menos una de ellas. Lo que es para todas las marcas no sale al filtrar.</string>
     <string name="tour_catalogo_tarjeta_titulo">Editar o eliminar</string>
-    <string name="tour_accesorios_tarjeta_texto">Toca Editar para cambiar el nombre o el precio, o la papelera para eliminarlo del catálogo. Las instalaciones que ya guardaste no cambian.</string>
+    <string name="tour_accesorios_tarjeta_texto">Debajo del nombre ves para qué marcas sirve. Toca Editar para cambiar el nombre, el precio o las marcas, o la papelera para eliminarlo del catálogo. Las instalaciones que ya guardaste no cambian.</string>
     <string name="tour_accesorios_crear_titulo">Crear un accesorio</string>
     <string name="tour_vehiculos_titulo">Vehículos</string>
     <string name="tour_vehiculos_texto">Es tu catálogo: los vehículos que eliges al llenar una instalación, por marca y modelo.</string>
@@ -364,6 +365,8 @@
     <string name="tour_form_accesorio_nombre_texto">Es el que verás en la lista al llenar una instalación. No puede haber dos accesorios con el mismo nombre.</string>
     <string name="tour_form_accesorio_precio_titulo">Precio</string>
     <string name="tour_form_accesorio_precio_texto">Se pone solo cuando eliges este accesorio. En cada instalación puedes cambiarlo sin modificar el catálogo.</string>
+    <string name="tour_form_accesorio_marcas_titulo">Marcas de vehículos</string>
+    <string name="tour_form_accesorio_marcas_texto">Si el accesorio solo sirve para algunas marcas, elígelas aquí. Si falta una, agrégala abajo. Si sirve para cualquiera, deja Todas las marcas.</string>
     <string name="tour_form_vehiculo_marca_titulo">Marca</string>
     <string name="tour_form_vehiculo_marca_texto">Por ejemplo, Ford. Escríbela siempre igual: cada sede puede mostrar solo las marcas que usa.</string>
     <string name="tour_form_vehiculo_modelo_titulo">Modelo</string>
@@ -394,7 +397,9 @@
     <!-- Marcas en los catálogos: tarjeta y filtro -->
     <string name="todas_las_marcas">Todas las marcas</string>
     <string name="filtrar_por_marca">Filtrar por marca</string>
-    <string name="filtro_marcas_ayuda">Verás las que tengan al menos una de las marcas que elijas.</string>
+    <string name="filtro_marcas_ayuda">Verás lo que tenga al menos una de las marcas que elijas.</string>
+    <string name="marcas_de_vehiculos">Marcas de vehículos</string>
+    <string name="marcas_accesorio_ayuda">Elige para qué marcas sirve este accesorio.</string>
 
     <!-- Filtro de vehículos por sede -->
     <string name="vehiculos_que_empiezan_por">Vehículos que empiezan por</string>

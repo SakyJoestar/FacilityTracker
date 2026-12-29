@@ -46,4 +46,21 @@
 
     </com.google.android.material.textfield.TextInputLayout>
 
+    <!-- MARCAS -->
+    <TextView
+        style="@style/FormSectionTitle"
+        android:layout_width="match_parent"
+        android:layout_marginTop="28dp"
+        android:text="@string/marcas_de_vehiculos" />
+
+    <TextView
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="2dp"
+        android:text="@string/marcas_accesorio_ayuda"
+        android:textColor="@color/text_secondary"
+        android:textSize="13sp" />
+
+    <include layout="@layout/view_vehicle_filter" />
+
 </LinearLayout>

@@ -5,6 +5,7 @@ import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.example.accessoriesmanager.model.Accessory
 import com.example.accessoriesmanager.repository.AccessoryRepository
+import com.example.accessoriesmanager.repository.HeadquarterRepository
 import com.example.accessoriesmanager.ui.FormUiState
 import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.delay
@@ -18,7 +19,8 @@ import javax.inject.Inject
 
 @HiltViewModel
 class AccessoryFormViewModel @Inject constructor(
-    private val repository: AccessoryRepository
+    private val repository: AccessoryRepository,
+    private val headquarterRepository: HeadquarterRepository
 ) : ViewModel() {
 
     // Para rellenar el form en modo edición
@@ -32,10 +34,25 @@ class AccessoryFormViewModel @Inject constructor(
     private val _closeScreen = MutableSharedFlow<Unit>(extraBufferCapacity = 1)
     val closeScreen: SharedFlow<Unit> = _closeScreen.asSharedFlow()
 
+    /** Las marcas para las que sirve este accesorio (sin marcas = todas). */
+    val vehicleFilter = VehicleFilterEditor()
+
+    init {
+        // Se ofrecen las marcas que ya usa cualquier sede o accesorio, para no volver a escribirlas
+        viewModelScope.launch {
+            val fromHeadquarters = runCatching { headquarterRepository.getAll().flatMap { it.vehiclePrefixes } }
+            val fromAccessories = runCatching { repository.getAll().flatMap { it.vehiclePrefixes } }
+            vehicleFilter.offer(fromHeadquarters.getOrDefault(emptyList()) + fromAccessories.getOrDefault(emptyList()))
+        }
+    }
+
     fun loadById(id: String) {
         viewModelScope.launch {
             runCatching { repository.getById(id) }
-                .onSuccess { _form.value = it }
+                .onSuccess {
+                    vehicleFilter.load(it?.vehiclePrefixes.orEmpty())
+                    _form.value = it
+                }
                 .onFailure {
                     Log.e(TAG, "Error cargando accesorio", it)
                     _state.value = FormUiState.Error("No se pudo cargar el accesorio")
@@ -94,7 +111,8 @@ class AccessoryFormViewModel @Inject constructor(
             val accessory = Accessory(
                 id = id ?: "",
                 name = name,
-                price = price
+                price = price,
+                vehiclePrefixes = vehicleFilter.state.value.selected
             )
 
             val result = runCatching {

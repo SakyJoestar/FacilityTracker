@@ -30,12 +30,15 @@ class AccessoryAdapter(
 
     inner class VH(itemView: View) : RecyclerView.ViewHolder(itemView) {
         private val tvName: TextView = itemView.findViewById(R.id.tvAccessoryName)
+        private val tvBrands: TextView = itemView.findViewById(R.id.tvAccessoryBrands)
         private val tvPrice: TextView = itemView.findViewById(R.id.tvAccessoryPrice)
         private val btnEdit: View = itemView.findViewById(R.id.btnEdit)
         private val btnDelete: ImageButton = itemView.findViewById(R.id.btnDelete)
 
         fun bind(item: Accessory) {
             tvName.text = item.name
+            tvBrands.text = item.vehiclePrefixes.joinToString(", ")
+                .ifEmpty { itemView.context.getString(R.string.todas_las_marcas) }
 
             tvPrice.text = formatMoney(item.price)
 

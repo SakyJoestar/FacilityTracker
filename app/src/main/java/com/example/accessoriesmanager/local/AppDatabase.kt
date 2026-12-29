@@ -28,7 +28,7 @@ import com.example.accessoriesmanager.local.entity.VehicleEntity
         PendingOperationEntity::class,
         CutoffEntity::class
     ],
-    version = 3,
+    version = 4,
     exportSchema = false
 )
 @TypeConverters(Converters::class)
@@ -58,6 +58,13 @@ abstract class AppDatabase : RoomDatabase() {
                     "CREATE TABLE IF NOT EXISTS `cutoffs` (`id` TEXT NOT NULL, " +
                         "`fromDay` INTEGER NOT NULL, `toDay` INTEGER NOT NULL, PRIMARY KEY(`id`))"
                 )
+            }
+        }
+
+        /** Agrega las marcas de cada accesorio. Los que ya existen quedan en null: sirven para todas. */
+        val MIGRATION_3_4 = object : Migration(3, 4) {
+            override fun migrate(db: SupportSQLiteDatabase) {
+                db.execSQL("ALTER TABLE accessories ADD COLUMN vehiclePrefixes TEXT")
             }
         }
     }
