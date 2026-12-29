@@ -100,7 +100,7 @@ Cubren las reglas de los cortes, los totales y estados de pago, los filtros, el 
    ```
 
 2. Configura **Firebase**:
-   - Crea un proyecto y registra una app Android con el paquete `com.example.accessoriesmanager`.
+   - Crea un proyecto y registra una app Android con el paquete `io.github.sakyjoestar.facilitytracker`.
    - Agrega la huella SHA-1 de tu clave de depuración (`./gradlew signingReport`). La necesita el inicio con Google.
    - En Authentication, activa los proveedores Google y Correo electrónico/contraseña. Después crea la base de datos de Firestore.
    - Descarga `google-services.json` y ponlo en `app/`. Hazlo después de activar Google, porque el archivo debe incluir el ID de cliente web.
@@ -115,7 +115,30 @@ Cubren las reglas de los cortes, los totales y estados de pago, los filtros, el 
 
 4. Ejecuta la app desde Android Studio, o instálala con `./gradlew installDebug`.
 
-`google-services.json` y `local.properties` están en `.gitignore`: no los subas al repositorio.
+### Generar el APK firmado
+
+El APK que se entrega se firma con una clave propia. Android solo instala una actualización si lleva la misma firma que la versión instalada, así que guarda una copia de la clave y de sus contraseñas fuera del computador.
+
+1. Crea la clave una sola vez, fuera de la carpeta del proyecto. `keytool` viene con el JDK y te pedirá la contraseña:
+
+   ```bash
+   keytool -genkeypair -v -keystore <ruta>/facility-tracker.jks -alias facility-tracker -keyalg RSA -keysize 4096 -validity 10000 -dname "CN=Car Facility Tracker"
+   ```
+
+2. Crea `keystore.properties` en la raíz del proyecto. En Windows, escribe la ruta con `/`:
+
+   ```properties
+   storeFile=<ruta>/facility-tracker.jks
+   storePassword=tu_contraseña
+   keyAlias=facility-tracker
+   keyPassword=tu_contraseña
+   ```
+
+3. Agrega en Firebase la huella SHA-1 de esta clave (`./gradlew signingReport`, variante `release`) y vuelve a descargar `google-services.json`. Sin ese paso falla el inicio con Google.
+
+4. Sube `versionCode` en `app/build.gradle.kts` y ejecuta `./gradlew assembleRelease`. El APK queda en `app/build/outputs/apk/release/app-release.apk`. Si se llama `app-release-unsigned.apk`, falta `keystore.properties`.
+
+`google-services.json`, `local.properties`, `keystore.properties` y la clave están en `.gitignore`: no los subas al repositorio.
 
 ## Autor
 

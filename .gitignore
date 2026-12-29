@@ -40,6 +40,12 @@ obj/
 google-services.json
 .env
 
+# Clave de firma del APK de entrega: no se puede reemplazar si se filtra o se pierde
+keystore.properties
+*.jks
+*.keystore
+*.p12
+
 # graphify (generated knowledge graph)
 graphify-out/
 
