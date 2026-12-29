@@ -16,6 +16,7 @@ import com.example.accessoriesmanager.databinding.FragmentHeadquartersBinding
 import com.example.accessoriesmanager.adapter.HeadquarterAdapter
 import com.example.accessoriesmanager.ui.OnboardingPrefs
 import com.example.accessoriesmanager.ui.TourStep
+import com.example.accessoriesmanager.ui.showBrandFilterDialog
 import com.example.accessoriesmanager.ui.showSnack
 import com.example.accessoriesmanager.ui.showTourOnce
 import com.example.accessoriesmanager.ui.markDestructive
@@ -62,10 +63,20 @@ class HeadquartersFragment : Fragment() {
         binding.recyclerHeadquarters.adapter = adapter
         binding.recyclerHeadquarters.setHasFixedSize(true)
 
-        val header = CatalogHeader(binding.root, R.string.vacio_sedes, viewModel::onQueryChanged)
+        val header = CatalogHeader(
+            binding.root,
+            R.string.vacio_sedes,
+            viewModel::onQueryChanged,
+            noResultsText = R.string.sin_resultados_sedes
+        )
+        header.setUpBrandFilter(
+            onOpen = { showBrandFilterDialog(viewModel.brandFilter.value, viewModel::setBrandFilter) },
+            onClear = { viewModel.setBrandFilter(emptySet()) }
+        )
         showTourOnce(OnboardingPrefs.HEADQUARTERS, tourSteps(header))
 
         viewModel.startListening()
+        viewModel.startListeningVehicles()
 
         viewLifecycleOwner.lifecycleScope.launch {
             viewLifecycleOwner.repeatOnLifecycle(Lifecycle.State.STARTED) {
@@ -75,6 +86,7 @@ class HeadquartersFragment : Fragment() {
                         header.render(list.empty)
                     }
                 }
+                launch { viewModel.brandFilter.collect(header::renderBrandFilter) }
                 launch { viewModel.messages.collect { showSnack(it) } }
             }
         }
@@ -88,8 +100,9 @@ class HeadquartersFragment : Fragment() {
 
     private fun tourSteps(header: CatalogHeader): List<TourStep> = listOf(
         TourStep(R.string.tour_sedes_titulo, R.string.tour_sedes_texto),
-        // Los dos siguientes, solo si ya hay algo en la lista
-        TourStep(R.string.tour_catalogo_buscar_titulo, R.string.tour_catalogo_buscar_texto) { header.searchField },
+        // Los tres siguientes, solo si ya hay algo en la lista (y el filtro, solo si hay marcas)
+        TourStep(R.string.tour_catalogo_buscar_titulo, R.string.tour_catalogo_buscar_marca_texto) { header.searchField },
+        TourStep(R.string.tour_catalogo_filtrar_titulo, R.string.tour_catalogo_filtrar_texto) { header.filterButton },
         TourStep(R.string.tour_catalogo_tarjeta_titulo, R.string.tour_sedes_tarjeta_texto) {
             _binding?.recyclerHeadquarters?.getChildAt(0)
         },
