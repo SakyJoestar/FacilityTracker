@@ -8,7 +8,9 @@ import android.view.View
 import android.view.inputmethod.InputMethodManager
 import android.widget.ArrayAdapter
 import android.widget.AutoCompleteTextView
+import android.widget.TextView
 import androidx.appcompat.app.AppCompatActivity
+import androidx.core.view.isVisible
 import androidx.core.widget.doAfterTextChanged
 import androidx.fragment.app.Fragment
 import androidx.fragment.app.viewModels
@@ -21,7 +23,6 @@ import androidx.recyclerview.widget.RecyclerView
 import com.example.accessoriesmanager.R
 import com.example.accessoriesmanager.databinding.FragmentFormBaseBinding
 import com.example.accessoriesmanager.adapter.InstalledAccessoryAdapter
-import com.example.accessoriesmanager.model.Accessory
 import com.example.accessoriesmanager.model.Headquarter
 import com.example.accessoriesmanager.model.InstalledAccessory
 import com.example.accessoriesmanager.model.Vehicle
@@ -45,7 +46,9 @@ import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.launch
 import com.example.accessoriesmanager.model.filterByPrefixes
+import com.example.accessoriesmanager.model.forVehicle
 import com.example.accessoriesmanager.model.matchesVehiclePrefixes
+import com.example.accessoriesmanager.model.namesIn
 import java.util.Calendar
 import com.example.accessoriesmanager.ui.OnboardingPrefs
 import com.example.accessoriesmanager.ui.TourStep
@@ -67,7 +70,11 @@ class InstallationFormFragment : Fragment(R.layout.fragment_form_base) {
     private var editId: String? = null
     private lateinit var accessoriesAdapter: InstalledAccessoryAdapter
 
-    private var currentAccessories: List<InstalledAccessory> = emptyList()
+    // Como flujo, para revisar los ya agregados cuando cambian ellos o el vehículo
+    private val currentAccessoriesFlow = MutableStateFlow<List<InstalledAccessory>>(emptyList())
+    private var currentAccessories: List<InstalledAccessory>
+        get() = currentAccessoriesFlow.value
+        set(value) { currentAccessoriesFlow.value = value }
 
     // ✅ ids opcionales (solo si selecciona del catálogo)
     // Como flujo, para que la lista de vehículos se vuelva a filtrar al cambiar de sede
@@ -78,7 +85,13 @@ class InstallationFormFragment : Fragment(R.layout.fragment_form_base) {
 
     /** Última sede elegida o cargada: volver a elegir la misma no debe quitar el vehículo. */
     private var lastHqId: String? = null
-    private var selectedVehicleId: String? = null
+
+    // Como flujos, para que los accesorios se vuelvan a filtrar al cambiar de vehículo
+    private val selectedVehicleIdFlow = MutableStateFlow<String?>(null)
+    private var selectedVehicleId: String?
+        get() = selectedVehicleIdFlow.value
+        set(value) { selectedVehicleIdFlow.value = value }
+    private val vehicleLabelFlow = MutableStateFlow("")
 
     private lateinit var etIncrement: TextInputEditText
     private lateinit var etTotalWorked: TextInputEditText
@@ -136,6 +149,8 @@ class InstallationFormFragment : Fragment(R.layout.fragment_form_base) {
 
         val rvAccessories = container.findViewById<RecyclerView>(R.id.rvAccessories)
         val btnAddAccessory = container.findViewById<MaterialButton>(R.id.btnAddAccessory)
+        val tvAccessoriesFilter = container.findViewById<TextView>(R.id.tvAccessoriesFilter)
+        val tvAccessoriesWarning = container.findViewById<TextView>(R.id.tvAccessoriesWarning)
 
         // fotos
         photoController.bindViews(
@@ -345,6 +360,7 @@ class InstallationFormFragment : Fragment(R.layout.fragment_form_base) {
         actVehicle.doAfterTextChanged {
             val label = it?.toString()?.trim()
             selectedVehicleId = null
+            vehicleLabelFlow.value = label.orEmpty()
             viewModel.setVehicleLabel(label)
         }
 
@@ -594,17 +610,28 @@ class InstallationFormFragment : Fragment(R.layout.fragment_form_base) {
                     }
                 }
 
+                // Solo los accesorios que sirven para el vehículo; sin vehículo, todos
+                val accessories = combine(
+                    accessoryViewModel.items, selectedVehicleIdFlow, vehicleLabelFlow
+                ) { all, vehicleId, vehicle ->
+                    all.forVehicle(vehicle, fromCatalog = !vehicleId.isNullOrBlank())
+                }.distinctUntilChanged()
                 launch {
-                    accessoryViewModel.items.collect { list ->
-                        val opts = list.map {
-                            Accessory(
-                                id = it.id ?: "",
-                                name = it.name ?: "",
-                                price = it.price ?: 0
+                    accessories.collect { accessoriesAdapter.updateOptions(it.offered, it.hidden) }
+                }
+                launch {
+                    combine(accessories, vehicleLabelFlow, currentAccessoriesFlow, ::Triple)
+                        .collect { (byVehicle, vehicle, installed) ->
+                            tvAccessoriesFilter.isVisible = byVehicle.hidden.isNotEmpty()
+                            tvAccessoriesFilter.text = getString(R.string.accesorios_solo_para, vehicle)
+
+                            // Los ya agregados no se quitan, porque se perderían su precio y su pago: se avisa
+                            val names = installed.namesIn(byVehicle.hidden)
+                            tvAccessoriesWarning.isVisible = names.isNotEmpty()
+                            tvAccessoriesWarning.text = resources.getQuantityString(
+                                R.plurals.accesorios_no_son_para, names.size, vehicle, names.joinToString(", ")
                             )
                         }
-                        accessoriesAdapter.updateOptions(opts)
-                    }
                 }
 
                 launch {

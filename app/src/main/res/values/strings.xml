@@ -234,6 +234,8 @@
     <string name="vacio_sedes">Todavía no hay sedes. Toca + para crear la primera.</string>
     <string name="vacio_instalaciones">No hay instalaciones en este corte. Toca + para crear la primera.</string>
     <string name="sin_resultados">No hay resultados. Prueba con otra palabra.</string>
+    <string name="sin_resultados_accesorios">Ningún accesorio coincide con la búsqueda o el filtro.</string>
+    <string name="sin_resultados_sedes">Ninguna sede coincide con la búsqueda o el filtro.</string>
     <string name="sin_resultados_instalaciones">Ninguna instalación coincide con la búsqueda o los filtros.</string>
 
     <!-- Contadores del resumen de Instalaciones -->
@@ -331,7 +333,7 @@
     <string name="tour_form_sede_titulo">Sede y vehículo</string>
     <string name="tour_form_sede_texto">Elígelos de la lista. Si no existen, créalos con el botón de al lado sin salir del formulario. El incremento viene de la sede y se suma al total.</string>
     <string name="tour_form_accesorios_titulo">Accesorios</string>
-    <string name="tour_form_accesorios_texto">Agrega cada accesorio instalado e indica si ya está pagado. El total de la instalación se calcula solo.</string>
+    <string name="tour_form_accesorios_texto">Agrega cada accesorio instalado e indica si ya está pagado. Si ya elegiste el vehículo, solo salen los que sirven para su marca. El total de la instalación se calcula solo.</string>
     <string name="tour_form_fotos_titulo">Fotos</string>
     <string name="tour_form_fotos_texto">Toma fotos o elígelas de la galería como respaldo del trabajo.</string>
     <string name="tour_form_guardar_titulo">Guardar</string>
@@ -339,11 +341,14 @@
 
     <!-- Tutorial de los catálogos -->
     <string name="tour_accesorios_titulo">Accesorios</string>
-    <string name="tour_accesorios_texto">Es tu catálogo: los accesorios que eliges al llenar una instalación, cada uno con su precio.</string>
+    <string name="tour_accesorios_texto">Es tu catálogo: los accesorios que eliges al llenar una instalación, cada uno con su precio y las marcas para las que sirve.</string>
     <string name="tour_catalogo_buscar_titulo">Buscar</string>
     <string name="tour_catalogo_buscar_texto">Escribe una parte del nombre para encontrarlo rápido. No importan las mayúsculas ni las tildes.</string>
+    <string name="tour_catalogo_buscar_marca_texto">Escribe el nombre, una marca o un modelo de tu catálogo de vehículos, por ejemplo Swift. No importan las mayúsculas ni las tildes.</string>
+    <string name="tour_catalogo_filtrar_titulo">Filtrar por marca</string>
+    <string name="tour_catalogo_filtrar_texto">Elige una o varias marcas y la lista mostrará lo que tenga al menos una de ellas. Lo que es para todas las marcas no sale al filtrar.</string>
     <string name="tour_catalogo_tarjeta_titulo">Editar o eliminar</string>
-    <string name="tour_accesorios_tarjeta_texto">Toca Editar para cambiar el nombre o el precio, o la papelera para eliminarlo del catálogo. Las instalaciones que ya guardaste no cambian.</string>
+    <string name="tour_accesorios_tarjeta_texto">Debajo del nombre ves para qué marcas sirve. Toca Editar para cambiar el nombre, el precio o las marcas, o la papelera para eliminarlo del catálogo. Las instalaciones que ya guardaste no cambian.</string>
     <string name="tour_accesorios_crear_titulo">Crear un accesorio</string>
     <string name="tour_vehiculos_titulo">Vehículos</string>
     <string name="tour_vehiculos_texto">Es tu catálogo: los vehículos que eliges al llenar una instalación, por marca y modelo.</string>
@@ -351,7 +356,7 @@
     <string name="tour_vehiculos_crear_titulo">Crear un vehículo</string>
     <string name="tour_sedes_titulo">Sedes</string>
     <string name="tour_sedes_texto">Son los lugares donde trabajas. Cada sede puede sumar un incremento al total de la instalación y mostrar solo los vehículos que usa.</string>
-    <string name="tour_sedes_tarjeta_texto">Toca Editar para cambiar el nombre, el incremento o los vehículos, o la papelera para eliminarla. Las instalaciones que ya guardaste no cambian.</string>
+    <string name="tour_sedes_tarjeta_texto">Debajo del nombre ves sus marcas. Toca Editar para cambiar el nombre, el incremento o los vehículos, o la papelera para eliminarla. Las instalaciones que ya guardaste no cambian.</string>
     <string name="tour_sedes_crear_titulo">Crear una sede</string>
     <string name="tour_catalogo_crear_texto">Toca + para agregar. También puedes hacerlo mientras llenas una instalación, sin salir del formulario.</string>
 
@@ -360,8 +365,10 @@
     <string name="tour_form_accesorio_nombre_texto">Es el que verás en la lista al llenar una instalación. No puede haber dos accesorios con el mismo nombre.</string>
     <string name="tour_form_accesorio_precio_titulo">Precio</string>
     <string name="tour_form_accesorio_precio_texto">Se pone solo cuando eliges este accesorio. En cada instalación puedes cambiarlo sin modificar el catálogo.</string>
+    <string name="tour_form_accesorio_marcas_titulo">Marcas de vehículos</string>
+    <string name="tour_form_accesorio_marcas_texto">Si solo sirve para algunas marcas, elígelas aquí y saldrá únicamente con esos vehículos. Si falta una, agrégala abajo. Si sirve para cualquiera, deja Todas las marcas.</string>
     <string name="tour_form_vehiculo_marca_titulo">Marca</string>
-    <string name="tour_form_vehiculo_marca_texto">Por ejemplo, Ford. Escríbela siempre igual: cada sede puede mostrar solo las marcas que usa.</string>
+    <string name="tour_form_vehiculo_marca_texto">Por ejemplo, Ford. Escríbela siempre igual, porque de ella depende en qué sedes sale el vehículo y qué accesorios se ofrecen para él.</string>
     <string name="tour_form_vehiculo_modelo_titulo">Modelo</string>
     <string name="tour_form_vehiculo_modelo_texto">Por ejemplo, Fiesta. No puede haber dos vehículos con la misma marca y el mismo modelo.</string>
     <string name="tour_form_sede_nombre_titulo">Nombre</string>
@@ -386,6 +393,19 @@
     <string name="tour_config_ayuda_texto">Vuelve a ver los tutoriales de todas las pantallas cuando quieras.</string>
     <string name="tour_config_cuenta_titulo">Cuenta</string>
     <string name="tour_config_cuenta_texto">Aquí ves con qué correo entraste y puedes cerrar sesión. Si quedan cambios sin sincronizar, te avisamos antes.</string>
+
+    <!-- Marcas en los catálogos: tarjeta y filtro -->
+    <string name="todas_las_marcas">Todas las marcas</string>
+    <string name="filtrar_por_marca">Filtrar por marca</string>
+    <string name="filtro_marcas_ayuda">Verás lo que tenga al menos una de las marcas que elijas.</string>
+    <string name="accesorios_solo_para">Solo salen los que sirven para %1$s</string>
+    <plurals name="accesorios_no_son_para">
+        <item quantity="one">Revisa este accesorio, no es para %1$s: %2$s</item>
+        <item quantity="many">Revisa estos accesorios, no son para %1$s: %2$s</item>
+        <item quantity="other">Revisa estos accesorios, no son para %1$s: %2$s</item>
+    </plurals>
+    <string name="marcas_de_vehiculos">Marcas de vehículos</string>
+    <string name="marcas_accesorio_ayuda">Elige para qué marcas sirve este accesorio.</string>
 
     <!-- Filtro de vehículos por sede -->
     <string name="vehiculos_que_empiezan_por">Vehículos que empiezan por</string>

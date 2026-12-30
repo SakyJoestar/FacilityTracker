@@ -3,8 +3,6 @@ package com.example.accessoriesmanager.form
 import android.os.Bundle
 import android.view.View
 import android.view.inputmethod.InputMethodManager
-import android.widget.CheckBox
-import android.widget.LinearLayout
 import androidx.appcompat.app.AppCompatActivity
 import androidx.fragment.app.Fragment
 import androidx.fragment.app.viewModels
@@ -64,21 +62,9 @@ class HeadquarterFormFragment : Fragment(R.layout.fragment_form_base) {
         etIncrement.addTextChangedListener(ThousandsSeparatorTextWatcher(etIncrement))
 
         // ---------- Filtro de vehículos ----------
-        val filterRows = binding.formFieldsContainer.findViewById<LinearLayout>(R.id.layoutVehicleFilters)
-        val etVehicleFilter = binding.formFieldsContainer.findViewById<TextInputEditText>(R.id.etVehicleFilter)
-
-        fun addTypedFilter() {
-            viewModel.addVehiclePrefix(etVehicleFilter.text?.toString().orEmpty())
-            etVehicleFilter.setText("")
-        }
-        binding.formFieldsContainer.findViewById<View>(R.id.btnAddVehicleFilter).setOnClickListener { addTypedFilter() }
-        etVehicleFilter.setOnEditorActionListener { _, _, _ -> addTypedFilter(); true }
-
-        viewLifecycleOwner.lifecycleScope.launch {
-            viewLifecycleOwner.repeatOnLifecycle(Lifecycle.State.STARTED) {
-                viewModel.vehicleFilter.collect { renderVehicleFilter(filterRows, it) }
-            }
-        }
+        val vehicleFilter = VehicleFilterController(
+            this, binding.formFieldsContainer, viewModel.vehicleFilter, allLabel = R.string.todos_los_vehiculos
+        )
 
         // Defaults
         etIncrement.setText("0")
@@ -104,7 +90,7 @@ class HeadquarterFormFragment : Fragment(R.layout.fragment_form_base) {
             listOf(
                 TourStep(R.string.tour_form_sede_nombre_titulo, R.string.tour_form_sede_nombre_texto) { tilName },
                 TourStep(R.string.tour_form_sede_incremento_titulo, R.string.tour_form_sede_incremento_texto) { tilIncrement },
-                TourStep(R.string.tour_form_sede_vehiculos_titulo, R.string.tour_form_sede_vehiculos_texto) { filterRows },
+                TourStep(R.string.tour_form_sede_vehiculos_titulo, R.string.tour_form_sede_vehiculos_texto) { vehicleFilter.rows },
                 TourStep(R.string.tour_form_guardar_titulo, R.string.tour_form_guardar_texto) { _binding?.btnSave }
             )
         )
@@ -115,8 +101,7 @@ class HeadquarterFormFragment : Fragment(R.layout.fragment_form_base) {
         binding.btnSave.setOnClickListener {
             tilName?.error = null
             tilIncrement?.error = null
-            // Si escribió una marca y no tocó +, se agrega igual en vez de perderla
-            addTypedFilter()
+            vehicleFilter.addTyped()
 
             val name = etName.text?.toString().orEmpty()
 
@@ -205,33 +190,6 @@ class HeadquarterFormFragment : Fragment(R.layout.fragment_form_base) {
                     findNavController().popBackStack()
                 }
             }
-        }
-    }
-
-    /**
-     * Una fila por opción, con "Todos los vehículos" de primera. "Todos" está marcado justo cuando
-     * no hay ninguna marca elegida; al tocarlo se quitan las demás.
-     */
-    private fun renderVehicleFilter(rows: LinearLayout, state: HeadquarterFormViewModel.VehicleFilterState) {
-        rows.removeAllViews()
-
-        fun addRow(text: String, checked: Boolean, onClick: (CheckBox) -> Unit) {
-            val row = layoutInflater.inflate(R.layout.item_vehicle_filter_check, rows, false) as CheckBox
-            // Sin guardar su estado: las filas se crean de nuevo desde el ViewModel
-            row.isSaveEnabled = false
-            row.text = text
-            row.isChecked = checked
-            row.setOnClickListener { onClick(row) }
-            rows.addView(row)
-        }
-
-        addRow(getString(R.string.todos_los_vehiculos), state.selected.isEmpty()) {
-            // Tocarlo estando marcado no cambia el estado (no se redibuja): se deja marcado aquí
-            it.isChecked = true
-            viewModel.clearVehiclePrefixes()
-        }
-        state.options.forEach { prefix ->
-            addRow(prefix, prefix in state.selected) { viewModel.setVehiclePrefixSelected(prefix, it.isChecked) }
         }
     }
 

@@ -37,6 +37,7 @@ class FirebaseAccessoryRepository @Inject constructor(
         val data = hashMapOf(
             "name" to accessory.name,
             "price" to accessory.price,
+            "vehiclePrefixes" to accessory.vehiclePrefixes,
             "createdAt" to FieldValue.serverTimestamp(),
             "updatedAt" to FieldValue.serverTimestamp()
         )
@@ -49,6 +50,7 @@ class FirebaseAccessoryRepository @Inject constructor(
         val updates = hashMapOf(
             "name" to accessory.name,
             "price" to accessory.price, // Long
+            "vehiclePrefixes" to accessory.vehiclePrefixes,
             "updatedAt" to FieldValue.serverTimestamp()
         )
 

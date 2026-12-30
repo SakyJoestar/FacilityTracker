@@ -30,6 +30,7 @@ class HeadquarterAdapter(
 
     inner class VH(itemView: View) : RecyclerView.ViewHolder(itemView) {
         private val tvName = itemView.findViewById<TextView>(R.id.tvHeadquarterName)
+        private val tvBrands = itemView.findViewById<TextView>(R.id.tvHeadquarterBrands)
         private val tvInc = itemView.findViewById<TextView>(R.id.tvIncrement)
 //        private val btnView = itemView.findViewById<ImageButton>(R.id.btnView)
         private val btnEdit = itemView.findViewById<View>(R.id.btnEdit)
@@ -37,6 +38,8 @@ class HeadquarterAdapter(
 
         fun bind(item: Headquarter) {
             tvName.text = item.name
+            tvBrands.text = item.vehiclePrefixes.joinToString(", ")
+                .ifEmpty { itemView.context.getString(R.string.todas_las_marcas) }
             tvInc.text = itemView.context.getString(
                 R.string.incremento_texto,
                 formatMoney(item.increment.toLong())

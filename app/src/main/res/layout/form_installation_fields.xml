@@ -375,6 +375,30 @@
                         android:contentDescription="@string/crear_accesorio_en_el_catalogo" />
                 </LinearLayout>
 
+                <!-- Solo si hay accesorios que no se ofrecen por la marca del vehículo -->
+                <TextView
+                    android:id="@+id/tvAccessoriesFilter"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:textColor="@color/text_secondary"
+                    android:textSize="13sp"
+                    android:visibility="gone"
+                    tools:text="Solo salen los que sirven para Suzuki - Swift"
+                    tools:visibility="visible" />
+
+                <!-- Ya agregados que no son para el vehículo elegido -->
+                <TextView
+                    android:id="@+id/tvAccessoriesWarning"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="4dp"
+                    android:accessibilityLiveRegion="polite"
+                    android:textColor="@color/status_partial_fg"
+                    android:textSize="13sp"
+                    android:visibility="gone"
+                    tools:text="Revisa este accesorio, no es para Suzuki - Swift: Platón"
+                    tools:visibility="visible" />
+
                 <androidx.recyclerview.widget.RecyclerView
                     android:id="@+id/rvAccessories"
                     android:layout_width="match_parent"

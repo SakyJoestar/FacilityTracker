@@ -21,10 +21,14 @@ class InstalledAccessoryAdapter(
 ) : RecyclerView.Adapter<InstalledAccessoryAdapter.VH>() {
 
     private var options: List<Accessory> = options
+
+    /** Los que no se ofrecen por no ser para el vehículo elegido. */
+    private var hidden: List<Accessory> = emptyList()
     private var isProgrammaticAccessoryTextChange = false
 
-    fun updateOptions(newOptions: List<Accessory>) {
+    fun updateOptions(newOptions: List<Accessory>, newHidden: List<Accessory>) {
         options = newOptions
+        hidden = newHidden
         notifyDataSetChanged()
     }
 
@@ -156,7 +160,9 @@ class InstalledAccessoryAdapter(
                     return
                 }
 
-                val match = options.firstOrNull { it.name.orEmpty().equals(typed, ignoreCase = true) }
+                // También entre los que no se ofrecen: si escribe el nombre completo de uno, lo quiere
+                // usar igual, y sin esto se guardaría suelto, sin su precio ni su enlace al catálogo
+                val match = (options + hidden).firstOrNull { it.name.orEmpty().equals(typed, ignoreCase = true) }
 
                 val updated = if (match != null) {
                     items[pos].copy(

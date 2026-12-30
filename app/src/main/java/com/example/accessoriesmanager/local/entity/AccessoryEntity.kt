@@ -10,7 +10,9 @@ data class AccessoryEntity(
     val name: String,
     val price: Long,
     val createdAt: Long?,
-    val updatedAt: Long?
+    val updatedAt: Long?,
+    /** Desde la versión 4 de la base; null en los accesorios guardados antes. */
+    val vehiclePrefixes: List<String>? = null
 )
 
 fun Accessory.toEntity(): AccessoryEntity = AccessoryEntity(
@@ -18,7 +20,8 @@ fun Accessory.toEntity(): AccessoryEntity = AccessoryEntity(
     name = name,
     price = price,
     createdAt = createdAt?.toDate()?.time,
-    updatedAt = updatedAt?.toDate()?.time
+    updatedAt = updatedAt?.toDate()?.time,
+    vehiclePrefixes = vehiclePrefixes
 )
 
 fun AccessoryEntity.toModel(): Accessory = Accessory(
@@ -26,5 +29,6 @@ fun AccessoryEntity.toModel(): Accessory = Accessory(
     name = name,
     price = price,
     createdAt = createdAt?.let { com.google.firebase.Timestamp(java.util.Date(it)) },
-    updatedAt = updatedAt?.let { com.google.firebase.Timestamp(java.util.Date(it)) }
+    updatedAt = updatedAt?.let { com.google.firebase.Timestamp(java.util.Date(it)) },
+    vehiclePrefixes = vehiclePrefixes.orEmpty()
 )
