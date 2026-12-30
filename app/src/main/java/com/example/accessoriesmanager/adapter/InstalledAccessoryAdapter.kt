@@ -185,6 +185,8 @@ class InstalledAccessoryAdapter(
 
                 val enabled = !updated.accessoryId.isNullOrBlank() || !updated.name.isNullOrBlank()
                 updateEnabledState(binding, enabled)
+                // El precio del catálogo ya quedó en `items`; sin esto el campo seguiría mostrando el anterior
+                if (match != null) setTextSafely(binding.etPrice, updated.price.toString())
                 if (enabled) clearAccessoryRequiredError()
             }
         }
