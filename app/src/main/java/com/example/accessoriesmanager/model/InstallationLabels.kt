@@ -48,3 +48,10 @@ fun installationSubtitle(vehicle: String, order: Int?, serie: String?, plate: St
     (listOf(vehicle.trim()) + installationIdentifiers(order, serie, plate).drop(1))
         .filter { it.isNotEmpty() }
         .joinToString(" · ")
+
+/**
+ * Nombre de archivo, sin extensión, de una foto descargada: "Orden 9001" y posición 0 → "Orden_9001_foto_1".
+ * Cambia por "_" lo que no sea letra, número o guion, porque serie y placa son texto libre.
+ */
+fun installationPhotoName(title: String, position: Int): String =
+    title.replace(Regex("[^\\p{L}\\p{N}-]+"), "_").trim('_') + "_foto_${position + 1}"

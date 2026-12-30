@@ -8,12 +8,15 @@ import com.example.accessoriesmanager.model.Installation
 import com.example.accessoriesmanager.model.CutoffsState
 import com.example.accessoriesmanager.model.currentCutoff
 import com.example.accessoriesmanager.model.emptyReason
+import com.example.accessoriesmanager.model.installationPhotoName
+import com.example.accessoriesmanager.model.installationTitle
 import com.example.accessoriesmanager.model.isPaidState
 import com.example.accessoriesmanager.model.isPartialState
 import com.example.accessoriesmanager.model.isUnpaidState
 import com.example.accessoriesmanager.model.matchesDates
 import com.example.accessoriesmanager.model.matchesQuery
 import com.example.accessoriesmanager.model.matchesStatus
+import com.example.accessoriesmanager.photo.PhotoGallerySaver
 import com.example.accessoriesmanager.report.ExcelReportGenerator
 import com.example.accessoriesmanager.report.ExportResult
 import com.example.accessoriesmanager.report.ReportFilter
@@ -24,6 +27,7 @@ import com.google.firebase.firestore.ListenerRegistration
 import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.channels.Channel
+import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableSharedFlow
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -42,10 +46,14 @@ import java.time.LocalDate
 import java.time.format.DateTimeFormatter
 import javax.inject.Inject
 
+/** Cuánto se ignora otro toque en "Descargar" sobre una foto recién guardada. */
+private const val REPEAT_DOWNLOAD_DELAY_MS = 2_000L
+
 @HiltViewModel
 class InstallationViewModel @Inject constructor(
     private val repo: InstallationRepository,
     private val excelReportGenerator: ExcelReportGenerator,
+    private val photoGallerySaver: PhotoGallerySaver,
     private val connectivityObserver: ConnectivityObserver,
     private val cutoffRepository: CutoffRepository
 ) : ViewModel() {
@@ -65,6 +73,14 @@ class InstallationViewModel @Inject constructor(
     // ----- Exportar Excel -----
     private val _exportResult = MutableSharedFlow<ExportResult>(extraBufferCapacity = 1)
     val exportResult: SharedFlow<ExportResult> = _exportResult.asSharedFlow()
+
+    // ----- Descargar fotos -----
+    /** Carpeta donde quedó cada foto descargada, o el error. */
+    private val _photoDownloads = Channel<Result<String>>(Channel.BUFFERED)
+    val photoDownloads: Flow<Result<String>> = _photoDownloads.receiveAsFlow()
+
+    /** Fotos en curso o recién guardadas: un doble toque no debe guardar la foto dos veces. */
+    private val downloadingPhotos = mutableSetOf<String>()
 
     // ----- Offline: filtro puede no alcanzar más allá de lo cacheado -----
     private val _offlineFilterBlocked = MutableSharedFlow<Unit>(extraBufferCapacity = 1)
@@ -350,6 +366,24 @@ class InstallationViewModel @Inject constructor(
                 android.util.Log.e("INSTALLATIONS_VM", "Error generando reporte", e)
                 _messages.send("No se pudo generar el reporte. Inténtalo de nuevo.")
             }
+        }
+    }
+
+    // ------------- Descargar foto -------------
+
+    fun downloadPhoto(installation: Installation, position: Int) {
+        val url = installation.photos?.getOrNull(position) ?: return
+        if (!downloadingPhotos.add(url)) return
+
+        val title = installationTitle(installation.order, installation.serie, installation.plate)
+        viewModelScope.launch {
+            val result = runCatching { photoGallerySaver.save(url, installationPhotoName(title, position)) }
+                .onFailure { android.util.Log.e("INSTALLATIONS_VM", "Error descargando foto", it) }
+            _photoDownloads.send(result)
+            // Desde la caché se guarda en milisegundos: sin esta espera, el segundo toque de un
+            // doble toque llega con la foto ya guardada y crea una copia
+            if (result.isSuccess) delay(REPEAT_DOWNLOAD_DELAY_MS)
+            downloadingPhotos.remove(url)
         }
     }
 

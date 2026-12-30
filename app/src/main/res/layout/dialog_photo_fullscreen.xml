@@ -37,16 +37,35 @@
         android:src="@drawable/ic_close"
         app:tint="#FFFFFF" />
 
-    <ImageButton
-        android:id="@+id/btnDeleteFullscreen"
-        android:layout_width="44dp"
-        android:layout_height="44dp"
+    <!-- PhotoViewer muestra solo los botones cuya acción recibe -->
+    <LinearLayout
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
         android:layout_gravity="top|end"
         android:layout_margin="12dp"
-        android:background="@drawable/bg_circle_photo_toolbar"
-        android:contentDescription="@string/eliminar_foto"
-        android:padding="10dp"
-        android:src="@drawable/ic_delete"
-        app:tint="#FFFFFF" />
+        android:orientation="horizontal">
+
+        <ImageButton
+            android:id="@+id/btnDownloadFullscreen"
+            android:layout_width="44dp"
+            android:layout_height="44dp"
+            android:background="@drawable/bg_circle_photo_toolbar"
+            android:contentDescription="@string/descargar_foto"
+            android:padding="10dp"
+            android:src="@drawable/ic_download"
+            android:visibility="gone"
+            app:tint="#FFFFFF" />
+
+        <ImageButton
+            android:id="@+id/btnDeleteFullscreen"
+            android:layout_width="44dp"
+            android:layout_height="44dp"
+            android:background="@drawable/bg_circle_photo_toolbar"
+            android:contentDescription="@string/eliminar_foto"
+            android:padding="10dp"
+            android:src="@drawable/ic_delete"
+            android:visibility="gone"
+            app:tint="#FFFFFF" />
+    </LinearLayout>
 
 </FrameLayout>
