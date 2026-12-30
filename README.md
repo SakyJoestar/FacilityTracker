@@ -13,7 +13,7 @@ Está escrita en Kotlin y funciona sin conexión: los cambios se guardan en el t
 ## Funcionalidades
 
 - **Instalaciones.** Se registran con orden, serie o placa, fecha, sede, vehículo y accesorios. El total se calcula solo: precio de cada accesorio más el incremento de la sede. La lista se puede buscar y filtrar por fecha y estado de pago.
-- **Catálogos.** Accesorios, vehículos y sedes se administran aparte, tienen buscador y también se pueden crear desde el formulario de instalación. Cada sede puede limitar qué vehículos ofrece.
+- **Catálogos.** Accesorios, vehículos y sedes se administran aparte, tienen buscador y también se pueden crear desde el formulario de instalación. Cada sede puede limitar qué vehículos ofrece y cada accesorio puede ser solo para algunas marcas, así que la instalación muestra únicamente los accesorios que sirven para el vehículo elegido. Sedes y accesorios se pueden filtrar por marca, y su buscador también encuentra por modelo.
 - **Fotos.** Hasta 5 por instalación, desde la cámara o la galería.
 - **Cortes de cobro.** Un corte es el rango de fechas que se cobra. Los cortes no se pueden cruzar, y el vigente es el último que ya empezó. La pantalla principal resume lo trabajado, lo pagado y lo pendiente de ese corte.
 - **Pagos.** Cada accesorio se marca como pagado o no pagado, y la instalación completa se puede marcar desde la lista. El estado (pagado, incompleto o no pagado) sale de esos datos.
@@ -81,13 +81,13 @@ app/src/main/java/com/example/accessoriesmanager/
 
 ## Pruebas
 
-Hay 113 pruebas unitarias y todas pasan. Se ejecutan sin emulador:
+Hay 161 pruebas unitarias y todas pasan. Se ejecutan sin emulador:
 
 ```bash
 ./gradlew testDebugUnitTest
 ```
 
-Cubren las reglas de los cortes, los totales y estados de pago, los filtros, el buscador de los catálogos, la validación del formulario, los mensajes de error al iniciar sesión, la conversión entre los modelos y Room, y la reconexión de los listeners de Firestore. `SyncManager`, los repositorios y las pantallas todavía no tienen pruebas automáticas.
+Cubren las reglas de los cortes, los totales y estados de pago, los filtros, las marcas de sedes y accesorios, el buscador de los catálogos, la validación del formulario, los mensajes de error al iniciar sesión, la conversión entre los modelos y Room, y la reconexión de los listeners de Firestore. `SyncManager`, los repositorios y las pantallas todavía no tienen pruebas automáticas.
 
 ## Instalación
 
