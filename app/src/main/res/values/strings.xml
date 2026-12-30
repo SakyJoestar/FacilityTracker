@@ -333,7 +333,7 @@
     <string name="tour_form_sede_titulo">Sede y vehículo</string>
     <string name="tour_form_sede_texto">Elígelos de la lista. Si no existen, créalos con el botón de al lado sin salir del formulario. El incremento viene de la sede y se suma al total.</string>
     <string name="tour_form_accesorios_titulo">Accesorios</string>
-    <string name="tour_form_accesorios_texto">Agrega cada accesorio instalado e indica si ya está pagado. El total de la instalación se calcula solo.</string>
+    <string name="tour_form_accesorios_texto">Agrega cada accesorio instalado e indica si ya está pagado. Si ya elegiste el vehículo, solo salen los que sirven para su marca. El total de la instalación se calcula solo.</string>
     <string name="tour_form_fotos_titulo">Fotos</string>
     <string name="tour_form_fotos_texto">Toma fotos o elígelas de la galería como respaldo del trabajo.</string>
     <string name="tour_form_guardar_titulo">Guardar</string>
@@ -366,9 +366,9 @@
     <string name="tour_form_accesorio_precio_titulo">Precio</string>
     <string name="tour_form_accesorio_precio_texto">Se pone solo cuando eliges este accesorio. En cada instalación puedes cambiarlo sin modificar el catálogo.</string>
     <string name="tour_form_accesorio_marcas_titulo">Marcas de vehículos</string>
-    <string name="tour_form_accesorio_marcas_texto">Si el accesorio solo sirve para algunas marcas, elígelas aquí. Si falta una, agrégala abajo. Si sirve para cualquiera, deja Todas las marcas.</string>
+    <string name="tour_form_accesorio_marcas_texto">Si solo sirve para algunas marcas, elígelas aquí y saldrá únicamente con esos vehículos. Si falta una, agrégala abajo. Si sirve para cualquiera, deja Todas las marcas.</string>
     <string name="tour_form_vehiculo_marca_titulo">Marca</string>
-    <string name="tour_form_vehiculo_marca_texto">Por ejemplo, Ford. Escríbela siempre igual: cada sede puede mostrar solo las marcas que usa.</string>
+    <string name="tour_form_vehiculo_marca_texto">Por ejemplo, Ford. Escríbela siempre igual, porque de ella depende en qué sedes sale el vehículo y qué accesorios se ofrecen para él.</string>
     <string name="tour_form_vehiculo_modelo_titulo">Modelo</string>
     <string name="tour_form_vehiculo_modelo_texto">Por ejemplo, Fiesta. No puede haber dos vehículos con la misma marca y el mismo modelo.</string>
     <string name="tour_form_sede_nombre_titulo">Nombre</string>
@@ -398,6 +398,12 @@
     <string name="todas_las_marcas">Todas las marcas</string>
     <string name="filtrar_por_marca">Filtrar por marca</string>
     <string name="filtro_marcas_ayuda">Verás lo que tenga al menos una de las marcas que elijas.</string>
+    <string name="accesorios_solo_para">Solo salen los que sirven para %1$s</string>
+    <plurals name="accesorios_no_son_para">
+        <item quantity="one">Revisa este accesorio, no es para %1$s: %2$s</item>
+        <item quantity="many">Revisa estos accesorios, no son para %1$s: %2$s</item>
+        <item quantity="other">Revisa estos accesorios, no son para %1$s: %2$s</item>
+    </plurals>
     <string name="marcas_de_vehiculos">Marcas de vehículos</string>
     <string name="marcas_accesorio_ayuda">Elige para qué marcas sirve este accesorio.</string>
 
